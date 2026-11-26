@@ -1,0 +1,10 @@
+{
+  "routes": [
+    {"path":"/","title":"RAS JEBEL DIGITAL — Tout Ras Jebel, à portée de main"},
+    {"path":"/commerces","title":"Commerces de Ras Jebel"},
+    {"path":"/commerces/:slug","title":"Fiche commerce — Ras Jebel Digital"},
+    {"path":"/marketplace","title":"Marketplace locale de Ras Jebel"},
+    {"path":"/produits/:slug","title":"Produit — Ras Jebel Digital"},
+    {"path":"/404","title":"Page introuvable"}
+  ]
+}

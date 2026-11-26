@@ -1,0 +1,3777 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 149,
+  "totalBatches": 10,
+  "exportsByPath": {
+    ".prettierignore": [],
+    "app.config.ts": [],
+    "client/public/.gitkeep": [],
+    "client/public/__manus__/debug-collector.js": [],
+    "client/src/App.tsx": [],
+    "client/src/_core/hooks/useAuth.ts": [
+      "useAuth"
+    ],
+    "client/src/components/AIChatBox.tsx": [
+      "AIChatBox"
+    ],
+    "client/src/components/DashboardLayout.tsx": [
+      "DashboardLayout"
+    ],
+    "client/src/components/DashboardLayoutSkeleton.tsx": [
+      "DashboardLayoutSkeleton"
+    ],
+    "client/src/components/ErrorBoundary.tsx": [],
+    "client/src/components/ManusDialog.tsx": [
+      "ManusDialog"
+    ],
+    "client/src/components/Map.tsx": [
+      "MapView"
+    ],
+    "client/src/components/marketplace.tsx": [
+      "HERO_IMAGE",
+      "useLocale",
+      "Logo",
+      "TOP_CATEGORIES",
+      "Header",
+      "HeroSearch",
+      "SectionHeading",
+      "CategoryCard",
+      "BusinessCard",
+      "ProductCard",
+      "ServiceCard",
+      "Footer",
+      "EmptyState",
+      "DataNotice"
+    ],
+    "client/src/components/ui/accordion.tsx": [
+      "Accordion",
+      "AccordionItem",
+      "AccordionTrigger",
+      "AccordionContent"
+    ],
+    "client/src/components/ui/alert-dialog.tsx": [
+      "AlertDialog",
+      "AlertDialogPortal",
+      "AlertDialogOverlay",
+      "AlertDialogTrigger",
+      "AlertDialogContent",
+      "AlertDialogHeader",
+      "AlertDialogFooter",
+      "AlertDialogTitle",
+      "AlertDialogDescription",
+      "AlertDialogAction",
+      "AlertDialogCancel"
+    ],
+    "client/src/components/ui/alert.tsx": [
+      "Alert",
+      "AlertTitle",
+      "AlertDescription"
+    ],
+    "client/src/components/ui/aspect-ratio.tsx": [
+      "AspectRatio"
+    ],
+    "client/src/components/ui/avatar.tsx": [
+      "Avatar",
+      "AvatarImage",
+      "AvatarFallback"
+    ],
+    "client/src/components/ui/badge.tsx": [
+      "Badge",
+      "badgeVariants"
+    ],
+    "client/src/components/ui/breadcrumb.tsx": [
+      "Breadcrumb",
+      "BreadcrumbList",
+      "BreadcrumbItem",
+      "BreadcrumbLink",
+      "BreadcrumbPage",
+      "BreadcrumbSeparator",
+      "BreadcrumbEllipsis"
+    ],
+    "client/src/components/ui/button-group.tsx": [
+      "ButtonGroup",
+      "ButtonGroupSeparator",
+      "ButtonGroupText",
+      "buttonGroupVariants"
+    ],
+    "client/src/components/ui/button.tsx": [
+      "Button",
+      "buttonVariants"
+    ],
+    "client/src/components/ui/calendar.tsx": [
+      "Calendar",
+      "CalendarDayButton"
+    ],
+    "client/src/components/ui/card.tsx": [
+      "Card",
+      "CardHeader",
+      "CardFooter",
+      "CardTitle",
+      "CardAction",
+      "CardDescription",
+      "CardContent"
+    ],
+    "client/src/components/ui/carousel.tsx": [
+      "CarouselApi",
+      "Carousel",
+      "CarouselContent",
+      "CarouselItem",
+      "CarouselPrevious",
+      "CarouselNext"
+    ],
+    "client/src/components/ui/chart.tsx": [
+      "ChartContainer",
+      "ChartTooltip",
+      "ChartTooltipContent",
+      "ChartLegend",
+      "ChartLegendContent",
+      "ChartStyle"
+    ],
+    "client/src/components/ui/checkbox.tsx": [
+      "Checkbox"
+    ],
+    "client/src/components/ui/collapsible.tsx": [
+      "Collapsible",
+      "CollapsibleTrigger",
+      "CollapsibleContent"
+    ],
+    "client/src/components/ui/command.tsx": [
+      "Command",
+      "CommandDialog",
+      "CommandInput",
+      "CommandList",
+      "CommandEmpty",
+      "CommandGroup",
+      "CommandItem",
+      "CommandShortcut",
+      "CommandSeparator"
+    ],
+    "client/src/components/ui/context-menu.tsx": [
+      "ContextMenu",
+      "ContextMenuTrigger",
+      "ContextMenuContent",
+      "ContextMenuItem",
+      "ContextMenuCheckboxItem",
+      "ContextMenuRadioItem",
+      "ContextMenuLabel",
+      "ContextMenuSeparator",
+      "ContextMenuShortcut",
+      "ContextMenuGroup",
+      "ContextMenuPortal",
+      "ContextMenuSub",
+      "ContextMenuSubContent",
+      "ContextMenuSubTrigger",
+      "ContextMenuRadioGroup"
+    ],
+    "client/src/components/ui/dialog.tsx": [
+      "useDialogComposition",
+      "Dialog",
+      "DialogClose",
+      "DialogContent",
+      "DialogDescription",
+      "DialogFooter",
+      "DialogHeader",
+      "DialogOverlay",
+      "DialogPortal",
+      "DialogTitle",
+      "DialogTrigger"
+    ],
+    "client/src/components/ui/drawer.tsx": [
+      "Drawer",
+      "DrawerPortal",
+      "DrawerOverlay",
+      "DrawerTrigger",
+      "DrawerClose",
+      "DrawerContent",
+      "DrawerHeader",
+      "DrawerFooter",
+      "DrawerTitle",
+      "DrawerDescription"
+    ],
+    "client/src/components/ui/dropdown-menu.tsx": [
+      "DropdownMenu",
+      "DropdownMenuPortal",
+      "DropdownMenuTrigger",
+      "DropdownMenuContent",
+      "DropdownMenuGroup",
+      "DropdownMenuLabel",
+      "DropdownMenuItem",
+      "DropdownMenuCheckboxItem",
+      "DropdownMenuRadioGroup",
+      "DropdownMenuRadioItem",
+      "DropdownMenuSeparator",
+      "DropdownMenuShortcut",
+      "DropdownMenuSub",
+      "DropdownMenuSubTrigger",
+      "DropdownMenuSubContent"
+    ],
+    "client/src/components/ui/empty.tsx": [
+      "Empty",
+      "EmptyHeader",
+      "EmptyTitle",
+      "EmptyDescription",
+      "EmptyContent",
+      "EmptyMedia"
+    ],
+    "client/src/components/ui/field.tsx": [
+      "Field",
+      "FieldLabel",
+      "FieldDescription",
+      "FieldError",
+      "FieldGroup",
+      "FieldLegend",
+      "FieldSeparator",
+      "FieldSet",
+      "FieldContent",
+      "FieldTitle"
+    ],
+    "client/src/components/ui/form.tsx": [
+      "useFormField",
+      "Form",
+      "FormItem",
+      "FormLabel",
+      "FormControl",
+      "FormDescription",
+      "FormMessage",
+      "FormField"
+    ],
+    "client/src/components/ui/hover-card.tsx": [
+      "HoverCard",
+      "HoverCardTrigger",
+      "HoverCardContent"
+    ],
+    "client/src/components/ui/input-group.tsx": [
+      "InputGroup",
+      "InputGroupAddon",
+      "InputGroupButton",
+      "InputGroupText",
+      "InputGroupInput",
+      "InputGroupTextarea"
+    ],
+    "client/src/components/ui/input-otp.tsx": [
+      "InputOTP",
+      "InputOTPGroup",
+      "InputOTPSlot",
+      "InputOTPSeparator"
+    ],
+    "client/src/components/ui/input.tsx": [
+      "Input"
+    ],
+    "client/src/components/ui/item.tsx": [
+      "Item",
+      "ItemMedia",
+      "ItemContent",
+      "ItemActions",
+      "ItemGroup",
+      "ItemSeparator",
+      "ItemTitle",
+      "ItemDescription",
+      "ItemHeader",
+      "ItemFooter"
+    ],
+    "client/src/components/ui/kbd.tsx": [
+      "Kbd",
+      "KbdGroup"
+    ],
+    "client/src/components/ui/label.tsx": [
+      "Label"
+    ],
+    "client/src/components/ui/menubar.tsx": [
+      "Menubar",
+      "MenubarPortal",
+      "MenubarMenu",
+      "MenubarTrigger",
+      "MenubarContent",
+      "MenubarGroup",
+      "MenubarSeparator",
+      "MenubarLabel",
+      "MenubarItem",
+      "MenubarShortcut",
+      "MenubarCheckboxItem",
+      "MenubarRadioGroup",
+      "MenubarRadioItem",
+      "MenubarSub",
+      "MenubarSubTrigger",
+      "MenubarSubContent"
+    ],
+    "client/src/components/ui/navigation-menu.tsx": [
+      "NavigationMenu",
+      "NavigationMenuList",
+      "NavigationMenuItem",
+      "NavigationMenuContent",
+      "NavigationMenuTrigger",
+      "NavigationMenuLink",
+      "NavigationMenuIndicator",
+      "NavigationMenuViewport",
+      "navigationMenuTriggerStyle"
+    ],
+    "client/src/components/ui/pagination.tsx": [
+      "Pagination",
+      "PaginationContent",
+      "PaginationLink",
+      "PaginationItem",
+      "PaginationPrevious",
+      "PaginationNext",
+      "PaginationEllipsis"
+    ],
+    "client/src/components/ui/popover.tsx": [
+      "Popover",
+      "PopoverTrigger",
+      "PopoverContent",
+      "PopoverAnchor"
+    ],
+    "client/src/components/ui/progress.tsx": [
+      "Progress"
+    ],
+    "client/src/components/ui/radio-group.tsx": [
+      "RadioGroup",
+      "RadioGroupItem"
+    ],
+    "client/src/components/ui/resizable.tsx": [
+      "ResizablePanelGroup",
+      "ResizablePanel",
+      "ResizableHandle"
+    ],
+    "client/src/components/ui/scroll-area.tsx": [
+      "ScrollArea",
+      "ScrollBar"
+    ],
+    "client/src/components/ui/select.tsx": [
+      "Select",
+      "SelectContent",
+      "SelectGroup",
+      "SelectItem",
+      "SelectLabel",
+      "SelectScrollDownButton",
+      "SelectScrollUpButton",
+      "SelectSeparator",
+      "SelectTrigger",
+      "SelectValue"
+    ],
+    "client/src/components/ui/separator.tsx": [
+      "Separator"
+    ],
+    "client/src/components/ui/sheet.tsx": [
+      "Sheet",
+      "SheetTrigger",
+      "SheetClose",
+      "SheetContent",
+      "SheetHeader",
+      "SheetFooter",
+      "SheetTitle",
+      "SheetDescription"
+    ],
+    "client/src/components/ui/sidebar.tsx": [
+      "Sidebar",
+      "SidebarContent",
+      "SidebarFooter",
+      "SidebarGroup",
+      "SidebarGroupAction",
+      "SidebarGroupContent",
+      "SidebarGroupLabel",
+      "SidebarHeader",
+      "SidebarInput",
+      "SidebarInset",
+      "SidebarMenu",
+      "SidebarMenuAction",
+      "SidebarMenuBadge",
+      "SidebarMenuButton",
+      "SidebarMenuItem",
+      "SidebarMenuSkeleton",
+      "SidebarMenuSub",
+      "SidebarMenuSubButton",
+      "SidebarMenuSubItem",
+      "SidebarProvider",
+      "SidebarRail",
+      "SidebarSeparator",
+      "SidebarTrigger",
+      "useSidebar"
+    ],
+    "client/src/components/ui/skeleton.tsx": [
+      "Skeleton"
+    ],
+    "client/src/components/ui/slider.tsx": [
+      "Slider"
+    ],
+    "client/src/components/ui/sonner.tsx": [
+      "Toaster"
+    ],
+    "client/src/components/ui/spinner.tsx": [
+      "Spinner"
+    ],
+    "client/src/components/ui/switch.tsx": [
+      "Switch"
+    ],
+    "client/src/components/ui/table.tsx": [
+      "Table",
+      "TableHeader",
+      "TableBody",
+      "TableFooter",
+      "TableHead",
+      "TableRow",
+      "TableCell",
+      "TableCaption"
+    ],
+    "client/src/components/ui/tabs.tsx": [
+      "Tabs",
+      "TabsList",
+      "TabsTrigger",
+      "TabsContent"
+    ],
+    "client/src/components/ui/textarea.tsx": [
+      "Textarea"
+    ],
+    "client/src/components/ui/toggle-group.tsx": [
+      "ToggleGroup",
+      "ToggleGroupItem"
+    ],
+    "client/src/components/ui/toggle.tsx": [
+      "Toggle",
+      "toggleVariants"
+    ],
+    "client/src/components/ui/tooltip.tsx": [
+      "Tooltip",
+      "TooltipTrigger",
+      "TooltipContent",
+      "TooltipProvider"
+    ],
+    "client/src/const.ts": [
+      "COOKIE_NAME",
+      "ONE_YEAR_MS",
+      "startLogin"
+    ],
+    "client/src/contexts/ThemeContext.tsx": [
+      "ThemeProvider",
+      "useTheme"
+    ],
+    "client/src/hooks/useComposition.ts": [
+      "useComposition"
+    ],
+    "client/src/hooks/useMobile.tsx": [
+      "useIsMobile"
+    ],
+    "client/src/hooks/usePersistFn.ts": [
+      "usePersistFn"
+    ],
+    "client/src/lib/i18n.ts": [
+      "copy",
+      "getCopy",
+      "directionFor"
+    ],
+    "client/src/lib/restaurantMedia.ts": [
+      "getRestaurantMedia"
+    ],
+    "client/src/lib/trpc.ts": [
+      "trpc"
+    ],
+    "client/src/lib/utils.ts": [
+      "cn"
+    ],
+    "client/src/main.tsx": [],
+    "client/src/pages/AcaciaSite.tsx": [
+      "AcaciaSite"
+    ],
+    "client/src/pages/BusinessDetail.tsx": [
+      "BusinessDetail"
+    ],
+    "client/src/pages/Commerces.tsx": [
+      "Commerces"
+    ],
+    "client/src/pages/ComponentShowcase.tsx": [
+      "ComponentsShowcase"
+    ],
+    "client/src/pages/Home.tsx": [
+      "Home"
+    ],
+    "client/src/pages/Marketplace.tsx": [
+      "Marketplace"
+    ],
+    "client/src/pages/NotFound.tsx": [
+      "NotFound"
+    ],
+    "client/src/pages/ProductDetail.tsx": [
+      "ProductDetail"
+    ],
+    "client/src/platform.d.ts": [],
+    "drizzle.config.ts": [],
+    "drizzle/migrations/.gitkeep": [],
+    "drizzle/relations.ts": [],
+    "drizzle/schema.ts": [
+      "users",
+      "categories",
+      "businesses",
+      "products",
+      "services",
+      "catalogues"
+    ],
+    "patches/wouter@3.7.1.patch": [],
+    "server/_core/context.ts": [
+      "createContext"
+    ],
+    "server/_core/cookies.ts": [
+      "getSessionCookieOptions"
+    ],
+    "server/_core/dataApi.ts": [
+      "callDataApi"
+    ],
+    "server/_core/env.ts": [
+      "ENV"
+    ],
+    "server/_core/heartbeat.ts": [
+      "createHeartbeatJob",
+      "updateHeartbeatJob",
+      "deleteHeartbeatJob",
+      "listHeartbeatJobs"
+    ],
+    "server/_core/imageGeneration.ts": [
+      "generateImage",
+      "listImageModels"
+    ],
+    "server/_core/index.ts": [],
+    "server/_core/llm.ts": [
+      "invokeLLM",
+      "listLLMModels"
+    ],
+    "server/_core/map.ts": [
+      "makeRequest"
+    ],
+    "server/_core/notification.ts": [
+      "notifyOwner"
+    ],
+    "server/_core/oauth.ts": [
+      "registerOAuthRoutes"
+    ],
+    "server/_core/publicConfig.ts": [
+      "publicPlatformConfig",
+      "publicPlatformScript"
+    ],
+    "server/_core/sdk.ts": [
+      "sdk"
+    ],
+    "server/_core/storageProxy.ts": [
+      "registerStorageProxy"
+    ],
+    "server/_core/systemRouter.ts": [
+      "systemRouter"
+    ],
+    "server/_core/trpc.ts": [
+      "router",
+      "publicProcedure",
+      "protectedProcedure",
+      "adminProcedure"
+    ],
+    "server/_core/types/cookie.d.ts": [],
+    "server/_core/types/manusTypes.ts": [],
+    "server/_core/vite.ts": [
+      "setupVite",
+      "serveStatic"
+    ],
+    "server/_core/voiceTranscription.ts": [
+      "transcribeAudio"
+    ],
+    "server/auth.logout.test.ts": [],
+    "server/db.ts": [
+      "getDb",
+      "upsertUser",
+      "getUserByOpenId",
+      "getCatalogStats",
+      "getCategories",
+      "getBusinesses",
+      "getBusinessBySlug",
+      "getProducts",
+      "getProductBySlug",
+      "getServices",
+      "getCatalogues",
+      "globalSearch"
+    ],
+    "server/platform.test.ts": [],
+    "server/routers.ts": [
+      "appRouter"
+    ],
+    "server/seed.ts": [],
+    "server/storage.ts": [
+      "storagePut",
+      "storageGet",
+      "storageGetSignedUrl"
+    ],
+    "shared/_core/errors.ts": [
+      "HttpError",
+      "BadRequestError",
+      "UnauthorizedError",
+      "ForbiddenError",
+      "NotFoundError"
+    ],
+    "shared/const.ts": [
+      "COOKIE_NAME",
+      "ONE_YEAR_MS",
+      "AXIOS_TIMEOUT_MS",
+      "UNAUTHED_ERR_MSG",
+      "NOT_ADMIN_ERR_MSG",
+      "OAUTH_STATE_COOKIE",
+      "encodeOAuthState",
+      "decodeOAuthState"
+    ],
+    "shared/types.ts": [],
+    "vite.config.ts": [],
+    "vite.config.ts.bak": [],
+    "vitest.config.ts": []
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "drizzle/relations.ts",
+          "language": "typescript",
+          "sizeLines": 1,
+          "fileCategory": "code"
+        },
+        {
+          "path": "drizzle/schema.ts",
+          "language": "typescript",
+          "sizeLines": 104,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/context.ts",
+          "language": "typescript",
+          "sizeLines": 28,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/cookies.ts",
+          "language": "typescript",
+          "sizeLines": 6,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/dataApi.ts",
+          "language": "typescript",
+          "sizeLines": 64,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/env.ts",
+          "language": "typescript",
+          "sizeLines": 12,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/heartbeat.ts",
+          "language": "typescript",
+          "sizeLines": 213,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/imageGeneration.ts",
+          "language": "typescript",
+          "sizeLines": 167,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/index.ts",
+          "language": "typescript",
+          "sizeLines": 43,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/llm.ts",
+          "language": "typescript",
+          "sizeLines": 453,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/map.ts",
+          "language": "typescript",
+          "sizeLines": 315,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/notification.ts",
+          "language": "typescript",
+          "sizeLines": 114,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/oauth.ts",
+          "language": "typescript",
+          "sizeLines": 65,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/publicConfig.ts",
+          "language": "typescript",
+          "sizeLines": 14,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/sdk.ts",
+          "language": "typescript",
+          "sizeLines": 352,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/storageProxy.ts",
+          "language": "typescript",
+          "sizeLines": 48,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/systemRouter.ts",
+          "language": "typescript",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/trpc.ts",
+          "language": "typescript",
+          "sizeLines": 45,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/types/manusTypes.ts",
+          "language": "typescript",
+          "sizeLines": 71,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/vite.ts",
+          "language": "typescript",
+          "sizeLines": 72,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/_core/voiceTranscription.ts",
+          "language": "typescript",
+          "sizeLines": 284,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/auth.logout.test.ts",
+          "language": "typescript",
+          "sizeLines": 62,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/db.ts",
+          "language": "typescript",
+          "sizeLines": 152,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/platform.test.ts",
+          "language": "typescript",
+          "sizeLines": 54,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/routers.ts",
+          "language": "typescript",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/seed.ts",
+          "language": "typescript",
+          "sizeLines": 39,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/storage.ts",
+          "language": "typescript",
+          "sizeLines": 98,
+          "fileCategory": "code"
+        },
+        {
+          "path": "shared/_core/errors.ts",
+          "language": "typescript",
+          "sizeLines": 19,
+          "fileCategory": "code"
+        },
+        {
+          "path": "shared/const.ts",
+          "language": "typescript",
+          "sizeLines": 37,
+          "fileCategory": "code"
+        },
+        {
+          "path": "vite.config.ts",
+          "language": "typescript",
+          "sizeLines": 205,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "drizzle/relations.ts": [
+          "drizzle/schema.ts"
+        ],
+        "drizzle/schema.ts": [],
+        "server/_core/context.ts": [
+          "drizzle/schema.ts",
+          "server/_core/sdk.ts"
+        ],
+        "server/_core/cookies.ts": [],
+        "server/_core/dataApi.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/env.ts": [],
+        "server/_core/heartbeat.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/imageGeneration.ts": [
+          "server/_core/env.ts",
+          "server/storage.ts"
+        ],
+        "server/_core/index.ts": [
+          "server/_core/context.ts",
+          "server/_core/oauth.ts",
+          "server/_core/publicConfig.ts",
+          "server/_core/vite.ts",
+          "server/routers.ts"
+        ],
+        "server/_core/llm.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/map.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/notification.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/oauth.ts": [
+          "server/_core/cookies.ts",
+          "server/_core/sdk.ts",
+          "server/db.ts",
+          "shared/const.ts"
+        ],
+        "server/_core/publicConfig.ts": [],
+        "server/_core/sdk.ts": [
+          "drizzle/schema.ts",
+          "server/_core/env.ts",
+          "server/_core/types/manusTypes.ts",
+          "server/db.ts",
+          "shared/_core/errors.ts",
+          "shared/const.ts"
+        ],
+        "server/_core/storageProxy.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/_core/systemRouter.ts": [
+          "server/_core/notification.ts",
+          "server/_core/trpc.ts"
+        ],
+        "server/_core/trpc.ts": [
+          "server/_core/context.ts",
+          "shared/const.ts"
+        ],
+        "server/_core/types/manusTypes.ts": [],
+        "server/_core/vite.ts": [
+          "vite.config.ts"
+        ],
+        "server/_core/voiceTranscription.ts": [
+          "server/_core/env.ts"
+        ],
+        "server/auth.logout.test.ts": [
+          "server/_core/context.ts",
+          "server/routers.ts",
+          "shared/const.ts"
+        ],
+        "server/db.ts": [
+          "drizzle/schema.ts",
+          "server/_core/env.ts"
+        ],
+        "server/platform.test.ts": [
+          "server/_core/cookies.ts",
+          "server/_core/imageGeneration.ts",
+          "server/_core/llm.ts",
+          "server/_core/publicConfig.ts",
+          "server/_core/sdk.ts",
+          "shared/const.ts"
+        ],
+        "server/routers.ts": [
+          "server/_core/cookies.ts",
+          "server/_core/systemRouter.ts",
+          "server/_core/trpc.ts",
+          "server/db.ts",
+          "shared/const.ts"
+        ],
+        "server/seed.ts": [
+          "drizzle/schema.ts",
+          "server/seed-data.json"
+        ],
+        "server/storage.ts": [
+          "server/_core/env.ts"
+        ],
+        "shared/_core/errors.ts": [],
+        "shared/const.ts": [],
+        "vite.config.ts": [
+          "server/_core/publicConfig.ts"
+        ]
+      },
+      "neighborMap": {
+        "server/routers.ts": [
+          {
+            "path": "client/src/lib/trpc.ts",
+            "batchIndex": 4,
+            "symbols": [
+              "trpc"
+            ]
+          }
+        ],
+        "server/seed.ts": [
+          {
+            "path": "server/seed-data.json",
+            "batchIndex": 10,
+            "symbols": []
+          }
+        ],
+        "shared/const.ts": [
+          {
+            "path": "client/src/const.ts",
+            "batchIndex": 5,
+            "symbols": [
+              "COOKIE_NAME",
+              "ONE_YEAR_MS",
+              "startLogin"
+            ]
+          },
+          {
+            "path": "client/src/main.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "client/src/components/AIChatBox.tsx",
+          "language": "typescript",
+          "sizeLines": 335,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/accordion.tsx",
+          "language": "typescript",
+          "sizeLines": 64,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/alert-dialog.tsx",
+          "language": "typescript",
+          "sizeLines": 155,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/alert.tsx",
+          "language": "typescript",
+          "sizeLines": 66,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/aspect-ratio.tsx",
+          "language": "typescript",
+          "sizeLines": 9,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/badge.tsx",
+          "language": "typescript",
+          "sizeLines": 46,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/breadcrumb.tsx",
+          "language": "typescript",
+          "sizeLines": 109,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/button-group.tsx",
+          "language": "typescript",
+          "sizeLines": 83,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/button.tsx",
+          "language": "typescript",
+          "sizeLines": 60,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/calendar.tsx",
+          "language": "typescript",
+          "sizeLines": 211,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/card.tsx",
+          "language": "typescript",
+          "sizeLines": 92,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/carousel.tsx",
+          "language": "typescript",
+          "sizeLines": 239,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/chart.tsx",
+          "language": "typescript",
+          "sizeLines": 355,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/checkbox.tsx",
+          "language": "typescript",
+          "sizeLines": 30,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/collapsible.tsx",
+          "language": "typescript",
+          "sizeLines": 31,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/context-menu.tsx",
+          "language": "typescript",
+          "sizeLines": 250,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/drawer.tsx",
+          "language": "typescript",
+          "sizeLines": 133,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/empty.tsx",
+          "language": "typescript",
+          "sizeLines": 104,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/field.tsx",
+          "language": "typescript",
+          "sizeLines": 242,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/form.tsx",
+          "language": "typescript",
+          "sizeLines": 168,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/hover-card.tsx",
+          "language": "typescript",
+          "sizeLines": 42,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/input-otp.tsx",
+          "language": "typescript",
+          "sizeLines": 75,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/item.tsx",
+          "language": "typescript",
+          "sizeLines": 193,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "client/src/components/AIChatBox.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/scroll-area.tsx",
+          "client/src/components/ui/textarea.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/accordion.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/alert-dialog.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/alert.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/aspect-ratio.tsx": [],
+        "client/src/components/ui/badge.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/breadcrumb.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/button-group.tsx": [
+          "client/src/components/ui/separator.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/button.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/calendar.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/card.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/carousel.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/chart.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/checkbox.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/collapsible.tsx": [],
+        "client/src/components/ui/context-menu.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/drawer.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/empty.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/field.tsx": [
+          "client/src/components/ui/label.tsx",
+          "client/src/components/ui/separator.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/form.tsx": [
+          "client/src/components/ui/label.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/hover-card.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/input-otp.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/item.tsx": [
+          "client/src/components/ui/separator.tsx",
+          "client/src/lib/utils.ts"
+        ]
+      },
+      "neighborMap": {
+        "client/src/components/AIChatBox.tsx": [
+          {
+            "path": "client/src/components/ui/scroll-area.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ScrollArea",
+              "ScrollBar"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/textarea.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Textarea"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/accordion.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/alert-dialog.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/alert.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/aspect-ratio.tsx": [
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/badge.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/breadcrumb.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/button-group.tsx": [
+          {
+            "path": "client/src/components/ui/separator.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Separator"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/button.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/components/DashboardLayout.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "DashboardLayout"
+            ]
+          },
+          {
+            "path": "client/src/components/ManusDialog.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "ManusDialog"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input-group.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "InputGroup",
+              "InputGroupAddon",
+              "InputGroupButton",
+              "InputGroupText",
+              "InputGroupInput",
+              "InputGroupTextarea"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/pagination.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Pagination",
+              "PaginationContent",
+              "PaginationLink",
+              "PaginationItem",
+              "PaginationPrevious",
+              "PaginationNext",
+              "PaginationEllipsis"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sidebar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sidebar",
+              "SidebarContent",
+              "SidebarFooter",
+              "SidebarGroup",
+              "SidebarGroupAction",
+              "SidebarGroupContent",
+              "SidebarGroupLabel",
+              "SidebarHeader",
+              "SidebarInput",
+              "SidebarInset",
+              "SidebarMenu",
+              "SidebarMenuAction",
+              "SidebarMenuBadge",
+              "SidebarMenuButton",
+              "SidebarMenuItem",
+              "SidebarMenuSkeleton",
+              "SidebarMenuSub",
+              "SidebarMenuSubButton",
+              "SidebarMenuSubItem",
+              "SidebarProvider",
+              "SidebarRail",
+              "SidebarSeparator",
+              "SidebarTrigger",
+              "useSidebar"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          },
+          {
+            "path": "client/src/pages/NotFound.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "NotFound"
+            ]
+          }
+        ],
+        "client/src/components/ui/calendar.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/card.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          },
+          {
+            "path": "client/src/pages/NotFound.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "NotFound"
+            ]
+          }
+        ],
+        "client/src/components/ui/carousel.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/chart.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/checkbox.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/collapsible.tsx": [
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/context-menu.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/drawer.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/empty.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/field.tsx": [
+          {
+            "path": "client/src/components/ui/label.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Label"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/separator.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Separator"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/form.tsx": [
+          {
+            "path": "client/src/components/ui/label.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Label"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/hover-card.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/input-otp.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/item.tsx": [
+          {
+            "path": "client/src/components/ui/separator.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Separator"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "client/src/components/ui/kbd.tsx",
+          "language": "typescript",
+          "sizeLines": 28,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/label.tsx",
+          "language": "typescript",
+          "sizeLines": 22,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/menubar.tsx",
+          "language": "typescript",
+          "sizeLines": 274,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/navigation-menu.tsx",
+          "language": "typescript",
+          "sizeLines": 168,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/pagination.tsx",
+          "language": "typescript",
+          "sizeLines": 127,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/popover.tsx",
+          "language": "typescript",
+          "sizeLines": 46,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/progress.tsx",
+          "language": "typescript",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/radio-group.tsx",
+          "language": "typescript",
+          "sizeLines": 43,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/resizable.tsx",
+          "language": "typescript",
+          "sizeLines": 54,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/scroll-area.tsx",
+          "language": "typescript",
+          "sizeLines": 56,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/select.tsx",
+          "language": "typescript",
+          "sizeLines": 185,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/separator.tsx",
+          "language": "typescript",
+          "sizeLines": 26,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/slider.tsx",
+          "language": "typescript",
+          "sizeLines": 61,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/spinner.tsx",
+          "language": "typescript",
+          "sizeLines": 16,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/switch.tsx",
+          "language": "typescript",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/table.tsx",
+          "language": "typescript",
+          "sizeLines": 114,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/tabs.tsx",
+          "language": "typescript",
+          "sizeLines": 64,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/toggle-group.tsx",
+          "language": "typescript",
+          "sizeLines": 73,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/toggle.tsx",
+          "language": "typescript",
+          "sizeLines": 45,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/lib/utils.ts",
+          "language": "typescript",
+          "sizeLines": 6,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/ComponentShowcase.tsx",
+          "language": "typescript",
+          "sizeLines": 1437,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/NotFound.tsx",
+          "language": "typescript",
+          "sizeLines": 72,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "client/src/components/ui/kbd.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/label.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/menubar.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/navigation-menu.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/pagination.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/popover.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/progress.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/radio-group.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/resizable.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/scroll-area.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/select.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/separator.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/slider.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/spinner.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/switch.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/table.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/tabs.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/toggle-group.tsx": [
+          "client/src/components/ui/toggle.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/toggle.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/lib/utils.ts": [],
+        "client/src/pages/ComponentShowcase.tsx": [
+          "client/src/components/AIChatBox.tsx",
+          "client/src/components/ui/accordion.tsx",
+          "client/src/components/ui/alert.tsx",
+          "client/src/components/ui/aspect-ratio.tsx",
+          "client/src/components/ui/avatar.tsx",
+          "client/src/components/ui/badge.tsx",
+          "client/src/components/ui/breadcrumb.tsx",
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/calendar.tsx",
+          "client/src/components/ui/card.tsx",
+          "client/src/components/ui/carousel.tsx",
+          "client/src/components/ui/checkbox.tsx",
+          "client/src/components/ui/collapsible.tsx",
+          "client/src/components/ui/command.tsx",
+          "client/src/components/ui/context-menu.tsx",
+          "client/src/components/ui/dialog.tsx",
+          "client/src/components/ui/drawer.tsx",
+          "client/src/components/ui/dropdown-menu.tsx",
+          "client/src/components/ui/hover-card.tsx",
+          "client/src/components/ui/input-otp.tsx",
+          "client/src/components/ui/input.tsx",
+          "client/src/components/ui/label.tsx",
+          "client/src/components/ui/menubar.tsx",
+          "client/src/components/ui/pagination.tsx",
+          "client/src/components/ui/popover.tsx",
+          "client/src/components/ui/progress.tsx",
+          "client/src/components/ui/radio-group.tsx",
+          "client/src/components/ui/resizable.tsx",
+          "client/src/components/ui/scroll-area.tsx",
+          "client/src/components/ui/select.tsx",
+          "client/src/components/ui/separator.tsx",
+          "client/src/components/ui/sheet.tsx",
+          "client/src/components/ui/skeleton.tsx",
+          "client/src/components/ui/slider.tsx",
+          "client/src/components/ui/switch.tsx",
+          "client/src/components/ui/table.tsx",
+          "client/src/components/ui/tabs.tsx",
+          "client/src/components/ui/textarea.tsx",
+          "client/src/components/ui/toggle-group.tsx",
+          "client/src/components/ui/toggle.tsx",
+          "client/src/components/ui/tooltip.tsx",
+          "client/src/contexts/ThemeContext.tsx"
+        ],
+        "client/src/pages/NotFound.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/card.tsx"
+        ]
+      },
+      "neighborMap": {
+        "client/src/components/ui/label.tsx": [
+          {
+            "path": "client/src/components/ui/field.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Field",
+              "FieldLabel",
+              "FieldDescription",
+              "FieldError",
+              "FieldGroup",
+              "FieldLegend",
+              "FieldSeparator",
+              "FieldSet",
+              "FieldContent",
+              "FieldTitle"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/form.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "useFormField",
+              "Form",
+              "FormItem",
+              "FormLabel",
+              "FormControl",
+              "FormDescription",
+              "FormMessage",
+              "FormField"
+            ]
+          }
+        ],
+        "client/src/components/ui/pagination.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          }
+        ],
+        "client/src/components/ui/scroll-area.tsx": [
+          {
+            "path": "client/src/components/AIChatBox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AIChatBox"
+            ]
+          }
+        ],
+        "client/src/components/ui/separator.tsx": [
+          {
+            "path": "client/src/components/ui/button-group.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "ButtonGroup",
+              "ButtonGroupSeparator",
+              "ButtonGroupText",
+              "buttonGroupVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/field.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Field",
+              "FieldLabel",
+              "FieldDescription",
+              "FieldError",
+              "FieldGroup",
+              "FieldLegend",
+              "FieldSeparator",
+              "FieldSet",
+              "FieldContent",
+              "FieldTitle"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/item.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Item",
+              "ItemMedia",
+              "ItemContent",
+              "ItemActions",
+              "ItemGroup",
+              "ItemSeparator",
+              "ItemTitle",
+              "ItemDescription",
+              "ItemHeader",
+              "ItemFooter"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sidebar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sidebar",
+              "SidebarContent",
+              "SidebarFooter",
+              "SidebarGroup",
+              "SidebarGroupAction",
+              "SidebarGroupContent",
+              "SidebarGroupLabel",
+              "SidebarHeader",
+              "SidebarInput",
+              "SidebarInset",
+              "SidebarMenu",
+              "SidebarMenuAction",
+              "SidebarMenuBadge",
+              "SidebarMenuButton",
+              "SidebarMenuItem",
+              "SidebarMenuSkeleton",
+              "SidebarMenuSub",
+              "SidebarMenuSubButton",
+              "SidebarMenuSubItem",
+              "SidebarProvider",
+              "SidebarRail",
+              "SidebarSeparator",
+              "SidebarTrigger",
+              "useSidebar"
+            ]
+          }
+        ],
+        "client/src/lib/utils.ts": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sidebar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sidebar",
+              "SidebarContent",
+              "SidebarFooter",
+              "SidebarGroup",
+              "SidebarGroupAction",
+              "SidebarGroupContent",
+              "SidebarGroupLabel",
+              "SidebarHeader",
+              "SidebarInput",
+              "SidebarInset",
+              "SidebarMenu",
+              "SidebarMenuAction",
+              "SidebarMenuBadge",
+              "SidebarMenuButton",
+              "SidebarMenuItem",
+              "SidebarMenuSkeleton",
+              "SidebarMenuSub",
+              "SidebarMenuSubButton",
+              "SidebarMenuSubItem",
+              "SidebarProvider",
+              "SidebarRail",
+              "SidebarSeparator",
+              "SidebarTrigger",
+              "useSidebar"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/dialog.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "useDialogComposition",
+              "Dialog",
+              "DialogClose",
+              "DialogContent",
+              "DialogDescription",
+              "DialogFooter",
+              "DialogHeader",
+              "DialogOverlay",
+              "DialogPortal",
+              "DialogTitle",
+              "DialogTrigger"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Input"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/textarea.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Textarea"
+            ]
+          },
+          {
+            "path": "client/src/components/AIChatBox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AIChatBox"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input-group.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "InputGroup",
+              "InputGroupAddon",
+              "InputGroupButton",
+              "InputGroupText",
+              "InputGroupInput",
+              "InputGroupTextarea"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/skeleton.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Skeleton"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/tooltip.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Tooltip",
+              "TooltipTrigger",
+              "TooltipContent",
+              "TooltipProvider"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/avatar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Avatar",
+              "AvatarImage",
+              "AvatarFallback"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/calendar.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Calendar",
+              "CalendarDayButton"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/card.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Card",
+              "CardHeader",
+              "CardFooter",
+              "CardTitle",
+              "CardAction",
+              "CardDescription",
+              "CardContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/carousel.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "CarouselApi",
+              "Carousel",
+              "CarouselContent",
+              "CarouselItem",
+              "CarouselPrevious",
+              "CarouselNext"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/command.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Command",
+              "CommandDialog",
+              "CommandInput",
+              "CommandList",
+              "CommandEmpty",
+              "CommandGroup",
+              "CommandItem",
+              "CommandShortcut",
+              "CommandSeparator"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/dropdown-menu.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "DropdownMenu",
+              "DropdownMenuPortal",
+              "DropdownMenuTrigger",
+              "DropdownMenuContent",
+              "DropdownMenuGroup",
+              "DropdownMenuLabel",
+              "DropdownMenuItem",
+              "DropdownMenuCheckboxItem",
+              "DropdownMenuRadioGroup",
+              "DropdownMenuRadioItem",
+              "DropdownMenuSeparator",
+              "DropdownMenuShortcut",
+              "DropdownMenuSub",
+              "DropdownMenuSubTrigger",
+              "DropdownMenuSubContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/field.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Field",
+              "FieldLabel",
+              "FieldDescription",
+              "FieldError",
+              "FieldGroup",
+              "FieldLegend",
+              "FieldSeparator",
+              "FieldSet",
+              "FieldContent",
+              "FieldTitle"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sheet.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sheet",
+              "SheetTrigger",
+              "SheetClose",
+              "SheetContent",
+              "SheetHeader",
+              "SheetFooter",
+              "SheetTitle",
+              "SheetDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ErrorBoundary.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          },
+          {
+            "path": "client/src/components/Map.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "MapView"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/accordion.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Accordion",
+              "AccordionItem",
+              "AccordionTrigger",
+              "AccordionContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/alert-dialog.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AlertDialog",
+              "AlertDialogPortal",
+              "AlertDialogOverlay",
+              "AlertDialogTrigger",
+              "AlertDialogContent",
+              "AlertDialogHeader",
+              "AlertDialogFooter",
+              "AlertDialogTitle",
+              "AlertDialogDescription",
+              "AlertDialogAction",
+              "AlertDialogCancel"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/alert.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Alert",
+              "AlertTitle",
+              "AlertDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/badge.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Badge",
+              "badgeVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/breadcrumb.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Breadcrumb",
+              "BreadcrumbList",
+              "BreadcrumbItem",
+              "BreadcrumbLink",
+              "BreadcrumbPage",
+              "BreadcrumbSeparator",
+              "BreadcrumbEllipsis"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/button-group.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "ButtonGroup",
+              "ButtonGroupSeparator",
+              "ButtonGroupText",
+              "buttonGroupVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/checkbox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Checkbox"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/context-menu.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "ContextMenu",
+              "ContextMenuTrigger",
+              "ContextMenuContent",
+              "ContextMenuItem",
+              "ContextMenuCheckboxItem",
+              "ContextMenuRadioItem",
+              "ContextMenuLabel",
+              "ContextMenuSeparator",
+              "ContextMenuShortcut",
+              "ContextMenuGroup",
+              "ContextMenuPortal",
+              "ContextMenuSub",
+              "ContextMenuSubContent",
+              "ContextMenuSubTrigger",
+              "ContextMenuRadioGroup"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/drawer.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Drawer",
+              "DrawerPortal",
+              "DrawerOverlay",
+              "DrawerTrigger",
+              "DrawerClose",
+              "DrawerContent",
+              "DrawerHeader",
+              "DrawerFooter",
+              "DrawerTitle",
+              "DrawerDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/form.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "useFormField",
+              "Form",
+              "FormItem",
+              "FormLabel",
+              "FormControl",
+              "FormDescription",
+              "FormMessage",
+              "FormField"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/hover-card.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "HoverCard",
+              "HoverCardTrigger",
+              "HoverCardContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input-otp.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "InputOTP",
+              "InputOTPGroup",
+              "InputOTPSlot",
+              "InputOTPSeparator"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/item.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Item",
+              "ItemMedia",
+              "ItemContent",
+              "ItemActions",
+              "ItemGroup",
+              "ItemSeparator",
+              "ItemTitle",
+              "ItemDescription",
+              "ItemHeader",
+              "ItemFooter"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/chart.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "ChartContainer",
+              "ChartTooltip",
+              "ChartTooltipContent",
+              "ChartLegend",
+              "ChartLegendContent",
+              "ChartStyle"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/empty.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Empty",
+              "EmptyHeader",
+              "EmptyTitle",
+              "EmptyDescription",
+              "EmptyContent",
+              "EmptyMedia"
+            ]
+          }
+        ],
+        "client/src/pages/ComponentShowcase.tsx": [
+          {
+            "path": "client/src/components/AIChatBox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AIChatBox"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/accordion.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Accordion",
+              "AccordionItem",
+              "AccordionTrigger",
+              "AccordionContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/alert.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Alert",
+              "AlertTitle",
+              "AlertDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/aspect-ratio.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AspectRatio"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/avatar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Avatar",
+              "AvatarImage",
+              "AvatarFallback"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/badge.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Badge",
+              "badgeVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/breadcrumb.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Breadcrumb",
+              "BreadcrumbList",
+              "BreadcrumbItem",
+              "BreadcrumbLink",
+              "BreadcrumbPage",
+              "BreadcrumbSeparator",
+              "BreadcrumbEllipsis"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/calendar.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Calendar",
+              "CalendarDayButton"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/card.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Card",
+              "CardHeader",
+              "CardFooter",
+              "CardTitle",
+              "CardAction",
+              "CardDescription",
+              "CardContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/carousel.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "CarouselApi",
+              "Carousel",
+              "CarouselContent",
+              "CarouselItem",
+              "CarouselPrevious",
+              "CarouselNext"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/checkbox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Checkbox"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/collapsible.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Collapsible",
+              "CollapsibleTrigger",
+              "CollapsibleContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/command.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Command",
+              "CommandDialog",
+              "CommandInput",
+              "CommandList",
+              "CommandEmpty",
+              "CommandGroup",
+              "CommandItem",
+              "CommandShortcut",
+              "CommandSeparator"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/context-menu.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "ContextMenu",
+              "ContextMenuTrigger",
+              "ContextMenuContent",
+              "ContextMenuItem",
+              "ContextMenuCheckboxItem",
+              "ContextMenuRadioItem",
+              "ContextMenuLabel",
+              "ContextMenuSeparator",
+              "ContextMenuShortcut",
+              "ContextMenuGroup",
+              "ContextMenuPortal",
+              "ContextMenuSub",
+              "ContextMenuSubContent",
+              "ContextMenuSubTrigger",
+              "ContextMenuRadioGroup"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/dialog.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "useDialogComposition",
+              "Dialog",
+              "DialogClose",
+              "DialogContent",
+              "DialogDescription",
+              "DialogFooter",
+              "DialogHeader",
+              "DialogOverlay",
+              "DialogPortal",
+              "DialogTitle",
+              "DialogTrigger"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/drawer.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Drawer",
+              "DrawerPortal",
+              "DrawerOverlay",
+              "DrawerTrigger",
+              "DrawerClose",
+              "DrawerContent",
+              "DrawerHeader",
+              "DrawerFooter",
+              "DrawerTitle",
+              "DrawerDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/dropdown-menu.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "DropdownMenu",
+              "DropdownMenuPortal",
+              "DropdownMenuTrigger",
+              "DropdownMenuContent",
+              "DropdownMenuGroup",
+              "DropdownMenuLabel",
+              "DropdownMenuItem",
+              "DropdownMenuCheckboxItem",
+              "DropdownMenuRadioGroup",
+              "DropdownMenuRadioItem",
+              "DropdownMenuSeparator",
+              "DropdownMenuShortcut",
+              "DropdownMenuSub",
+              "DropdownMenuSubTrigger",
+              "DropdownMenuSubContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/hover-card.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "HoverCard",
+              "HoverCardTrigger",
+              "HoverCardContent"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input-otp.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "InputOTP",
+              "InputOTPGroup",
+              "InputOTPSlot",
+              "InputOTPSeparator"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Input"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sheet.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sheet",
+              "SheetTrigger",
+              "SheetClose",
+              "SheetContent",
+              "SheetHeader",
+              "SheetFooter",
+              "SheetTitle",
+              "SheetDescription"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/skeleton.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Skeleton"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/textarea.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Textarea"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/tooltip.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Tooltip",
+              "TooltipTrigger",
+              "TooltipContent",
+              "TooltipProvider"
+            ]
+          },
+          {
+            "path": "client/src/contexts/ThemeContext.tsx",
+            "batchIndex": 4,
+            "symbols": [
+              "ThemeProvider",
+              "useTheme"
+            ]
+          }
+        ],
+        "client/src/pages/NotFound.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/card.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Card",
+              "CardHeader",
+              "CardFooter",
+              "CardTitle",
+              "CardAction",
+              "CardDescription",
+              "CardContent"
+            ]
+          },
+          {
+            "path": "client/src/App.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": "client/src/App.tsx",
+          "language": "typescript",
+          "sizeLines": 45,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ErrorBoundary.tsx",
+          "language": "typescript",
+          "sizeLines": 62,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/marketplace.tsx",
+          "language": "typescript",
+          "sizeLines": 130,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/sonner.tsx",
+          "language": "typescript",
+          "sizeLines": 23,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/contexts/ThemeContext.tsx",
+          "language": "typescript",
+          "sizeLines": 64,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/lib/i18n.ts",
+          "language": "typescript",
+          "sizeLines": 16,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/lib/restaurantMedia.ts",
+          "language": "typescript",
+          "sizeLines": 18,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/lib/trpc.ts",
+          "language": "typescript",
+          "sizeLines": 4,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/main.tsx",
+          "language": "typescript",
+          "sizeLines": 81,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/AcaciaSite.tsx",
+          "language": "typescript",
+          "sizeLines": 618,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/BusinessDetail.tsx",
+          "language": "typescript",
+          "sizeLines": 393,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/Commerces.tsx",
+          "language": "typescript",
+          "sizeLines": 38,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/Home.tsx",
+          "language": "typescript",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/Marketplace.tsx",
+          "language": "typescript",
+          "sizeLines": 36,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/pages/ProductDetail.tsx",
+          "language": "typescript",
+          "sizeLines": 17,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "client/src/App.tsx": [
+          "client/src/components/ErrorBoundary.tsx",
+          "client/src/components/ui/sonner.tsx",
+          "client/src/components/ui/tooltip.tsx",
+          "client/src/contexts/ThemeContext.tsx",
+          "client/src/pages/AcaciaSite.tsx",
+          "client/src/pages/BusinessDetail.tsx",
+          "client/src/pages/Commerces.tsx",
+          "client/src/pages/Home.tsx",
+          "client/src/pages/Marketplace.tsx",
+          "client/src/pages/NotFound.tsx",
+          "client/src/pages/ProductDetail.tsx"
+        ],
+        "client/src/components/ErrorBoundary.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/marketplace.tsx": [
+          "client/src/lib/i18n.ts",
+          "client/src/lib/restaurantMedia.ts",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/components/ui/sonner.tsx": [],
+        "client/src/contexts/ThemeContext.tsx": [],
+        "client/src/lib/i18n.ts": [],
+        "client/src/lib/restaurantMedia.ts": [],
+        "client/src/lib/trpc.ts": [
+          "server/routers.ts"
+        ],
+        "client/src/main.tsx": [
+          "client/src/App.tsx",
+          "client/src/const.ts",
+          "client/src/index.css",
+          "client/src/lib/trpc.ts",
+          "shared/const.ts"
+        ],
+        "client/src/pages/AcaciaSite.tsx": [],
+        "client/src/pages/BusinessDetail.tsx": [
+          "client/src/components/marketplace.tsx",
+          "client/src/lib/restaurantMedia.ts",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/pages/Commerces.tsx": [
+          "client/src/components/marketplace.tsx",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/pages/Home.tsx": [
+          "client/src/components/marketplace.tsx",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/pages/Marketplace.tsx": [
+          "client/src/components/marketplace.tsx",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/pages/ProductDetail.tsx": [
+          "client/src/components/marketplace.tsx",
+          "client/src/lib/trpc.ts"
+        ]
+      },
+      "neighborMap": {
+        "client/src/App.tsx": [
+          {
+            "path": "client/src/components/ui/tooltip.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Tooltip",
+              "TooltipTrigger",
+              "TooltipContent",
+              "TooltipProvider"
+            ]
+          },
+          {
+            "path": "client/src/pages/NotFound.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "NotFound"
+            ]
+          }
+        ],
+        "client/src/components/ErrorBoundary.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/contexts/ThemeContext.tsx": [
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/lib/trpc.ts": [
+          {
+            "path": "server/routers.ts",
+            "batchIndex": 1,
+            "symbols": [
+              "appRouter"
+            ]
+          },
+          {
+            "path": "client/src/_core/hooks/useAuth.ts",
+            "batchIndex": 5,
+            "symbols": [
+              "useAuth"
+            ]
+          }
+        ],
+        "client/src/main.tsx": [
+          {
+            "path": "client/src/const.ts",
+            "batchIndex": 5,
+            "symbols": [
+              "COOKIE_NAME",
+              "ONE_YEAR_MS",
+              "startLogin"
+            ]
+          },
+          {
+            "path": "client/src/index.css",
+            "batchIndex": 10,
+            "symbols": []
+          },
+          {
+            "path": "shared/const.ts",
+            "batchIndex": 1,
+            "symbols": [
+              "COOKIE_NAME",
+              "ONE_YEAR_MS",
+              "AXIOS_TIMEOUT_MS",
+              "UNAUTHED_ERR_MSG",
+              "NOT_ADMIN_ERR_MSG",
+              "OAUTH_STATE_COOKIE",
+              "encodeOAuthState",
+              "decodeOAuthState"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 5,
+      "files": [
+        {
+          "path": "client/src/_core/hooks/useAuth.ts",
+          "language": "typescript",
+          "sizeLines": 98,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/DashboardLayout.tsx",
+          "language": "typescript",
+          "sizeLines": 262,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/DashboardLayoutSkeleton.tsx",
+          "language": "typescript",
+          "sizeLines": 46,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/avatar.tsx",
+          "language": "typescript",
+          "sizeLines": 51,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/dropdown-menu.tsx",
+          "language": "typescript",
+          "sizeLines": 255,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/sheet.tsx",
+          "language": "typescript",
+          "sizeLines": 139,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/sidebar.tsx",
+          "language": "typescript",
+          "sizeLines": 733,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/skeleton.tsx",
+          "language": "typescript",
+          "sizeLines": 13,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/tooltip.tsx",
+          "language": "typescript",
+          "sizeLines": 59,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/const.ts",
+          "language": "typescript",
+          "sizeLines": 32,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/hooks/useMobile.tsx",
+          "language": "typescript",
+          "sizeLines": 21,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "client/src/_core/hooks/useAuth.ts": [
+          "client/src/const.ts",
+          "client/src/lib/trpc.ts"
+        ],
+        "client/src/components/DashboardLayout.tsx": [
+          "client/src/_core/hooks/useAuth.ts",
+          "client/src/components/DashboardLayoutSkeleton.tsx",
+          "client/src/components/ui/avatar.tsx",
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/dropdown-menu.tsx",
+          "client/src/components/ui/sidebar.tsx",
+          "client/src/const.ts",
+          "client/src/hooks/useMobile.tsx"
+        ],
+        "client/src/components/DashboardLayoutSkeleton.tsx": [
+          "client/src/components/ui/skeleton.tsx"
+        ],
+        "client/src/components/ui/avatar.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/dropdown-menu.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/sheet.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/sidebar.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/input.tsx",
+          "client/src/components/ui/separator.tsx",
+          "client/src/components/ui/sheet.tsx",
+          "client/src/components/ui/skeleton.tsx",
+          "client/src/components/ui/tooltip.tsx",
+          "client/src/hooks/useMobile.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/skeleton.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/tooltip.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/const.ts": [
+          "shared/const.ts"
+        ],
+        "client/src/hooks/useMobile.tsx": []
+      },
+      "neighborMap": {
+        "client/src/_core/hooks/useAuth.ts": [
+          {
+            "path": "client/src/lib/trpc.ts",
+            "batchIndex": 4,
+            "symbols": [
+              "trpc"
+            ]
+          }
+        ],
+        "client/src/components/DashboardLayout.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          }
+        ],
+        "client/src/components/ui/avatar.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/dropdown-menu.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/sheet.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/sidebar.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/input.tsx",
+            "batchIndex": 6,
+            "symbols": [
+              "Input"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/separator.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "Separator"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/skeleton.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/tooltip.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/App.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/const.ts": [
+          {
+            "path": "shared/const.ts",
+            "batchIndex": 1,
+            "symbols": [
+              "COOKIE_NAME",
+              "ONE_YEAR_MS",
+              "AXIOS_TIMEOUT_MS",
+              "UNAUTHED_ERR_MSG",
+              "NOT_ADMIN_ERR_MSG",
+              "OAUTH_STATE_COOKIE",
+              "encodeOAuthState",
+              "decodeOAuthState"
+            ]
+          },
+          {
+            "path": "client/src/main.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 6,
+      "files": [
+        {
+          "path": "client/src/components/ManusDialog.tsx",
+          "language": "typescript",
+          "sizeLines": 89,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/Map.tsx",
+          "language": "typescript",
+          "sizeLines": 153,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/command.tsx",
+          "language": "typescript",
+          "sizeLines": 184,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/dialog.tsx",
+          "language": "typescript",
+          "sizeLines": 208,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/input-group.tsx",
+          "language": "typescript",
+          "sizeLines": 168,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/input.tsx",
+          "language": "typescript",
+          "sizeLines": 70,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/components/ui/textarea.tsx",
+          "language": "typescript",
+          "sizeLines": 67,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/hooks/useComposition.ts",
+          "language": "typescript",
+          "sizeLines": 81,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/src/hooks/usePersistFn.ts",
+          "language": "typescript",
+          "sizeLines": 20,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "client/src/components/ManusDialog.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/dialog.tsx"
+        ],
+        "client/src/components/Map.tsx": [
+          "client/src/hooks/usePersistFn.ts",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/command.tsx": [
+          "client/src/components/ui/dialog.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/dialog.tsx": [
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/input-group.tsx": [
+          "client/src/components/ui/button.tsx",
+          "client/src/components/ui/input.tsx",
+          "client/src/components/ui/textarea.tsx",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/input.tsx": [
+          "client/src/components/ui/dialog.tsx",
+          "client/src/hooks/useComposition.ts",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/components/ui/textarea.tsx": [
+          "client/src/components/ui/dialog.tsx",
+          "client/src/hooks/useComposition.ts",
+          "client/src/lib/utils.ts"
+        ],
+        "client/src/hooks/useComposition.ts": [
+          "client/src/hooks/usePersistFn.ts"
+        ],
+        "client/src/hooks/usePersistFn.ts": []
+      },
+      "neighborMap": {
+        "client/src/components/ManusDialog.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          }
+        ],
+        "client/src/components/Map.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/command.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/dialog.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/input-group.tsx": [
+          {
+            "path": "client/src/components/ui/button.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "Button",
+              "buttonVariants"
+            ]
+          },
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          }
+        ],
+        "client/src/components/ui/input.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/components/ui/sidebar.tsx",
+            "batchIndex": 5,
+            "symbols": [
+              "Sidebar",
+              "SidebarContent",
+              "SidebarFooter",
+              "SidebarGroup",
+              "SidebarGroupAction",
+              "SidebarGroupContent",
+              "SidebarGroupLabel",
+              "SidebarHeader",
+              "SidebarInput",
+              "SidebarInset",
+              "SidebarMenu",
+              "SidebarMenuAction",
+              "SidebarMenuBadge",
+              "SidebarMenuButton",
+              "SidebarMenuItem",
+              "SidebarMenuSkeleton",
+              "SidebarMenuSub",
+              "SidebarMenuSubButton",
+              "SidebarMenuSubItem",
+              "SidebarProvider",
+              "SidebarRail",
+              "SidebarSeparator",
+              "SidebarTrigger",
+              "useSidebar"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ],
+        "client/src/components/ui/textarea.tsx": [
+          {
+            "path": "client/src/lib/utils.ts",
+            "batchIndex": 3,
+            "symbols": [
+              "cn"
+            ]
+          },
+          {
+            "path": "client/src/components/AIChatBox.tsx",
+            "batchIndex": 2,
+            "symbols": [
+              "AIChatBox"
+            ]
+          },
+          {
+            "path": "client/src/pages/ComponentShowcase.tsx",
+            "batchIndex": 3,
+            "symbols": [
+              "ComponentsShowcase"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 7,
+      "files": [
+        {
+          "path": ".dockerignore",
+          "language": "unknown",
+          "sizeLines": 7,
+          "fileCategory": "infra"
+        },
+        {
+          "path": "Dockerfile",
+          "language": "dockerfile",
+          "sizeLines": 12,
+          "fileCategory": "infra"
+        }
+      ],
+      "batchImportData": {
+        ".dockerignore": [],
+        "Dockerfile": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 8,
+      "files": [
+        {
+          "path": ".env",
+          "language": "config",
+          "sizeLines": 3,
+          "fileCategory": "config"
+        },
+        {
+          "path": ".manus-starter-init.json",
+          "language": "json",
+          "sizeLines": 0,
+          "fileCategory": "config"
+        },
+        {
+          "path": "INSTALL.md",
+          "language": "markdown",
+          "sizeLines": 75,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "PHOTO_RESEARCH_10.md",
+          "language": "markdown",
+          "sizeLines": 97,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "PHOTO_RESEARCH_STATUS.md",
+          "language": "markdown",
+          "sizeLines": 26,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 14,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "REALISATION.md",
+          "language": "markdown",
+          "sizeLines": 69,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "TODO.md",
+          "language": "markdown",
+          "sizeLines": 31,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "components.json",
+          "language": "json",
+          "sizeLines": 19,
+          "fileCategory": "config"
+        },
+        {
+          "path": "match_restaurants.ps1",
+          "language": "powershell",
+          "sizeLines": 38,
+          "fileCategory": "script"
+        },
+        {
+          "path": "package.json",
+          "language": "json",
+          "sizeLines": 111,
+          "fileCategory": "config"
+        },
+        {
+          "path": "plan.md",
+          "language": "markdown",
+          "sizeLines": 47,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "language": "yaml",
+          "sizeLines": 9,
+          "fileCategory": "config"
+        },
+        {
+          "path": "template.json",
+          "language": "json",
+          "sizeLines": 26,
+          "fileCategory": "config"
+        },
+        {
+          "path": "tsconfig.json",
+          "language": "json",
+          "sizeLines": 25,
+          "fileCategory": "config"
+        }
+      ],
+      "batchImportData": {
+        ".env": [],
+        ".manus-starter-init.json": [],
+        "INSTALL.md": [],
+        "PHOTO_RESEARCH_10.md": [],
+        "PHOTO_RESEARCH_STATUS.md": [],
+        "README.md": [],
+        "REALISATION.md": [],
+        "TODO.md": [],
+        "components.json": [],
+        "match_restaurants.ps1": [],
+        "package.json": [],
+        "plan.md": [],
+        "pnpm-workspace.yaml": [],
+        "template.json": [],
+        "tsconfig.json": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 9,
+      "files": [
+        {
+          "path": "drizzle/meta/0000_snapshot.json",
+          "language": "json",
+          "sizeLines": 109,
+          "fileCategory": "config"
+        },
+        {
+          "path": "drizzle/meta/0001_snapshot.json",
+          "language": "json",
+          "sizeLines": 730,
+          "fileCategory": "config"
+        },
+        {
+          "path": "drizzle/meta/_journal.json",
+          "language": "json",
+          "sizeLines": 19,
+          "fileCategory": "config"
+        }
+      ],
+      "batchImportData": {
+        "drizzle/meta/0000_snapshot.json": [],
+        "drizzle/meta/0001_snapshot.json": [],
+        "drizzle/meta/_journal.json": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 10,
+      "files": [
+        {
+          "path": ".prettierignore",
+          "language": "unknown",
+          "sizeLines": 35,
+          "fileCategory": "code"
+        },
+        {
+          "path": "app.config.ts",
+          "language": "typescript",
+          "sizeLines": 3,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/index.html",
+          "language": "html",
+          "sizeLines": 18,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "client/public/.gitkeep",
+          "language": "unknown",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/public/__manus__/debug-collector.js",
+          "language": "javascript",
+          "sizeLines": 899,
+          "fileCategory": "code"
+        },
+        {
+          "path": "client/public/manus-routes.json",
+          "language": "json",
+          "sizeLines": 10,
+          "fileCategory": "config"
+        },
+        {
+          "path": "client/src/index.css",
+          "language": "css",
+          "sizeLines": 87,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "client/src/platform.d.ts",
+          "language": "typescript",
+          "sizeLines": 8,
+          "fileCategory": "code"
+        },
+        {
+          "path": "drizzle.config.ts",
+          "language": "typescript",
+          "sizeLines": 15,
+          "fileCategory": "code"
+        },
+        {
+          "path": "drizzle/0000_initial_users.sql",
+          "language": "sql",
+          "sizeLines": 13,
+          "fileCategory": "data"
+        },
+        {
+          "path": "drizzle/0001_robust_norrin_radd.sql",
+          "language": "sql",
+          "sizeLines": 95,
+          "fileCategory": "data"
+        },
+        {
+          "path": "drizzle/migrations/.gitkeep",
+          "language": "unknown",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "patches/wouter@3.7.1.patch",
+          "language": "patch",
+          "sizeLines": 28,
+          "fileCategory": "code"
+        },
+        {
+          "path": "public/manus-routes.json",
+          "language": "json",
+          "sizeLines": 10,
+          "fileCategory": "config"
+        },
+        {
+          "path": "server/_core/types/cookie.d.ts",
+          "language": "typescript",
+          "sizeLines": 6,
+          "fileCategory": "code"
+        },
+        {
+          "path": "server/seed-data.json",
+          "language": "json",
+          "sizeLines": 0,
+          "fileCategory": "config"
+        },
+        {
+          "path": "shared/types.ts",
+          "language": "typescript",
+          "sizeLines": 7,
+          "fileCategory": "code"
+        },
+        {
+          "path": "vite.config.ts.bak",
+          "language": "bak",
+          "sizeLines": 187,
+          "fileCategory": "code"
+        },
+        {
+          "path": "vitest.config.ts",
+          "language": "typescript",
+          "sizeLines": 19,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".prettierignore": [],
+        "app.config.ts": [],
+        "client/index.html": [],
+        "client/public/.gitkeep": [],
+        "client/public/__manus__/debug-collector.js": [],
+        "client/public/manus-routes.json": [],
+        "client/src/index.css": [],
+        "client/src/platform.d.ts": [],
+        "drizzle.config.ts": [],
+        "drizzle/0000_initial_users.sql": [],
+        "drizzle/0001_robust_norrin_radd.sql": [],
+        "drizzle/migrations/.gitkeep": [],
+        "patches/wouter@3.7.1.patch": [],
+        "public/manus-routes.json": [],
+        "server/_core/types/cookie.d.ts": [],
+        "server/seed-data.json": [],
+        "shared/types.ts": [],
+        "vite.config.ts.bak": [],
+        "vitest.config.ts": []
+      },
+      "neighborMap": {
+        "client/src/index.css": [
+          {
+            "path": "client/src/main.tsx",
+            "batchIndex": 4,
+            "symbols": []
+          }
+        ],
+        "server/seed-data.json": [
+          {
+            "path": "server/seed.ts",
+            "batchIndex": 1,
+            "symbols": []
+          }
+        ]
+      }
+    }
+  ]
+}

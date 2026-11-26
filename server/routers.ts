@@ -1,0 +1,29 @@
+import { z } from "zod";
+import { COOKIE_NAME } from "@shared/const";
+import { getSessionCookieOptions } from "./_core/cookies";
+import { systemRouter } from "./_core/systemRouter";
+import { publicProcedure, router } from "./_core/trpc";
+import { getBusinessBySlug, getBusinesses, getCatalogStats, getCatalogues, getCategories, getProductBySlug, getProducts, getServices, globalSearch } from "./db";
+
+const pageInput = z.object({ page: z.number().int().min(1).default(1), pageSize: z.number().int().min(1).max(50).default(12) });
+
+export const appRouter = router({
+  system: systemRouter,
+  auth: router({
+    me: publicProcedure.query(opts => opts.ctx.user),
+    logout: publicProcedure.mutation(({ ctx }) => { const cookieOptions = getSessionCookieOptions(ctx.req); ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 }); return { success: true } as const; }),
+  }),
+  catalog: router({
+    stats: publicProcedure.query(() => getCatalogStats()),
+    categories: publicProcedure.query(() => getCategories()),
+    businesses: publicProcedure.input(pageInput.extend({ q: z.string().optional(), category: z.string().optional() })).query(({ input }) => getBusinesses(input)),
+    businessBySlug: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getBusinessBySlug(input.slug)),
+    products: publicProcedure.input(pageInput.extend({ q: z.string().optional(), category: z.string().optional(), store: z.string().optional() })).query(({ input }) => getProducts(input)),
+    productBySlug: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getProductBySlug(input.slug)),
+    services: publicProcedure.input(pageInput.extend({ q: z.string().optional() })).query(({ input }) => getServices(input)),
+    catalogues: publicProcedure.input(pageInput.extend({ q: z.string().optional() })).query(({ input }) => getCatalogues(input)),
+    search: publicProcedure.input(z.object({ q: z.string().min(1) })).query(({ input }) => globalSearch(input.q)),
+  }),
+});
+
+export type AppRouter = typeof appRouter;
