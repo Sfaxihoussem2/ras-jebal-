@@ -59,7 +59,7 @@ export async function getCategories() {
   return { available: true, items: await db.select().from(categories).orderBy(desc(categories.count), asc(categories.name)) };
 }
 
-export async function getBusinesses(input: { q?: string; category?: string; page: number; pageSize: number }) {
+export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
   const filters = [];
   if (input.q) {
@@ -76,10 +76,14 @@ export async function getBusinesses(input: { q?: string; category?: string; page
       )
     );
   }
+  if (input.verified) {
+    filters.push(like(businesses.verification, "%confirm%"));
+  }
   const where = filters.length ? and(...filters) : undefined;
   const offset = (input.page - 1) * input.pageSize;
+  const orderBy = input.sort === "category" ? [asc(businesses.category), asc(businesses.name)] : [asc(businesses.name)];
   const [items, totalRows] = await Promise.all([
-    db.select().from(businesses).where(where).orderBy(asc(businesses.name)).limit(input.pageSize).offset(offset),
+    db.select().from(businesses).where(where).orderBy(...orderBy).limit(input.pageSize).offset(offset),
     db.select({ value: count() }).from(businesses).where(where),
   ]);
   return { available: true, items, total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };
@@ -98,7 +102,7 @@ export async function getBusinessBySlug(slug: string) {
   return { business, products: businessProducts, services: businessServices, catalogues: businessCatalogues };
 }
 
-export async function getProducts(input: { q?: string; category?: string; store?: string; page: number; pageSize: number }) {
+export async function getProducts(input: { q?: string; category?: string; store?: string; sort?: "relevance" | "name" | "store"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
   const filters = [];
   if (input.q) { const q = `%${input.q}%`; filters.push(or(like(products.name, q), like(products.brand, q), like(products.category, q), like(products.storeName, q))); }
@@ -109,8 +113,9 @@ export async function getProducts(input: { q?: string; category?: string; store?
   if (input.store && input.store !== "all") filters.push(eq(products.storeName, input.store));
   const where = filters.length ? and(...filters) : undefined;
   const offset = (input.page - 1) * input.pageSize;
+  const orderBy = input.sort === "store" ? [asc(products.storeName), asc(products.name)] : [asc(products.name)];
   const [items, totalRows] = await Promise.all([
-    db.select().from(products).where(where).orderBy(asc(products.name)).limit(input.pageSize).offset(offset),
+    db.select().from(products).where(where).orderBy(...orderBy).limit(input.pageSize).offset(offset),
     db.select({ value: count() }).from(products).where(where),
   ]);
   return { available: true, items, total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };

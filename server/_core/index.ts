@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import type { NextFunction, Request, Response } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -7,13 +8,19 @@ import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { enforceHttps, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
 
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
+  app.use(enforceHttps);
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ limit: "100kb", extended: true }));
+  app.use(sameOriginForMutations);
+  app.use("/api/oauth", rateLimit({ limit: 20, windowMs: 15 * 60 * 1000, keyPrefix: "oauth" }));
+  app.use("/api/trpc", rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
@@ -33,6 +40,15 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+
+  app.use((error: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(error);
+      return;
+    }
+    console.error("[HTTP] request failed", error instanceof Error ? error.message : "unknown error");
+    res.status(500).json({ error: "Internal server error" });
+  });
 
   const port = Number(process.env.PORT || "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");

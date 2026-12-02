@@ -1,8 +1,15 @@
-import { Compass, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Compass, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { DataNotice, EmptyState, Footer, Header, ProductCard, SectionHeading, useLocale } from "@/components/marketplace";
+import {
+  DataNotice,
+  Footer,
+  Header,
+  ProductCard,
+  SectionHeading,
+  useLocale,
+} from "@/components/marketplace";
 
 export default function Marketplace() {
   const { locale, setLocale, t } = useLocale();
@@ -10,8 +17,10 @@ export default function Marketplace() {
   const query = useMemo(() => new URLSearchParams(searchString), [searchString]);
   const urlQ = query.get("q") ?? "";
   const urlCategory = query.get("category") ?? "all";
+
   const [q, setQ] = useState(urlQ);
   const [category, setCategory] = useState(urlCategory);
+  const [sort, setSort] = useState<"relevance" | "name" | "store">("relevance");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -24,13 +33,175 @@ export default function Marketplace() {
   const selectedCategoryValue = useMemo(() => {
     if (!category || category === "all") return "all";
     const items = categories.data?.items ?? [];
-    const exact = items.find(c => c.name === category);
+    const exact = items.find((c) => c.name === category);
     if (exact) return exact.name;
-    const partial = items.find(c => c.name.toLowerCase().includes(category.toLowerCase()) || category.toLowerCase().includes(c.name.toLowerCase()));
+    const partial = items.find(
+      (c) =>
+        c.name.toLowerCase().includes(category.toLowerCase()) ||
+        category.toLowerCase().includes(c.name.toLowerCase())
+    );
     return partial ? partial.name : category;
   }, [category, categories.data?.items]);
 
-  const products = trpc.catalog.products.useQuery({ q: q || undefined, category: category === "all" ? undefined : category, page, pageSize: 12 });
+  const products = trpc.catalog.products.useQuery({
+    q: q || undefined,
+    category: category === "all" ? undefined : category,
+    sort,
+    page,
+    pageSize: 12,
+  });
+
   const totalPages = Math.max(1, Math.ceil((products.data?.total ?? 0) / 12));
-  return <div className="min-h-screen bg-[#FBFCFC]"><Header locale={locale} setLocale={setLocale} t={t}/><main className="page-shell"><div className="container">{(products.data?.available === false || products.isError) && <DataNotice text={t.dataUnavailable}/>}<div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="eyebrow">Ras Jebel marketplace</p><h1 className="text-4xl font-extrabold tracking-[-.06em] text-ink md:text-6xl">Les produits près de vous</h1><p className="mt-4 max-w-2xl text-base leading-8 text-slate-500">Un catalogue local avec les prix, marques, marchands et dates de vérification lorsqu’ils ont été publiés.</p></div><div className="rounded-2xl border border-orange-100 bg-[#FFF8F2] px-4 py-3 text-sm font-semibold text-orange-700"><Sparkles className="me-2 inline" size={15}/> Prix et stock non inventés</div></div><div className="mb-8 grid gap-4 lg:grid-cols-[240px_1fr]"><aside className="rounded-2xl border border-slate-200 bg-white p-5"><div className="mb-5 flex items-center gap-2 font-extrabold text-ink"><SlidersHorizontal size={17} className="text-teal-700"/> Affiner</div><label className="filter-label">Recherche</label><input value={q} onChange={e => {setQ(e.target.value);setPage(1)}} className="mb-5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-teal-600" placeholder="Produit, marque, magasin"/><label className="filter-label">Catégorie</label><select value={selectedCategoryValue} onChange={e => {setCategory(e.target.value);setPage(1)}} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none"><option value="all">Toutes les catégories</option>{(categories.data?.items ?? []).map(item => <option key={item.id} value={item.name}>{item.name}</option>)}</select><div className="mt-6 rounded-xl bg-mist p-3 text-xs leading-5 text-slate-500">Les cartes reprennent les informations publiques et leurs sources. Une image absente n’est pas remplacée par une photo générique de produit.</div></aside><section><div className="mb-5 flex items-center justify-between"><SectionHeading title={`${products.data?.total ?? 0} produits recensés`} link=""/><select className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600"><option>Pertinence</option><option>Nom</option><option>Marchand</option></select></div>{products.data?.items.length ? <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">{products.data.items.map(item => <ProductCard key={item.id} item={item} t={t}/>)}</div> : !products.isLoading && <div className="mt-5"><div className="empty-state"><p>{t.empty}</p>{q && <Link href={`/commerces?q=${encodeURIComponent(q)}`} className="primary-button mt-3"><Compass size={16}/> Chercher "{q}" dans les commerces</Link>}</div></div>}<div className="mt-8 flex items-center justify-between"><p className="text-sm text-slate-500">Page {page} / {totalPages}</p><div className="flex gap-2"><button className="secondary-button" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Précédent</button><button className="secondary-button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>Suivant</button></div></div></section></div></div></main><Footer t={t}/></div>;
+
+  return (
+    <div className="min-h-screen bg-white text-[#0c1514] font-['Noto_Sans_Arabic','Inter',sans-serif]">
+      <Header locale={locale} setLocale={setLocale} t={t} />
+
+      <main className="py-12 lg:py-16">
+        <div className="container">
+          {(products.data?.available === false || products.isError) && (
+            <DataNotice text={t.dataUnavailable} />
+          )}
+
+          {/* Page Header Zone */}
+          <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#dee2d6] pb-10 md:flex-row md:items-end">
+            <div>
+              <span className="inline-flex items-center px-[16px] py-[6px] mb-4 rounded-full border border-[#0c1514] text-[13px] font-medium text-[#0c1514]">
+                Ras Jebel marketplace
+              </span>
+              <h1 className="text-4xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl lg:text-[54px] leading-tight">
+                Les produits près de vous
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-[#5e6670]">
+                Un catalogue local avec les prix, marques, marchands et dates de vérification lorsqu’ils ont été publiés.
+              </p>
+            </div>
+            <div className="rounded-full border border-[#fcb07e] bg-[#fee7d4]/60 px-5 py-2.5 text-sm font-bold text-[#0c1514] shrink-0">
+              <Sparkles className="me-2 inline text-[#ff6b35]" size={15} />
+              Prix et stock non inventés
+            </div>
+          </div>
+
+          {/* Filter Sidebar + Product Grid */}
+          <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+            <aside className="rounded-[20px] border border-[#dee2d6] bg-[#f3f8f2] p-6 h-fit">
+              <div className="mb-5 flex items-center gap-2 font-extrabold text-[#0c1514]">
+                <span className="size-8 rounded-[10px] bg-[#ff6b35] text-white grid place-items-center">
+                  <SlidersHorizontal size={15} />
+                </span>
+                <span>Affiner</span>
+              </div>
+
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Recherche</label>
+              <div className="relative mb-5">
+                <Search
+                  size={15}
+                  className="absolute start-3 top-1/2 -translate-y-1/2 text-[#5e6670]"
+                />
+                <input
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-[12px] border border-[#dee2d6] bg-white px-9 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
+                  placeholder="Produit, marque, magasin"
+                />
+              </div>
+
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Catégorie</label>
+              <select
+                value={selectedCategoryValue}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full rounded-[12px] border border-[#dee2d6] bg-white px-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
+              >
+                <option value="all">Toutes les catégories</option>
+                {(categories.data?.items ?? []).map((item) => (
+                  <option key={item.id} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+
+              <div className="mt-6 rounded-[14px] bg-white border border-[#dee2d6] p-3.5 text-xs leading-5 text-[#5e6670]">
+                Les cartes reprennent les informations publiques et leurs sources. Une image absente n’est pas remplacée par une photo générique de produit.
+              </div>
+            </aside>
+
+            <section>
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <SectionHeading title={`${products.data?.total ?? 0} produits recensés`} link="" />
+                <select
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as "relevance" | "name" | "store");
+                    setPage(1);
+                  }}
+                  aria-label="Trier les produits"
+                  className="rounded-full border border-[#dee2d6] bg-[#f3f8f2] px-4 py-2 text-xs font-bold text-[#0c1514] outline-none focus:border-[#004e89]"
+                >
+                  <option value="relevance">Pertinence</option>
+                  <option value="name">Nom (A → Z)</option>
+                  <option value="store">Marchand</option>
+                </select>
+              </div>
+
+              {products.data?.items.length ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {products.data.items.map((item) => (
+                    <ProductCard key={item.id} item={item} t={t} />
+                  ))}
+                </div>
+              ) : (
+                !products.isLoading && (
+                  <div className="mt-5">
+                    <div className="empty-state !border-[#dee2d6] !bg-[#f3f8f2] !rounded-[20px]">
+                      <p>{t.empty}</p>
+                      {q && (
+                        <Link
+                          href={`/commerces?q=${encodeURIComponent(q)}`}
+                          className="mt-3 inline-flex items-center gap-2 h-[44px] px-6 rounded-full bg-[#004e89] text-white font-bold text-sm"
+                        >
+                          <Compass size={16} /> Chercher "{q}" dans les commerces
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                )
+              )}
+
+              <div className="mt-10 flex items-center justify-between border-t border-[#dee2d6] pt-6">
+                <p className="text-sm text-[#5e6670]">
+                  Page {page} / {totalPages}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="h-[40px] px-4 rounded-full border border-[#dee2d6] bg-white text-sm font-bold text-[#0c1514] hover:border-[#004e89] disabled:opacity-40 cursor-pointer"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    Précédent
+                  </button>
+                  <button
+                    type="button"
+                    className="h-[40px] px-4 rounded-full bg-[#004e89] text-sm font-bold text-white hover:bg-[#003d6b] disabled:opacity-40 cursor-pointer"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Suivant
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <Footer t={t} />
+    </div>
+  );
 }

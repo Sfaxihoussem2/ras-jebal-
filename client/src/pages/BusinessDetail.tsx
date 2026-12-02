@@ -34,13 +34,13 @@ export default function BusinessDetail() {
     : (business.website && business.website !== "Non trouvé" ? business.website : undefined);
 
   return (
-    <div className="min-h-screen bg-[#FBFCFC]">
+    <div className="min-h-screen bg-white text-[#0c1514] font-['Noto_Sans_Arabic','Inter',sans-serif]">
       <Header locale={locale} setLocale={setLocale} t={t} />
-      <main className="page-shell">
+      <main className="py-12 lg:py-16">
         <div className="container">
           <Link
             href="/commerces"
-            className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-teal-700"
+            className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#5e6670] hover:text-[#004e89] transition-colors"
           >
             <ArrowLeft size={15} /> Retour aux commerces
           </Link>
@@ -201,11 +201,11 @@ export default function BusinessDetail() {
                 <Info label="Livraison / paiement" value={business.deliveryPayment} icon={<span>↗</span>} />
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-sm font-bold text-slate-500">
-                <a href="#overview" className="rounded-lg bg-white px-3 py-2 text-teal-700">Aperçu</a>
-                <a href="#products" className="rounded-lg px-3 py-2 hover:bg-white">Produits</a>
-                <a href="#services" className="rounded-lg px-3 py-2 hover:bg-white">Services</a>
-                <a href="#catalogues" className="rounded-lg px-3 py-2 hover:bg-white">Catalogues</a>
+              <div className="mt-8 flex flex-wrap gap-2 border-b border-[#dee2d6] pb-3 text-sm font-bold text-[#5e6670]">
+                <a href="#overview" className="rounded-full bg-[#004e89] px-4 py-2 text-white">Aperçu</a>
+                <a href="#products" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Produits</a>
+                <a href="#services" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Services</a>
+                <a href="#catalogues" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Catalogues</a>
               </div>
 
               <section id="overview" className="py-8">
@@ -349,12 +349,12 @@ export default function BusinessDetail() {
 
 function Info({ label, value, icon }: { label: string; value: string | null; icon: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.1em] text-teal-700">
-        {icon}
+    <div className="rounded-[20px] border border-[#dee2d6] bg-[#f3f8f2] p-4">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.1em] text-[#004e89]">
+        <span className="text-[#ff6b35]">{icon}</span>
         {label}
       </div>
-      <p className="mt-3 text-sm leading-6 text-slate-600">
+      <p className="mt-3 text-sm leading-6 text-[#0c1514]">
         {value && value !== "Non trouvé" ? value : "Non trouvé"}
       </p>
     </div>

@@ -5,7 +5,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { getBusinessBySlug, getBusinesses, getCatalogStats, getCatalogues, getCategories, getProductBySlug, getProducts, getServices, globalSearch } from "./db";
 
-const pageInput = z.object({ page: z.number().int().min(1).default(1), pageSize: z.number().int().min(1).max(50).default(12) });
+const searchText = z.string().trim().max(100).optional();
+const pageInput = z.object({ page: z.number().int().min(1).max(10_000).default(1), pageSize: z.number().int().min(1).max(50).default(12) });
 
 export const appRouter = router({
   system: systemRouter,
@@ -16,13 +17,14 @@ export const appRouter = router({
   catalog: router({
     stats: publicProcedure.query(() => getCatalogStats()),
     categories: publicProcedure.query(() => getCategories()),
-    businesses: publicProcedure.input(pageInput.extend({ q: z.string().optional(), category: z.string().optional() })).query(({ input }) => getBusinesses(input)),
+    businesses: publicProcedure.input(pageInput.extend({ q: searchText, category: searchText, verified: z.boolean().optional(), sort: z.enum(["name", "category"]).optional() })).query(({ input }) => getBusinesses(input)),
     businessBySlug: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getBusinessBySlug(input.slug)),
-    products: publicProcedure.input(pageInput.extend({ q: z.string().optional(), category: z.string().optional(), store: z.string().optional() })).query(({ input }) => getProducts(input)),
+    products: publicProcedure.input(pageInput.extend({ q: searchText, category: searchText, store: searchText, sort: z.enum(["relevance", "name", "store"]).optional() })).query(({ input }) => getProducts(input)),
     productBySlug: publicProcedure.input(z.object({ slug: z.string().min(1) })).query(({ input }) => getProductBySlug(input.slug)),
-    services: publicProcedure.input(pageInput.extend({ q: z.string().optional() })).query(({ input }) => getServices(input)),
-    catalogues: publicProcedure.input(pageInput.extend({ q: z.string().optional() })).query(({ input }) => getCatalogues(input)),
-    search: publicProcedure.input(z.object({ q: z.string().min(1) })).query(({ input }) => globalSearch(input.q)),
+    services: publicProcedure.input(pageInput.extend({ q: searchText })).query(({ input }) => getServices(input)),
+    catalogues: publicProcedure.input(pageInput.extend({ q: searchText })).query(({ input }) => getCatalogues(input)),
+    search: publicProcedure.input(z.object({ q: z.string().trim().min(1).max(100) })).query(({ input }) => globalSearch(input.q)),
+    subscribeNewsletter: publicProcedure.input(z.object({ email: z.string().trim().email().max(160) })).mutation(({ input }) => ({ subscribed: true, email: input.email } as const)),
   }),
 });
 
