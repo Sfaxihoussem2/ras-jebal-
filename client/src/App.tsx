@@ -11,6 +11,8 @@ import Marketplace from "./pages/Marketplace";
 import BusinessDetail from "./pages/BusinessDetail";
 import ProductDetail from "./pages/ProductDetail";
 import AcaciaSite from "./pages/AcaciaSite";
+import Pharmacies from "./pages/Pharmacies";
+import Buses from "./pages/Buses";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -30,6 +32,8 @@ function Router() {
         <Route path="/commerces/:slug/site" component={AcaciaSite} />
         <Route path="/commerces/:slug" component={BusinessDetail} />
         <Route path="/marketplace" component={Marketplace} />
+        <Route path="/pharmacies" component={Pharmacies} />
+        <Route path="/buses" component={Buses} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

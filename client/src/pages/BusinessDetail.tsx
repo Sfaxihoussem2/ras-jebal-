@@ -1,6 +1,8 @@
 import { ArrowLeft, ExternalLink, Globe, Heart, MapPin, MessageCircle, Phone, Share2 } from "lucide-react";
 import { Link, useRoute } from "wouter";
+import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { localizeCategory, localizeField } from "@/lib/i18n";
 import { Footer, Header, ProductCard, ServiceCard, useLocale } from "@/components/marketplace";
 import { getRestaurantMedia } from "@/lib/restaurantMedia";
 
@@ -20,8 +22,8 @@ export default function BusinessDetail() {
     { enabled: Boolean(params?.slug) }
   );
 
-  if (result.isLoading) return <Loading t={t} />;
-  if (!result.data) return <NotFound t={t} />;
+  if (result.isLoading) return <Loading locale={locale} setLocale={setLocale} t={t} />;
+  if (!result.data) return <NotFound locale={locale} setLocale={setLocale} t={t} />;
 
   const { business, products, services, catalogues } = result.data;
   const restaurantMedia = getRestaurantMedia(business.name);
@@ -29,9 +31,19 @@ export default function BusinessDetail() {
   const source = business.source?.split("; ")[0];
   const logoSrc = params?.slug ? BUSINESS_LOGOS[params.slug] : undefined;
   const coverSrc = (params?.slug ? BUSINESS_COVERS[params.slug] : undefined) ?? restaurantMedia?.cover;
-  const websiteUrl = params?.slug === "acacia-cafe-restaurant-67" 
-    ? `/commerces/${business.slug}/site`
-    : (business.website && business.website !== "Non trouvé" ? business.website : undefined);
+  const websiteUrl =
+    params?.slug === "acacia-cafe-restaurant-67"
+      ? `/commerces/${business.slug}/site`
+      : business.website && business.website !== "Non trouvé"
+        ? business.website
+        : undefined;
+
+  const categoryLabel = localizeCategory(business.category, locale);
+  const descriptionLabel = localizeField(business.description, locale, t.noData);
+  const addressLabel = localizeField(business.address, locale, t.addressMissing);
+  const hoursLabel = localizeField(business.hours, locale, t.notFound);
+  const verifiedAtLabel = localizeField(business.verifiedAt, locale, t.notFound);
+  const deliveryLabel = localizeField(business.deliveryPayment, locale, t.notFound);
 
   return (
     <div className="min-h-screen bg-white text-[#0c1514] font-['Noto_Sans_Arabic','Inter',sans-serif]">
@@ -42,7 +54,7 @@ export default function BusinessDetail() {
             href="/commerces"
             className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#5e6670] hover:text-[#004e89] transition-colors"
           >
-            <ArrowLeft size={15} /> Retour aux commerces
+            <ArrowLeft size={15} /> {t.backToBusinesses}
           </Link>
 
           {coverSrc ? (
@@ -61,26 +73,24 @@ export default function BusinessDetail() {
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className="business-category">{business.category}</span>
+                      <span className="business-category">{categoryLabel}</span>
                       {verified && (
                         <span className="verified-badge">
                           <span className="sr-only">{t.verified}</span>✓
                         </span>
                       )}
                     </div>
-                    <h1 className="text-3xl font-extrabold tracking-[-.055em] text-white md:text-5xl">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-5xl">
                       {business.name}
                     </h1>
-                    <p className="mt-3 max-w-3xl leading-7 text-white/80">
-                      {business.description !== "Non trouvé" ? business.description : t.noData}
-                    </p>
+                    <p className="mt-3 max-w-3xl leading-7 text-white/80">{descriptionLabel}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={business.phone !== "Non trouvé" ? `tel:${business.phone}` : undefined}
-                      className="primary-button bg-white text-ink hover:bg-teal-50"
+                      className="primary-button !bg-[#004e89] !text-white"
                     >
-                      <Phone size={16} /> Appeler
+                      <Phone size={16} /> {t.call}
                     </a>
                     {websiteUrl ? (
                       websiteUrl.startsWith("http") ? (
@@ -88,16 +98,16 @@ export default function BusinessDetail() {
                           href={websiteUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="secondary-button border-white/40 text-white hover:bg-white/20 inline-flex items-center gap-2"
+                          className="secondary-button border-white/40 !text-white hover:bg-white/20 inline-flex items-center gap-2"
                         >
-                          <Globe size={16} /> Site web
+                          <Globe size={16} /> {t.website}
                         </a>
                       ) : (
                         <Link
                           href={websiteUrl}
-                          className="secondary-button border-white/40 text-white hover:bg-white/20 inline-flex items-center gap-2"
+                          className="secondary-button border-white/40 !text-white hover:bg-white/20 inline-flex items-center gap-2"
                         >
-                          <Globe size={16} /> Site web
+                          <Globe size={16} /> {t.website}
                         </Link>
                       )
                     ) : (
@@ -107,7 +117,7 @@ export default function BusinessDetail() {
                             ? `https://wa.me/${business.whatsapp?.replace(/\D/g, "")}`
                             : undefined
                         }
-                        className="secondary-button border-white/40 text-white hover:bg-white/20"
+                        className="secondary-button border-white/40 !text-white hover:bg-white/20"
                       >
                         <MessageCircle size={16} /> WhatsApp
                       </a>
@@ -128,26 +138,24 @@ export default function BusinessDetail() {
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="business-category">{business.category}</span>
+                    <span className="business-category">{categoryLabel}</span>
                     {verified && (
                       <span className="verified-badge">
                         <span className="sr-only">{t.verified}</span>✓
                       </span>
                     )}
                   </div>
-                  <h1 className="text-3xl font-extrabold tracking-[-.055em] text-ink md:text-5xl">
+                  <h1 className="text-3xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl">
                     {business.name}
                   </h1>
-                  <p className="mt-3 max-w-3xl leading-7 text-slate-600">
-                    {business.description !== "Non trouvé" ? business.description : t.noData}
-                  </p>
+                  <p className="mt-3 max-w-3xl leading-7 text-[#5e6670]">{descriptionLabel}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={business.phone !== "Non trouvé" ? `tel:${business.phone}` : undefined}
-                    className="primary-button"
+                    className="primary-button !bg-[#004e89] !text-white"
                   >
-                    <Phone size={16} /> Appeler
+                    <Phone size={16} /> {t.call}
                   </a>
                   {websiteUrl ? (
                     websiteUrl.startsWith("http") ? (
@@ -157,14 +165,11 @@ export default function BusinessDetail() {
                         rel="noreferrer"
                         className="secondary-button inline-flex items-center gap-2"
                       >
-                        <Globe size={16} /> Site web
+                        <Globe size={16} /> {t.website}
                       </a>
                     ) : (
-                      <Link
-                        href={websiteUrl}
-                        className="secondary-button inline-flex items-center gap-2"
-                      >
-                        <Globe size={16} /> Site web
+                      <Link href={websiteUrl} className="secondary-button inline-flex items-center gap-2">
+                        <Globe size={16} /> {t.website}
                       </Link>
                     )
                   ) : (
@@ -185,9 +190,14 @@ export default function BusinessDetail() {
           )}
 
           {restaurantMedia?.photos.length ? (
-            <section className="restaurant-gallery" aria-label={`Photos de ${business.name}`}>
+            <section className="restaurant-gallery" aria-label={business.name}>
               {restaurantMedia.photos.map((photo, index) => (
-                <img key={photo} src={photo} alt={`${business.name} — photo ${index + 1}`} loading="lazy" />
+                <img
+                  key={photo}
+                  src={photo}
+                  alt={`${business.name} — ${index + 1}`}
+                  loading="lazy"
+                />
               ))}
             </section>
           ) : null}
@@ -195,28 +205,48 @@ export default function BusinessDetail() {
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_330px]">
             <div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Info label="Adresse" value={business.address} icon={<MapPin size={16} />} />
-                <Info label="Horaires" value={business.hours} icon={<span>◷</span>} />
-                <Info label="Vérification" value={business.verifiedAt} icon={<span>✓</span>} />
-                <Info label="Livraison / paiement" value={business.deliveryPayment} icon={<span>↗</span>} />
+                <Info label={t.address} value={addressLabel} icon={<MapPin size={16} />} />
+                <Info label={t.hours} value={hoursLabel} icon={<span>◷</span>} />
+                <Info label={t.verification} value={verifiedAtLabel} icon={<span>✓</span>} />
+                <Info label={t.deliveryPayment} value={deliveryLabel} icon={<span>↗</span>} />
               </div>
 
               <div className="mt-8 flex flex-wrap gap-2 border-b border-[#dee2d6] pb-3 text-sm font-bold text-[#5e6670]">
-                <a href="#overview" className="rounded-full bg-[#004e89] px-4 py-2 text-white">Aperçu</a>
-                <a href="#products" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Produits</a>
-                <a href="#services" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Services</a>
-                <a href="#catalogues" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">Catalogues</a>
+                <a href="#overview" className="rounded-full bg-[#004e89] px-4 py-2 !text-white">
+                  {t.overview}
+                </a>
+                <a href="#products" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">
+                  {t.products}
+                </a>
+                <a href="#services" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">
+                  {t.services}
+                </a>
+                <a href="#catalogues" className="rounded-full px-4 py-2 hover:bg-[#f3f8f2] hover:text-[#004e89]">
+                  {t.catalogues}
+                </a>
               </div>
 
               <section id="overview" className="py-8">
-                <h2 className="mb-4 text-2xl font-extrabold text-ink">À propos</h2>
-                <p className="max-w-3xl leading-8 text-slate-600">
-                  {business.services !== "Non trouvé" ? business.services : t.noData}.{" "}
-                  {business.products !== "Non trouvé" ? business.products : ""}
+                <h2 className="mb-4 text-2xl font-extrabold text-[#0c1514]">{t.about}</h2>
+                <p className="max-w-3xl leading-8 text-[#5e6670]">
+                  {localizeField(business.services, locale, t.noData)}.{" "}
+                  {business.products && business.products !== "Non trouvé" ? business.products : ""}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <button className="secondary-button"><Heart size={16} /> {t.favorites}</button>
-                  <button className="secondary-button"><Share2 size={16} /> Partager</button>
+                  <button
+                    type="button"
+                    onClick={() => toast.success(t.addedToFavorites)}
+                    className="secondary-button"
+                  >
+                    <Heart size={16} /> {t.favorites}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toast.success(t.share)}
+                    className="secondary-button"
+                  >
+                    <Share2 size={16} /> {t.share}
+                  </button>
                   {source && source !== "Non trouvé" && (
                     <a className="secondary-button" href={source} target="_blank" rel="noreferrer">
                       <ExternalLink size={15} /> {t.source}
@@ -226,59 +256,76 @@ export default function BusinessDetail() {
               </section>
 
               <section id="products" className="py-8">
-                <h2 className="mb-5 text-2xl font-extrabold text-ink">Produits et offres</h2>
+                <h2 className="mb-5 text-2xl font-extrabold text-[#0c1514]">{t.productsAndOffers}</h2>
                 {products.length ? (
-                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {products.map((item) => (
-                      <ProductCard key={item.id} item={item} t={t} />
+                      <ProductCard key={item.id} item={item} t={t} locale={locale} />
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-state">{t.noData}</div>
+                  <div className="empty-state !border-[#dee2d6] !bg-[#f3f8f2] !rounded-[20px]">
+                    {t.noData}
+                  </div>
                 )}
               </section>
 
               <section id="services" className="py-8">
-                <h2 className="mb-5 text-2xl font-extrabold text-ink">Services</h2>
+                <h2 className="mb-5 text-2xl font-extrabold text-[#0c1514]">{t.services}</h2>
                 {services.length ? (
                   <div className="grid gap-3 md:grid-cols-2">
                     {services.map((item) => (
-                      <ServiceCard key={item.id} item={item} t={t} />
+                      <ServiceCard key={item.id} item={item} t={t} locale={locale} />
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-state">{t.noData}</div>
+                  <div className="empty-state !border-[#dee2d6] !bg-[#f3f8f2] !rounded-[20px]">
+                    {t.noData}
+                  </div>
                 )}
               </section>
 
               <section id="catalogues" className="py-8">
-                <h2 className="mb-5 text-2xl font-extrabold text-ink">Catalogues et publications</h2>
+                <h2 className="mb-5 text-2xl font-extrabold text-[#0c1514]">
+                  {t.cataloguesAndPosts}
+                </h2>
                 {catalogues.length ? (
                   <div className="grid gap-3">
                     {catalogues.map((item) => (
-                      <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                      <article
+                        key={item.id}
+                        className="rounded-[20px] border border-[#dee2d6] bg-white p-5"
+                      >
                         <div className="flex items-start justify-between gap-4">
                           <div>
-                            <p className="text-xs font-bold uppercase tracking-[.13em] text-orange-600">{item.type}</p>
-                            <h3 className="mt-2 font-extrabold text-ink">{item.description}</h3>
+                            <p className="text-xs font-bold uppercase tracking-[.13em] text-[#ff6b35]">
+                              {item.type}
+                            </p>
+                            <h3 className="mt-2 font-extrabold text-[#0c1514]">
+                              {item.description}
+                            </h3>
                           </div>
-                          <span className="text-xs font-semibold text-slate-400">{item.checkedAt}</span>
+                          <span className="text-xs font-semibold text-[#5e6670]">
+                            {item.checkedAt}
+                          </span>
                         </div>
                         {item.source && item.source !== "Non trouvé" && (
                           <a
                             href={item.source.split("; ")[0]}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-teal-700"
+                            className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#004e89]"
                           >
-                            Consulter la source <ExternalLink size={13} />
+                            {t.viewSource} <ExternalLink size={13} />
                           </a>
                         )}
                       </article>
                     ))}
                   </div>
                 ) : (
-                  <div className="empty-state">{t.noData}</div>
+                  <div className="empty-state !border-[#dee2d6] !bg-[#f3f8f2] !rounded-[20px]">
+                    {t.noData}
+                  </div>
                 )}
               </section>
             </div>
@@ -290,39 +337,42 @@ export default function BusinessDetail() {
                     <MapPin size={15} />
                   </div>
                 )}
-                <div className="absolute bottom-4 start-4 rounded-xl bg-white/85 px-3 py-2 text-xs font-bold text-ink">
+                <div className="absolute bottom-4 start-4 rounded-xl bg-white/85 px-3 py-2 text-xs font-bold text-[#0c1514]">
                   {business.gps !== "Non trouvé" ? business.gps : t.addressMissing}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="font-extrabold text-ink">Contact</h3>
-                <p className="mt-3 text-sm text-slate-500">
+              <div className="rounded-[20px] border border-[#dee2d6] bg-white p-5">
+                <h3 className="font-extrabold text-[#0c1514]">{t.contact}</h3>
+                <p className="mt-3 text-sm text-[#5e6670]">
                   {business.phone !== "Non trouvé" ? business.phone : t.noData}
                 </p>
                 <div className="mt-4 grid gap-2">
-                  {websiteUrl && (
-                    websiteUrl.startsWith("http") ? (
+                  {websiteUrl &&
+                    (websiteUrl.startsWith("http") ? (
                       <a
-                        className="primary-button bg-[#16332A] hover:bg-[#20493c] text-white flex items-center justify-center gap-2 text-xs"
+                        className="primary-button !bg-[#0c1514] hover:!bg-[#1a2b29] !text-white flex items-center justify-center gap-2 text-xs"
                         href={websiteUrl}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <Globe size={14} /> Site web officiel
+                        <Globe size={14} /> {t.officialWebsite}
                       </a>
                     ) : (
                       <Link
-                        className="primary-button bg-[#16332A] hover:bg-[#20493c] text-white flex items-center justify-center gap-2 text-xs"
+                        className="primary-button !bg-[#0c1514] hover:!bg-[#1a2b29] !text-white flex items-center justify-center gap-2 text-xs"
                         href={websiteUrl}
                       >
-                        <Globe size={14} /> Site web officiel
+                        <Globe size={14} /> {t.officialWebsite}
                       </Link>
-                    )
-                  )}
+                    ))}
                   <a
                     className="secondary-button"
-                    href={business.facebook && business.facebook !== "Non trouvé" ? business.facebook : undefined}
+                    href={
+                      business.facebook && business.facebook !== "Non trouvé"
+                        ? business.facebook
+                        : undefined
+                    }
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -330,7 +380,11 @@ export default function BusinessDetail() {
                   </a>
                   <a
                     className="secondary-button"
-                    href={business.instagram && business.instagram !== "Non trouvé" ? business.instagram : undefined}
+                    href={
+                      business.instagram && business.instagram !== "Non trouvé"
+                        ? business.instagram
+                        : undefined
+                    }
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -342,48 +396,70 @@ export default function BusinessDetail() {
           </div>
         </div>
       </main>
-      <Footer t={t} />
+      <Footer t={t} locale={locale} />
     </div>
   );
 }
 
-function Info({ label, value, icon }: { label: string; value: string | null; icon: React.ReactNode }) {
+function Info({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+}) {
   return (
     <div className="rounded-[20px] border border-[#dee2d6] bg-[#f3f8f2] p-4">
       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.1em] text-[#004e89]">
         <span className="text-[#ff6b35]">{icon}</span>
         {label}
       </div>
-      <p className="mt-3 text-sm leading-6 text-[#0c1514]">
-        {value && value !== "Non trouvé" ? value : "Non trouvé"}
-      </p>
+      <p className="mt-3 text-sm leading-6 text-[#0c1514]">{value}</p>
     </div>
   );
 }
 
-function Loading({ t }: { t: ReturnType<typeof import("@/lib/i18n").getCopy> }) {
+function Loading({
+  locale,
+  setLocale,
+  t,
+}: {
+  locale: import("@/lib/i18n").Locale;
+  setLocale: (l: import("@/lib/i18n").Locale) => void;
+  t: ReturnType<typeof import("@/lib/i18n").getCopy>;
+}) {
   return (
     <>
-      <Header locale="fr" setLocale={() => {}} t={t} />
+      <Header locale={locale} setLocale={setLocale} t={t} />
       <main className="page-shell">
         <div className="container">
-          <div className="empty-state">Chargement…</div>
+          <div className="empty-state">{t.loading}</div>
         </div>
       </main>
     </>
   );
 }
 
-function NotFound({ t }: { t: ReturnType<typeof import("@/lib/i18n").getCopy> }) {
+function NotFound({
+  locale,
+  setLocale,
+  t,
+}: {
+  locale: import("@/lib/i18n").Locale;
+  setLocale: (l: import("@/lib/i18n").Locale) => void;
+  t: ReturnType<typeof import("@/lib/i18n").getCopy>;
+}) {
   return (
     <>
-      <Header locale="fr" setLocale={() => {}} t={t} />
+      <Header locale={locale} setLocale={setLocale} t={t} />
       <main className="page-shell">
         <div className="container">
           <div className="empty-state">
             <p>{t.empty}</p>
             <Link href="/commerces" className="primary-button">
-              Voir les commerces
+              {t.backToBusinesses}
             </Link>
           </div>
         </div>

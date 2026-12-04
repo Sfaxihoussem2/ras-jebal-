@@ -1,11 +1,13 @@
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Bus,
   Check,
   Heart,
   MapPin,
   Menu,
   Phone,
+  Pill,
   Search,
   Sparkles,
   X,
@@ -14,7 +16,7 @@ import { Link, useLocation } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { getCopy, Locale } from "@/lib/i18n";
+import { getCopy, Locale, localizeCategory, localizeField } from "@/lib/i18n";
 import { getRestaurantMedia } from "@/lib/restaurantMedia";
 
 export const HERO_IMAGE = "/figma/hero.png";
@@ -32,14 +34,16 @@ export function useLocale() {
   return { locale, setLocale: update, t: getCopy(locale) };
 }
 
-export function Logo() {
+export function Logo({ locale = "ar" }: { locale?: Locale }) {
   return (
     <Link href="/" className="flex items-center gap-[10px] shrink-0 group" aria-label="RAS JEBEL DIGITAL">
       <span className="relative size-[44px] sm:size-[48px] rounded-[12px] overflow-hidden shrink-0">
         <img src="/figma/logo.png" alt="Ras Jebel Digital" className="size-full object-cover" />
       </span>
       <span className="hidden sm:flex flex-col items-start font-['Inter',sans-serif] font-bold leading-normal" dir="ltr">
-        <span className="text-[11px] text-[#fcb07e] tracking-[3px]">RAS JEBEL</span>
+        <span className="text-[11px] text-[#fcb07e] tracking-[3px]">
+          {locale === "ar" ? "رأس الجبل" : "RAS JEBEL"}
+        </span>
         <span className="text-[14px] text-white tracking-[1.5px]">DIGITAL</span>
       </span>
     </Link>
@@ -47,15 +51,15 @@ export function Logo() {
 }
 
 export const TOP_CATEGORIES = [
-  { label: "Alimentation", value: "Alimentation et commerces alimentaires" },
-  { label: "Restaurants & Cafés", value: "Restauration et cafés à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
-  { label: "Mode & Shopping", value: "Vêtements et accessoires à Ras Jebel" },
-  { label: "Beauté & Soins", value: "Beauté et soins personnels à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
-  { label: "Santé", value: "Santé et services médicaux à Ras Jebel" },
-  { label: "Maison & Bricolage", value: "Maison construction et bricolage à Ras Jebel" },
-  { label: "Éducation & Formation", value: "Éducation et formation" },
-  { label: "Technologie", value: "Technologie et informatique" },
-  { label: "Services Pro & Auto", value: "Entreprises et services professionnels à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
+  { labelAr: "المواد الغذائية", labelFr: "Alimentation", labelEn: "Food", value: "Alimentation et commerces alimentaires" },
+  { labelAr: "مطاعم ومقاهي", labelFr: "Restaurants & Cafés", labelEn: "Restaurants", value: "Restauration et cafés à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
+  { labelAr: "التسوق والأزياء", labelFr: "Mode & Shopping", labelEn: "Shopping", value: "Vêtements et accessoires à Ras Jebel" },
+  { labelAr: "التجميل والعناية", labelFr: "Beauté & Soins", labelEn: "Beauty", value: "Beauté et soins personnels à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
+  { labelAr: "الصحة", labelFr: "Santé", labelEn: "Health", value: "Santé et services médicaux à Ras Jebel" },
+  { labelAr: "المنزل والبناء", labelFr: "Maison & Bricolage", labelEn: "Home", value: "Maison construction et bricolage à Ras Jebel" },
+  { labelAr: "التعليم والتكوين", labelFr: "Éducation", labelEn: "Education", value: "Éducation et formation" },
+  { labelAr: "التكنولوجيا", labelFr: "Technologie", labelEn: "Tech", value: "Technologie et informatique" },
+  { labelAr: "الخدمات المهنية", labelFr: "Services Pro", labelEn: "Pro Services", value: "Entreprises et services professionnels à Ras Jebel, gouvernorat de Bizerte, Tunisie" },
 ];
 
 export function Header({
@@ -94,7 +98,7 @@ export function Header({
     <>
       <header className="sticky top-0 z-40 bg-[#0c1514] border-b border-white/10 text-white">
         <div className="container flex h-[80px] items-center justify-between gap-4">
-          <Logo />
+          <Logo locale={locale} />
 
           {/* Search input */}
           <form onSubmit={submit} className="relative hidden flex-1 md:block max-w-md mx-auto">
@@ -112,14 +116,19 @@ export function Header({
               aria-label={t.search}
             />
             {focused && q.trim().length >= 2 && (
-              <SearchSuggestions data={suggestions.data} onClose={() => setFocused(false)} />
+              <SearchSuggestions
+                data={suggestions.data}
+                locale={locale}
+                t={t}
+                onClose={() => setFocused(false)}
+              />
             )}
           </form>
 
           {/* Center Glass Pill Navigation */}
           <nav
-            aria-label="التنقل الرئيسي"
-            className="hidden lg:flex items-center gap-[24px] h-[42px] px-[24px] rounded-full bg-white/8 border border-white/14 backdrop-blur-[10px]"
+            aria-label={t.menu}
+            className="hidden lg:flex items-center gap-[20px] h-[42px] px-[22px] rounded-full bg-white/8 border border-white/14 backdrop-blur-[10px]"
           >
             <Link
               href="/"
@@ -146,6 +155,24 @@ export function Header({
               }`}
             >
               {t.navMarketplace}
+            </Link>
+            <Link
+              href="/pharmacies"
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
+                location.startsWith("/pharmacies") ? "text-[#fcb07e]" : "text-emerald-300 hover:text-[#fcb07e]"
+              }`}
+            >
+              <Pill size={14} />
+              <span>{t.navPharmacies}</span>
+            </Link>
+            <Link
+              href="/buses"
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
+                location.startsWith("/buses") ? "text-[#fcb07e]" : "text-sky-300 hover:text-[#fcb07e]"
+              }`}
+            >
+              <Bus size={14} />
+              <span>{t.navBuses}</span>
             </Link>
           </nav>
 
@@ -175,7 +202,7 @@ export function Header({
               href="/commerces"
               className="hidden sm:inline-flex items-center h-[40px] px-[18px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-xs font-bold text-white whitespace-nowrap"
             >
-              {locale === "ar" ? "أضف محلّك" : "Explorer"}
+              {t.addBusiness}
             </Link>
 
             <button
@@ -206,6 +233,8 @@ export function Header({
                 {focused && q.trim().length >= 2 && (
                   <SearchSuggestions
                     data={suggestions.data}
+                    locale={locale}
+                    t={t}
                     onClose={() => {
                       setFocused(false);
                       setMenuOpen(false);
@@ -222,6 +251,12 @@ export function Header({
               <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-white hover:text-[#fcb07e]">
                 {t.navMarketplace}
               </Link>
+              <Link href="/pharmacies" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-emerald-300 hover:text-[#fcb07e] inline-flex items-center gap-2">
+                <Pill size={15} /> {t.navPharmacies}
+              </Link>
+              <Link href="/buses" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-sky-300 hover:text-[#fcb07e] inline-flex items-center gap-2">
+                <Bus size={15} /> {t.navBuses}
+              </Link>
             </div>
           </div>
         )}
@@ -231,15 +266,27 @@ export function Header({
       <div className="hidden border-b border-[#dee2d6] bg-[#f3f8f2] md:block">
         <div className="container flex items-center gap-6 overflow-x-auto no-scrollbar py-2.5 text-xs font-semibold text-[#5e6670]">
           <span className="flex items-center gap-1.5 text-[#004e89] font-bold shrink-0">
-            <MapPin size={13} /> Ras Jebel, Bizerte
+            <MapPin size={13} /> {t.locationLabel}
           </span>
+          <Link
+            href="/pharmacies"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-emerald-700 hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Pill size={13} /> {t.navPharmacies}
+          </Link>
+          <Link
+            href="/buses"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#004e89] hover:text-[#ff6b35] transition-colors shrink-0"
+          >
+            <Bus size={13} /> {t.navBuses}
+          </Link>
           {TOP_CATEGORIES.map((cat) => (
             <Link
-              key={cat.label}
+              key={cat.value}
               href={`/commerces?category=${encodeURIComponent(cat.value)}`}
               className="whitespace-nowrap hover:text-[#004e89] transition-colors"
             >
-              {cat.label}
+              {locale === "ar" ? cat.labelAr : locale === "fr" ? cat.labelFr : cat.labelEn}
             </Link>
           ))}
         </div>
@@ -250,9 +297,13 @@ export function Header({
 
 function SearchSuggestions({
   data,
+  locale,
+  t,
   onClose,
 }: {
   data?: { businesses: any[]; products: any[]; services: any[] };
+  locale: Locale;
+  t: ReturnType<typeof getCopy>;
   onClose?: () => void;
 }) {
   const [, setLocation] = useLocation();
@@ -260,17 +311,17 @@ function SearchSuggestions({
   const rows = [
     ...data.businesses.map((item) => ({
       label: item.name,
-      meta: item.category || "Commerce",
+      meta: localizeCategory(item.category, locale) || t.navBusinesses,
       path: `/commerces/${item.slug}`,
     })),
     ...data.products.map((item) => ({
       label: item.name,
-      meta: item.storeName || "Produit",
+      meta: item.storeName || t.localProduct,
       path: `/produits/${item.slug}`,
     })),
     ...data.services.map((item) => ({
       label: item.name,
-      meta: item.businessName || "Service",
+      meta: item.businessName || t.navServices,
       path: "/commerces",
     })),
   ].slice(0, 7);
@@ -278,7 +329,7 @@ function SearchSuggestions({
   if (!rows.length) {
     return (
       <div className="suggestions-panel p-3 text-xs text-center text-[#5e6670]">
-        Aucun résultat trouvé
+        {t.noSuggestions}
       </div>
     );
   }
@@ -393,14 +444,19 @@ export function CategoryCard({ name, count }: { name: string; count?: number }) 
 export function BusinessCard({
   item,
   t,
+  locale = "ar",
   compact = false,
 }: {
   item: any;
   t: ReturnType<typeof getCopy>;
+  locale?: Locale;
   compact?: boolean;
 }) {
   const verified = item.verification?.toLowerCase().includes("confirm");
   const media = getRestaurantMedia(item.name);
+  const categoryLabel = localizeCategory(item.category, locale);
+  const description = localizeField(item.description, locale, t.noData);
+  const address = localizeField(item.address, locale, t.addressMissing);
 
   return (
     <article
@@ -433,12 +489,12 @@ export function BusinessCard({
         )}
 
         <span className="relative z-10 bg-white/95 text-[#0c1514] rounded-full px-3 py-1 text-[11px] font-bold truncate max-w-[180px]">
-          {item.category}
+          {categoryLabel}
         </span>
 
         <button
           type="button"
-          onClick={() => toast.success(`تمت إضافة ${item.name} للمفضلة`)}
+          onClick={() => toast.success(t.addedToFavorites)}
           aria-label={t.favorites}
           className="relative z-10 size-[36px] rounded-full bg-white shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
         >
@@ -462,15 +518,11 @@ export function BusinessCard({
           )}
         </div>
 
-        <p className="text-sm leading-relaxed text-[#5e6670] line-clamp-2">
-          {item.description && item.description !== "Non trouvé" ? item.description : t.noData}
-        </p>
+        <p className="text-sm leading-relaxed text-[#5e6670] line-clamp-2">{description}</p>
 
         <div className="flex items-center gap-1.5 text-xs text-[#5e6670] mt-1">
           <MapPin size={13} className="shrink-0 text-[#ff6b35]" />
-          <span className="line-clamp-1">
-            {item.address && item.address !== "Non trouvé" ? item.address : t.addressMissing}
-          </span>
+          <span className="line-clamp-1">{address}</span>
         </div>
 
         <div className="mt-auto pt-3 flex items-center gap-2">
@@ -478,14 +530,14 @@ export function BusinessCard({
             href={`/commerces/${item.slug}`}
             className="flex-1 h-[44px] rounded-[12px] bg-[#0c1514] hover:bg-[#1a2b29] transition-colors !text-white font-bold text-sm flex items-center justify-center gap-2"
           >
-            <span className="!text-white">{t.navBusinesses === "المحلات" ? "شوف التفاصيل" : "Voir la fiche"}</span>
+            <span className="!text-white">{t.viewDetails}</span>
             <img src="/figma/icon-triangle.svg" alt="" className="size-[10px]" aria-hidden="true" />
           </Link>
           {item.phone && item.phone !== "Non trouvé" && (
             <a
               href={`tel:${item.phone}`}
               className="size-[44px] rounded-[12px] border border-[#dee2d6] bg-[#f3f8f2] hover:bg-[#e5efe3] transition-colors grid place-items-center text-[#0c1514]"
-              aria-label={t.navServices}
+              aria-label={t.call}
             >
               <Phone size={16} />
             </a>
@@ -496,10 +548,20 @@ export function BusinessCard({
   );
 }
 
-export function ProductCard({ item, t }: { item: any; t: ReturnType<typeof getCopy> }) {
+export function ProductCard({
+  item,
+  t,
+  locale = "ar",
+}: {
+  item: any;
+  t: ReturnType<typeof getCopy>;
+  locale?: Locale;
+}) {
   const hasImage =
     typeof item.image === "string" &&
     /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(item.image);
+  const priceLabel = localizeField(item.price, locale, t.priceMissing);
+  const availabilityLabel = localizeField(item.availability, locale, t.availabilityMissing);
 
   return (
     <article className="bg-white border border-[#dee2d6] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.05)] flex flex-col transition-transform duration-200 hover:-translate-y-1">
@@ -521,8 +583,8 @@ export function ProductCard({ item, t }: { item: any; t: ReturnType<typeof getCo
         ) : (
           <>
             <img src="/figma/icon-tag.svg" alt="" className="size-[30px]" aria-hidden="true" />
-            <span className="font-['Inter',sans-serif] font-bold text-[12.5px] text-[#004e89] px-3 text-center">
-              {item.brand && item.brand !== "Non trouvé" ? item.brand : "Produit local"}
+            <span className="font-bold text-[12.5px] text-[#004e89] px-3 text-center">
+              {item.brand && item.brand !== "Non trouvé" ? item.brand : t.localProduct}
             </span>
           </>
         )}
@@ -531,7 +593,7 @@ export function ProductCard({ item, t }: { item: any; t: ReturnType<typeof getCo
           aria-label={t.favorites}
           onClick={(e) => {
             e.preventDefault();
-            toast.success(`تمت إضافة ${item.name} للمفضلة`);
+            toast.success(t.addedToFavorites);
           }}
           className="absolute top-[14px] left-[14px] size-[36px] rounded-full bg-white shadow-[0_2px_6px_rgba(13,20,20,0.08)] flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
         >
@@ -549,19 +611,12 @@ export function ProductCard({ item, t }: { item: any; t: ReturnType<typeof getCo
             {item.name}
           </h3>
         </Link>
-        <strong className="font-['Inter',sans-serif] font-bold text-[17px] text-[#004e89] mt-1">
-          {item.price !== "Non trouvé" ? item.price : t.priceMissing}
-        </strong>
-        <p className="text-[12px] text-[#5e6670] line-clamp-1">
-          {item.availability !== "Non trouvé" ? item.availability : t.availabilityMissing}
-        </p>
+        <strong className="font-bold text-[17px] text-[#004e89] mt-1">{priceLabel}</strong>
+        <p className="text-[12px] text-[#5e6670] line-clamp-1">{availabilityLabel}</p>
 
-        <Link
-          href={`/produits/${item.slug}`}
-          className="mt-auto pt-2"
-        >
-          <span className="w-full h-[44px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[14px] flex items-center justify-center gap-[8px]">
-            <span>{t.cart}</span>
+        <Link href={`/produits/${item.slug}`} className="mt-auto pt-2">
+          <span className="w-full h-[44px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors !text-white font-bold text-[14px] flex items-center justify-center gap-[8px]">
+            <span className="!text-white">{t.cart}</span>
             <img src="/figma/icon-bag-prod.svg" alt="" className="size-[16px]" aria-hidden="true" />
           </span>
         </Link>
@@ -570,7 +625,15 @@ export function ProductCard({ item, t }: { item: any; t: ReturnType<typeof getCo
   );
 }
 
-export function ServiceCard({ item, t }: { item: any; t: ReturnType<typeof getCopy> }) {
+export function ServiceCard({
+  item,
+  t,
+  locale = "ar",
+}: {
+  item: any;
+  t: ReturnType<typeof getCopy>;
+  locale?: Locale;
+}) {
   return (
     <article className="bg-white border border-[#dee2d6] rounded-[20px] p-4 flex items-center gap-4 shadow-[0_6px_18px_rgba(13,20,20,0.04)]">
       <div className="size-[46px] rounded-[14px] bg-[#ff6b35] text-white grid place-items-center shrink-0">
@@ -578,27 +641,33 @@ export function ServiceCard({ item, t }: { item: any; t: ReturnType<typeof getCo
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#004e89] truncate">
-          {item.category}
+          {localizeCategory(item.category, locale)}
         </p>
         <h3 className="mt-0.5 line-clamp-1 font-bold text-[#0c1514]">{item.name}</h3>
         <p className="mt-0.5 line-clamp-1 text-sm text-[#5e6670]">{item.businessName}</p>
       </div>
       <span className="text-right text-xs font-bold text-[#004e89] shrink-0">
-        {item.price !== "Non trouvé" ? item.price : t.priceMissing}
+        {localizeField(item.price, locale, t.priceMissing)}
       </span>
     </article>
   );
 }
 
-export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
+export function Footer({
+  t,
+  locale = "ar",
+}: {
+  t: ReturnType<typeof getCopy>;
+  locale?: Locale;
+}) {
   const [email, setEmail] = useState("");
   const newsletter = trpc.catalog.subscribeNewsletter.useMutation({
     onSuccess: () => {
-      toast.success("تم تسجيل بريدك الإلكتروني بنجاح!");
+      toast.success(t.newsletterSuccess);
       setEmail("");
     },
     onError: () => {
-      toast.error("الرجاء إدخال بريد إلكتروني صحيح");
+      toast.error(t.newsletterError);
     },
   });
 
@@ -616,11 +685,11 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
       <div className="flex flex-col lg:flex-row items-start justify-between gap-10 w-full">
         {/* Brand Column */}
         <div className="flex flex-col items-start gap-[18px]">
-          <Logo />
+          <Logo locale={locale} />
           <p className="text-[15px] leading-[26px] text-white/65 max-w-sm">
             {t.footerText}
             <br />
-            Tout Ras Jebel, à portée de main.
+            {t.footerSubText}
           </p>
           <div className="flex items-center gap-[10px]">
             {["/figma/social-1.svg", "/figma/social-2.svg", "/figma/social-3.svg"].map((src, i) => (
@@ -639,11 +708,9 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
         {/* Newsletter Glass Box */}
         <div className="bg-white/5 border border-white/10 rounded-[24px] p-6 sm:p-[36px] w-full lg:w-[500px] flex flex-col items-start gap-[14px]">
           <h3 className="font-extrabold text-[26px] sm:text-[32px] text-white leading-tight">
-            ابقى على اطلاع
+            {t.newsletterTitle}
           </h3>
-          <p className="text-[14px] text-white/65">
-            اشترك وتوصلك آخر المحلات والعروض في رأس الجبل.
-          </p>
+          <p className="text-[14px] text-white/65">{t.newsletterDesc}</p>
           <form
             onSubmit={handleSubmit}
             className="w-full h-[54px] rounded-full bg-white/8 border border-white/14 flex items-center gap-[8px] px-4 pe-1.5"
@@ -652,8 +719,8 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="بريدك الإلكتروني"
-              aria-label="بريدك الإلكتروني"
+              placeholder={t.newsletterPlaceholder}
+              aria-label={t.newsletterPlaceholder}
               className="flex-1 min-w-0 bg-transparent text-white placeholder:text-white/50 text-[14px] outline-none"
             />
             <button
@@ -661,7 +728,7 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
               disabled={newsletter.isPending}
               className="h-[42px] px-[20px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[14px] shrink-0 cursor-pointer disabled:opacity-60"
             >
-              {newsletter.isPending ? "..." : "اشترك"}
+              {newsletter.isPending ? "..." : t.subscribe}
             </button>
           </form>
         </div>
@@ -669,7 +736,7 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
 
       {/* Links Bar */}
       <nav
-        aria-label="Links"
+        aria-label={t.menu}
         className="border-y border-white/10 py-[28px] flex flex-wrap items-center justify-center gap-6 sm:gap-[40px] text-[15px] font-medium text-white/85"
       >
         <Link href="/" className="hover:text-[#fcb07e] transition-colors">
@@ -681,6 +748,12 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
         <Link href="/marketplace" className="hover:text-[#fcb07e] transition-colors">
           {t.navMarketplace}
         </Link>
+        <Link href="/pharmacies" className="hover:text-[#fcb07e] transition-colors">
+          {t.navPharmacies}
+        </Link>
+        <Link href="/buses" className="hover:text-[#fcb07e] transition-colors">
+          {t.navBuses}
+        </Link>
         <Link href="/#categories" className="hover:text-[#fcb07e] transition-colors">
           {t.navServices}
         </Link>
@@ -691,8 +764,8 @@ export function Footer({ t }: { t: ReturnType<typeof getCopy> }) {
 
       {/* Bottom Copyright */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-white/50 w-full">
-        <p>© 2026 RAS JEBEL DIGITAL. جميع الحقوق محفوظة.</p>
-        <p className="font-['Inter',sans-serif]">Made for Ras Jebel · Bizerte</p>
+        <p>{t.copyright}</p>
+        <p>{t.madeFor}</p>
       </div>
     </footer>
   );

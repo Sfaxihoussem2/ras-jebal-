@@ -2,6 +2,7 @@ import { Filter, Grid2X2, List, Search, ShoppingBag, SlidersHorizontal } from "l
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { localizeCategory } from "@/lib/i18n";
 import { BusinessCard, DataNotice, Footer, Header, useLocale } from "@/components/marketplace";
 
 export default function Commerces() {
@@ -63,17 +64,15 @@ export default function Commerces() {
           <div className="mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#dee2d6] pb-10">
             <div className="max-w-3xl">
               <span className="inline-flex items-center px-[16px] py-[6px] mb-4 rounded-full border border-[#0c1514] text-[13px] font-medium text-[#0c1514]">
-                Commerce local
+                {t.commerceEyebrow}
               </span>
               <h1 className="text-4xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl lg:text-[54px] leading-tight">
-                Les commerces de Ras Jebel
+                {t.commerceTitle}
               </h1>
-              <p className="mt-4 text-base leading-7 text-[#5e6670]">
-                Une base locale structurée pour trouver les magasins, restaurants, professionnels et services à proximité. Les éléments non publiés restent signalés.
-              </p>
+              <p className="mt-4 text-base leading-7 text-[#5e6670]">{t.commerceDesc}</p>
             </div>
             <div className="bg-[#f3f8f2] border border-[#dee2d6] rounded-[16px] px-5 py-3 text-sm font-bold text-[#004e89] shrink-0">
-              {result.data?.total ?? 0} محلات / commerces
+              {result.data?.total ?? 0} {t.businessesCountUnit}
             </div>
           </div>
 
@@ -84,10 +83,12 @@ export default function Commerces() {
                 <span className="size-8 rounded-[10px] bg-[#ff6b35] text-white grid place-items-center">
                   <Filter size={15} />
                 </span>
-                <span>Filtres</span>
+                <span>{t.filters}</span>
               </div>
 
-              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Recherche</label>
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">
+                {t.searchLabel}
+              </label>
               <div className="relative mb-5">
                 <Search
                   size={15}
@@ -99,12 +100,14 @@ export default function Commerces() {
                     setQ(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full rounded-[12px] border border-[#dee2d6] bg-white px-9 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
-                  placeholder="Nom, catégorie..."
+                  className="w-full rounded-[12px] border border-[#dee2d6] bg-white ps-9 pe-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
+                  placeholder={t.searchPlaceholder}
                 />
               </div>
 
-              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Catégorie</label>
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">
+                {t.categoryLabel}
+              </label>
               <select
                 value={selectedCategoryValue}
                 onChange={(e) => {
@@ -113,15 +116,17 @@ export default function Commerces() {
                 }}
                 className="mb-5 w-full rounded-[12px] border border-[#dee2d6] bg-white px-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
               >
-                <option value="all">Toutes les catégories</option>
+                <option value="all">{t.allCategories}</option>
                 {(categories.data?.items ?? []).map((item) => (
                   <option key={item.id} value={item.name}>
-                    {item.name}
+                    {localizeCategory(item.name, locale)}
                   </option>
                 ))}
               </select>
 
-              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Trier par</label>
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">
+                {t.sortLabel}
+              </label>
               <select
                 value={sort}
                 onChange={(e) => {
@@ -130,8 +135,8 @@ export default function Commerces() {
                 }}
                 className="mb-5 w-full rounded-[12px] border border-[#dee2d6] bg-white px-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
               >
-                <option value="name">Nom (A → Z)</option>
-                <option value="category">Catégorie</option>
+                <option value="name">{t.sortName}</option>
+                <option value="category">{t.sortCategory}</option>
               </select>
 
               <div className="pt-3 border-t border-[#dee2d6] grid gap-3">
@@ -145,7 +150,7 @@ export default function Commerces() {
                     }}
                     className="size-4 accent-[#004e89] rounded"
                   />
-                  <span>Vérifié uniquement</span>
+                  <span>{t.verifiedOnly}</span>
                 </label>
               </div>
             </aside>
@@ -164,7 +169,7 @@ export default function Commerces() {
                       setQ(e.target.value);
                       setPage(1);
                     }}
-                    className="w-full rounded-[12px] border border-[#dee2d6] bg-[#f3f8f2] px-9 py-2.5 text-sm outline-none focus:border-[#004e89]"
+                    className="w-full rounded-[12px] border border-[#dee2d6] bg-[#f3f8f2] ps-9 pe-3 py-2.5 text-sm outline-none focus:border-[#004e89]"
                     placeholder={t.search}
                   />
                 </div>
@@ -178,7 +183,7 @@ export default function Commerces() {
                       : "bg-white border-[#0c1514] text-[#0c1514]"
                   }`}
                 >
-                  <SlidersHorizontal size={14} /> Vérifié
+                  <SlidersHorizontal size={14} /> {t.verified}
                 </button>
 
                 <div className="ms-auto flex items-center gap-1.5 rounded-full border border-[#dee2d6] bg-[#f3f8f2] p-1">
@@ -188,7 +193,7 @@ export default function Commerces() {
                       view === "grid" ? "bg-[#004e89] text-white" : "text-[#5e6670]"
                     }`}
                     onClick={() => setView("grid")}
-                    aria-label="Grille"
+                    aria-label="Grid"
                   >
                     <Grid2X2 size={15} />
                   </button>
@@ -198,7 +203,7 @@ export default function Commerces() {
                       view === "list" ? "bg-[#004e89] text-white" : "text-[#5e6670]"
                     }`}
                     onClick={() => setView("list")}
-                    aria-label="Liste"
+                    aria-label="List"
                   >
                     <List size={15} />
                   </button>
@@ -212,7 +217,13 @@ export default function Commerces() {
                 }
               >
                 {result.data?.items.map((item) => (
-                  <BusinessCard key={item.id} item={item} t={t} compact={view === "list"} />
+                  <BusinessCard
+                    key={item.id}
+                    item={item}
+                    t={t}
+                    locale={locale}
+                    compact={view === "list"}
+                  />
                 ))}
               </div>
 
@@ -224,9 +235,9 @@ export default function Commerces() {
                     {q && (
                       <Link
                         href={`/marketplace?q=${encodeURIComponent(q)}`}
-                        className="mt-3 inline-flex items-center gap-2 h-[44px] px-6 rounded-full bg-[#004e89] text-white font-bold text-sm"
+                        className="mt-3 inline-flex items-center gap-2 h-[44px] px-6 rounded-full bg-[#004e89] !text-white font-bold text-sm"
                       >
-                        <ShoppingBag size={16} /> Chercher "{q}" dans les produits
+                        <ShoppingBag size={16} /> {t.searchInProducts}: "{q}"
                       </Link>
                     )}
                   </div>
@@ -235,7 +246,9 @@ export default function Commerces() {
 
               {/* Pagination */}
               <div className="mt-10 flex items-center justify-between border-t border-[#dee2d6] pt-6">
-                <p className="text-sm text-[#5e6670]">{result.data?.total ?? 0} résultats</p>
+                <p className="text-sm text-[#5e6670]">
+                  {result.data?.total ?? 0} {t.results}
+                </p>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -243,7 +256,7 @@ export default function Commerces() {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
                   >
-                    Précédent
+                    {t.previous}
                   </button>
                   <span className="px-3 text-sm font-bold text-[#0c1514]">
                     {page} / {totalPages}
@@ -254,7 +267,7 @@ export default function Commerces() {
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
                   >
-                    Suivant
+                    {t.next}
                   </button>
                 </div>
               </div>
@@ -263,7 +276,7 @@ export default function Commerces() {
         </div>
       </main>
 
-      <Footer t={t} />
+      <Footer t={t} locale={locale} />
     </div>
   );
 }
