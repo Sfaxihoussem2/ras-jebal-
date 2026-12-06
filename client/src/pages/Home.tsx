@@ -1,6 +1,7 @@
 import {
   Bus,
   CloudSun,
+  ArrowLeft,
   MapPin,
   Menu,
   Pill,
@@ -8,6 +9,7 @@ import {
   Store,
   Tag,
   X,
+  Wrench,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -601,15 +603,9 @@ export default function Home() {
           id="home"
           className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-5 pt-10 pb-8 max-w-[1251px] mx-auto w-full"
         >
+          <>
           {/* Top Row: Eyebrow + Live Ras Jebel Weather Badge (like Bizerte Connect) */}
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <div className="inline-flex items-center gap-[8px] px-[12px] py-[6px] rounded-full bg-[rgba(255,255,255,0.06)] border border-[rgba(255,255,255,0.7)]">
-              <span className="text-[12.5px] font-bold text-white whitespace-nowrap">
-                {t.heroEyebrow}
-              </span>
-              <img src="/figma/dot.svg" alt="" className="size-[7px]" aria-hidden="true" />
-            </div>
-
             <a
               href={
                 weather?.sourceUrl ??
@@ -630,6 +626,7 @@ export default function Home() {
           </div>
 
           <div className="h-[18px]" />
+          </>
 
           {/* Headline */}
           <h1 className="font-extrabold text-[44px] sm:text-[64px] lg:text-[84px] leading-[1.18] lg:leading-[104px] tracking-tight">
@@ -668,14 +665,6 @@ export default function Home() {
               <img src="/figma/icon-bag.svg" alt="" className="size-[18px]" aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setLocation("/pharmacies")}
-              className="flex items-center gap-[8px] h-[52px] px-[20px] rounded-[14px] bg-[rgba(16,185,129,0.2)] hover:bg-[rgba(16,185,129,0.32)] transition-colors border border-emerald-400/50 backdrop-blur-[10px] text-white font-bold text-[15px] cursor-pointer"
-            >
-              <Pill size={18} className="text-emerald-300" />
-              <span>{t.navPharmacies}</span>
-            </button>
           </div>
 
           {/* ── Quick Services Dock (Bizerte Connect style) ── */}
@@ -693,6 +682,7 @@ export default function Home() {
                 </strong>
                 <span className="block text-xs text-white/75 truncate">{t.promotions}</span>
               </div>
+              <ArrowLeft size={20} className="shrink-0 text-[#39bdf8]" aria-hidden="true" />
             </a>
 
             <button
@@ -711,6 +701,7 @@ export default function Home() {
                   {t.pharmaciesDockSubtitle}
                 </span>
               </div>
+              <ArrowLeft size={20} className="shrink-0 text-[#39bdf8]" aria-hidden="true" />
             </button>
 
             <button
@@ -729,9 +720,30 @@ export default function Home() {
                   {t.busesDockSubtitle}
                 </span>
               </div>
+              <ArrowLeft size={20} className="shrink-0 text-[#39bdf8]" aria-hidden="true" />
             </button>
 
-            <a
+            <button
+              type="button"
+              onClick={() => setLocation("/commerces")}
+              aria-label={locale === "ar" ? "مقدّم خدمات" : locale === "fr" ? "Prestataires de services" : "Service providers"}
+              className="rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors cursor-pointer"
+            >
+              <span className="size-10 rounded-xl bg-[#ffb347] text-[#0c1514] grid place-items-center shrink-0">
+                <Wrench size={19} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <strong className="block text-sm font-bold text-white truncate">
+                  {locale === "ar" ? "مقدّم خدمات" : locale === "fr" ? "Prestataires" : "Service providers"}
+                </strong>
+                <span className="block text-xs text-white/75 truncate">
+                  {locale === "ar" ? "حرفيين تثق فيهم" : locale === "fr" ? "Des artisans de confiance" : "Trusted professionals"}
+                </span>
+              </div>
+              <ArrowLeft size={20} className="shrink-0 text-[#39bdf8]" aria-hidden="true" />
+            </button>
+
+            {false && <a
               href={
                 weather?.sourceUrl ??
                 "https://www.lachainemeteo.com/meteo-tunisie/ville-45693/previsions-meteo-ras-jebel-aujourdhui"
@@ -749,7 +761,7 @@ export default function Home() {
                 </strong>
                 <span className="block text-xs text-white/75 truncate">{weatherCondition}</span>
               </div>
-            </a>
+            </a>}
 
             <button
               type="button"
@@ -765,6 +777,7 @@ export default function Home() {
                 </strong>
                 <span className="block text-xs text-white/75 truncate">{t.locationLabel}</span>
               </div>
+              <ArrowLeft size={20} className="shrink-0 text-[#39bdf8]" aria-hidden="true" />
             </button>
           </div>
         </div>
