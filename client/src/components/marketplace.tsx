@@ -10,6 +10,7 @@ import {
   Pill,
   Search,
   Sparkles,
+  Wrench,
   X,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -174,6 +175,15 @@ export function Header({
               <Bus size={14} />
               <span>{t.navBuses}</span>
             </Link>
+            <Link
+              href="/prestataires"
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
+                location.startsWith("/prestataires") ? "text-[#fcb07e]" : "text-[#fcb07e] hover:text-white"
+              }`}
+            >
+              <Wrench size={14} />
+              <span>{t.navProviders}</span>
+            </Link>
           </nav>
 
           {/* Actions */}
@@ -257,6 +267,9 @@ export function Header({
               <Link href="/buses" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-sky-300 hover:text-[#fcb07e] inline-flex items-center gap-2">
                 <Bus size={15} /> {t.navBuses}
               </Link>
+              <Link href="/prestataires" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-[#fcb07e] hover:text-white inline-flex items-center gap-2">
+                <Wrench size={15} /> {t.navProviders}
+              </Link>
             </div>
           </div>
         )}
@@ -279,6 +292,12 @@ export function Header({
             className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#004e89] hover:text-[#ff6b35] transition-colors shrink-0"
           >
             <Bus size={13} /> {t.navBuses}
+          </Link>
+          <Link
+            href="/prestataires"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#b84d1d] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Wrench size={13} /> {t.navProviders}
           </Link>
           {TOP_CATEGORIES.map((cat) => (
             <Link
@@ -753,6 +772,9 @@ export function Footer({
         </Link>
         <Link href="/buses" className="hover:text-[#fcb07e] transition-colors">
           {t.navBuses}
+        </Link>
+        <Link href="/prestataires" className="hover:text-[#fcb07e] transition-colors">
+          {t.navProviders}
         </Link>
         <Link href="/#categories" className="hover:text-[#fcb07e] transition-colors">
           {t.navServices}

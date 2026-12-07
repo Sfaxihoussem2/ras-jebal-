@@ -506,6 +506,14 @@ export default function Home() {
               <Bus size={15} />
               <span>{t.navBuses}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setLocation("/prestataires")}
+              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#fcb07e] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Wrench size={15} />
+              <span>{t.navProviders}</span>
+            </button>
             <a
               href="#categories"
               className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap"
@@ -588,6 +596,13 @@ export default function Home() {
               className="text-start py-1 text-sky-300 font-bold inline-flex items-center gap-2"
             >
               <Bus size={15} /> {t.navBuses}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocation("/prestataires")}
+              className="text-start py-1 text-[#fcb07e] font-bold inline-flex items-center gap-2"
+            >
+              <Wrench size={15} /> {t.navProviders}
             </button>
             <a href="#categories" onClick={() => setMenuOpen(false)} className="py-1">
               {t.navServices}
@@ -725,7 +740,7 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setLocation("/commerces")}
+              onClick={() => setLocation("/prestataires")}
               aria-label={locale === "ar" ? "مقدّم خدمات" : locale === "fr" ? "Prestataires de services" : "Service providers"}
               className="rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors cursor-pointer"
             >
