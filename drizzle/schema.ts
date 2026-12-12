@@ -12,6 +12,21 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+export const prayerSubscriptions = mysqlTable("prayer_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  endpointHash: varchar("endpointHash", { length: 64 }).notNull().unique(),
+  endpoint: text("endpoint").notNull(),
+  p256dh: varchar("p256dh", { length: 255 }).notNull(),
+  auth: varchar("auth", { length: 255 }).notNull(),
+  enabled: int("enabled").default(1).notNull(),
+  prayers: text("prayers").notNull(),
+  offsetMinutes: int("offsetMinutes").default(0).notNull(),
+  soundEnabled: int("soundEnabled").default(1).notNull(),
+  locale: varchar("locale", { length: 8 }).default("ar").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export const categories = mysqlTable("categories", {
   id: int("id").autoincrement().primaryKey(),
   slug: varchar("slug", { length: 160 }).notNull().unique(),

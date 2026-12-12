@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, businesses, catalogues, categories, products, services, users } from "../drizzle/schema";
+import { InsertUser, businesses, catalogues, categories, prayerSubscriptions, products, services, users } from "../drizzle/schema";
+import { createHash } from "node:crypto";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -43,6 +44,59 @@ export async function getUserByOpenId(openId: string) {
   const db = await getDb(); if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
   return result[0];
+}
+
+export type PrayerSubscriptionInput = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  enabled: boolean;
+  prayers: string[];
+  offsetMinutes: number;
+  soundEnabled: boolean;
+  locale: "ar" | "fr" | "en";
+};
+
+export async function savePrayerSubscription(input: PrayerSubscriptionInput) {
+  const db = await getDb();
+  if (!db) return { saved: false };
+  const endpointHash = createHash("sha256").update(input.endpoint).digest("hex");
+  await db.insert(prayerSubscriptions).values({
+    endpointHash,
+    endpoint: input.endpoint,
+    p256dh: input.p256dh,
+    auth: input.auth,
+    enabled: input.enabled ? 1 : 0,
+    prayers: JSON.stringify(input.prayers),
+    offsetMinutes: input.offsetMinutes,
+    soundEnabled: input.soundEnabled ? 1 : 0,
+    locale: input.locale,
+  }).onDuplicateKeyUpdate({
+    set: {
+      p256dh: input.p256dh,
+      auth: input.auth,
+      enabled: input.enabled ? 1 : 0,
+      prayers: JSON.stringify(input.prayers),
+      offsetMinutes: input.offsetMinutes,
+      soundEnabled: input.soundEnabled ? 1 : 0,
+      locale: input.locale,
+    },
+  });
+  return { saved: true };
+}
+
+export async function removePrayerSubscription(endpoint: string) {
+  const db = await getDb();
+  if (!db) return { removed: false };
+  const endpointHash = createHash("sha256").update(endpoint).digest("hex");
+  await db.delete(prayerSubscriptions).where(eq(prayerSubscriptions.endpointHash, endpointHash));
+  return { removed: true };
+}
+
+export async function getPrayerSubscriptions() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(prayerSubscriptions);
 }
 
 export async function getCatalogStats() {

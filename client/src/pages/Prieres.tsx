@@ -11,13 +11,130 @@ export default function Prieres() {
   const data = query.data;
   const [now, setNow] = useState(() => new Date());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [selectedPrayers, setSelectedPrayers] = useState<Array<"Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha">>([
+    "Fajr",
+    "Dhuhr",
+    "Asr",
+    "Maghrib",
+    "Isha",
+  ]);
+  const [offsetMinutes, setOffsetMinutes] = useState<0 | 5 | 10 | 15>(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | "unsupported">(
+    "Notification" in window ? Notification.permission : "unsupported"
+  );
+
+  const publicKeyQuery = trpc.catalog.prayerPushPublicKey.useQuery();
+  const savePrayerPreferences = trpc.catalog.savePrayerPreferences.useMutation();
+  const removePrayerSubscription = trpc.catalog.removePrayerSubscription.useMutation();
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("rj-prayer-preferences") ?? "null");
+      if (saved) {
+        setPushEnabled(Boolean(saved.enabled));
+        setSelectedPrayers(Array.isArray(saved.prayers) ? saved.prayers : ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]);
+        setOffsetMinutes([0, 5, 10, 15].includes(saved.offsetMinutes) ? saved.offsetMinutes : 0);
+        setSoundEnabled(saved.soundEnabled !== false);
+      }
+    } catch {
+      // Keep secure defaults when browser storage is unavailable or malformed.
+    }
+  }, []);
+
   const nextPrayer = data?.timings ? getNextPrayer(now, data.timings) : null;
+  const persistPreferences = (
+    enabled: boolean,
+    prayers: Array<"Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha">,
+    offset: 0 | 5 | 10 | 15,
+    sound: boolean
+  ) => {
+    try {
+      localStorage.setItem("rj-prayer-preferences", JSON.stringify({
+        enabled,
+        prayers,
+        offsetMinutes: offset,
+        soundEnabled: sound,
+      }));
+    } catch {
+      // Browser storage is optional; the server subscription may still persist.
+    }
+  };
+
+  const base64ToArrayBuffer = (value: string) => {
+    const padding = "=".repeat((4 - (value.length % 4)) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    const bytes = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index += 1) bytes[index] = raw.charCodeAt(index);
+    return bytes;
+  };
+
+  const enablePushNotifications = async () => {
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      setPermissionStatus("unsupported");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setPermissionStatus(permission);
+    if (permission !== "granted") {
+      setPushEnabled(false);
+      persistPreferences(false, selectedPrayers, offsetMinutes, soundEnabled);
+      return;
+    }
+    if (!publicKeyQuery.data?.configured || !publicKeyQuery.data.publicKey) {
+      setPushEnabled(false);
+      persistPreferences(false, selectedPrayers, offsetMinutes, soundEnabled);
+      return;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64ToArrayBuffer(publicKeyQuery.data.publicKey),
+      });
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return;
+      await savePrayerPreferences.mutateAsync({
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        enabled: true,
+        prayers: selectedPrayers,
+        offsetMinutes,
+        soundEnabled,
+        locale,
+      });
+      setPushEnabled(true);
+      persistPreferences(true, selectedPrayers, offsetMinutes, soundEnabled);
+    } catch (error) {
+      console.warn("[Prayer Push] Subscription failed.", error);
+      setPushEnabled(false);
+      persistPreferences(false, selectedPrayers, offsetMinutes, soundEnabled);
+    }
+  };
+
+  const disablePushNotifications = async () => {
+    setPushEnabled(false);
+    persistPreferences(false, selectedPrayers, offsetMinutes, soundEnabled);
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+      await removePrayerSubscription.mutateAsync({ endpoint: subscription.endpoint });
+      await subscription.unsubscribe();
+    } catch (error) {
+      console.warn("[Prayer Push] Unsubscription failed.", error);
+    }
+  };
 
   const copyUi = {
     ar: {
@@ -163,13 +280,87 @@ export default function Prieres() {
             <h2 className="text-xl font-extrabold">
               {locale === "ar" ? "إعدادات الصلاة" : locale === "fr" ? "Paramètres des prières" : "Prayer settings"}
             </h2>
-            <p className="mt-2 text-sm text-[#5e6670]">
-              {locale === "ar"
-                ? "سيتم تفعيل إشعارات المتصفح والبريد والتوقيت الفردي في الخطوة التالية."
-                : locale === "fr"
-                  ? "Les notifications du navigateur, les horaires individuels et les préférences seront activés à l'étape suivante."
-                  : "Browser notifications, individual prayer times, and preferences will be enabled in the next setup step."}
-            </p>
+            <div className="mt-4 flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-4 rounded-[16px] bg-[#f8fafc] px-4 py-3">
+                <div>
+                  <strong className="block text-sm">
+                    {locale === "ar" ? "تفعيل جميع الإشعارات" : locale === "fr" ? "Activer toutes les notifications" : "Enable all notifications"}
+                  </strong>
+                  <span className="mt-1 block text-xs text-[#64748b]">
+                    {permissionStatus === "unsupported"
+                      ? (locale === "ar" ? "المتصفح لا يدعم الإشعارات." : "This browser does not support push notifications.")
+                      : permissionStatus === "denied"
+                        ? (locale === "ar" ? "تم رفض الإذن. فعّله من إعدادات المتصفح." : "Permission denied. Enable it in browser settings.")
+                        : !publicKeyQuery.data?.configured
+                          ? (locale === "ar" ? "إشعارات الخادم غير مهيأة بعد." : "Server push is not configured yet.")
+                          : (locale === "ar" ? "يعمل حتى عند إغلاق الصفحة." : "Works while the page is closed.")}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={pushEnabled ? disablePushNotifications : enablePushNotifications}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${pushEnabled ? "bg-[#004e89]" : "bg-[#cbd5e1]"}`}
+                  aria-pressed={pushEnabled}
+                >
+                  <span className={`absolute top-1 size-5 rounded-full bg-white transition-transform ${pushEnabled ? "start-6" : "start-1"}`} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {copyUi.prayers.filter((prayer) => prayer.key !== "Sunrise").map((prayer) => (
+                  <label key={prayer.key} className="flex items-center gap-2 rounded-[14px] border border-[#e2e8f0] px-3 py-3 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      checked={selectedPrayers.includes(prayer.key as "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha")}
+                      onChange={(event) => {
+                        const key = prayer.key as "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
+                        const next = event.target.checked
+                          ? [...selectedPrayers, key]
+                          : selectedPrayers.filter((item) => item !== key);
+                        setSelectedPrayers(next);
+                        persistPreferences(pushEnabled, next, offsetMinutes, soundEnabled);
+                      }}
+                    />
+                    <span>{prayer.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-bold">
+                  {locale === "ar" ? "التنبيه قبل الصلاة" : locale === "fr" ? "Alerte avant la prière" : "Alert before prayer"}
+                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {([0, 5, 10, 15] as const).map((offset) => (
+                    <button
+                      key={offset}
+                      type="button"
+                      onClick={() => {
+                        setOffsetMinutes(offset);
+                        persistPreferences(pushEnabled, selectedPrayers, offset, soundEnabled);
+                      }}
+                      className={`rounded-full px-3 py-2 text-xs font-bold ${offsetMinutes === offset ? "bg-[#004e89] text-white" : "border border-[#e2e8f0] text-[#475569]"}`}
+                    >
+                      {offset === 0
+                        ? (locale === "ar" ? "الوقت" : locale === "fr" ? "À l'heure" : "On time")
+                        : `${offset} ${locale === "ar" ? "د" : "min"}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex items-center justify-between gap-4 rounded-[14px] border border-[#e2e8f0] px-4 py-3 text-sm font-bold">
+                <span>{locale === "ar" ? "تفعيل الصوت" : locale === "fr" ? "Activer le son" : "Enable sound"}</span>
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(event) => {
+                    setSoundEnabled(event.target.checked);
+                    persistPreferences(pushEnabled, selectedPrayers, offsetMinutes, event.target.checked);
+                  }}
+                />
+              </label>
+            </div>
           </section>
         )}
 
