@@ -17,6 +17,7 @@ import Prestataires from "./pages/Prestataires";
 import Immobilier from "./pages/Immobilier";
 import Patrimoine from "./pages/Patrimoine";
 import NatureTourisme from "./pages/NatureTourisme";
+import Prieres from "./pages/Prieres";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -42,6 +43,7 @@ function Router() {
         <Route path="/immobilier" component={Immobilier} />
         <Route path="/patrimoine" component={Patrimoine} />
         <Route path="/nature-tourisme" component={NatureTourisme} />
+        <Route path="/prieres" component={Prieres} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

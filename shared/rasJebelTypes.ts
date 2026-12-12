@@ -91,8 +91,9 @@ export interface PrayerTimesData {
     Asr: string;
     Maghrib: string;
     Isha: string;
-  };
+  } | null;
   liveFetched: boolean;
+  fallbackReason: string;
   sourceUrl: string;
   updatedAt: string;
   mosques: Array<{

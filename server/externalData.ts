@@ -1814,106 +1814,137 @@ export function getRasJebelPublicServices(): PublicServiceItem[] {
   return PUBLIC_SERVICES;
 }
 
+function getAfricaTunisDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Tunis",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return { day: value("day"), month: value("month"), year: value("year") };
+}
+
+const rasJebelMosques = [
+  {
+    id: "mosque-el-ksar",
+    name: {
+      ar: "الجامع الكبير (جامع القصر)",
+      fr: "Grande Mosquée (Mosquée El Ksar)",
+      en: "Great Mosque (El Ksar Mosque)",
+    },
+    address: {
+      ar: "حومة القصر، 7070 رأس الجبل",
+      fr: "Quartier Houmet El Ksar, 7070 Ras Jebel",
+      en: "Houmet El Ksar, 7070 Ras Jebel",
+    },
+    lat: 37.2154,
+    lng: 10.1235,
+  },
+  {
+    id: "mosque-sidi-arbi",
+    name: {
+      ar: "مسجد وزاوية سيدي العربي",
+      fr: "Mosquée & Zaouïa Sidi El Arbi",
+      en: "Mosque & Zaouia Sidi El Arbi",
+    },
+    address: {
+      ar: "وسط المدينة، 7070 رأس الجبل",
+      fr: "Centre-ville, 7070 Ras Jebel",
+      en: "Town Center, 7070 Ras Jebel",
+    },
+    lat: 37.2158,
+    lng: 10.1233,
+  },
+];
+
+export function parseAladhanPrayerResponse(json: unknown): PrayerTimesData {
+  const unavailable = (fallbackReason: string): PrayerTimesData => ({
+    city: { ar: "رأس الجبل، بنزرت", fr: "Ras Jebel, Bizerte", en: "Ras Jebel, Bizerte" },
+    dateReadable: "",
+    hijriDate: "",
+    methodName: "AlAdhan — Tunisie",
+    timings: null,
+    liveFetched: false,
+    fallbackReason,
+    sourceUrl: "https://aladhan.com/",
+    updatedAt: new Date().toISOString(),
+    mosques: rasJebelMosques,
+  });
+
+  if (!json || typeof json !== "object") {
+    return unavailable("Réponse API indisponible.");
+  }
+  const payload = json as {
+    data?: {
+      timings?: Record<string, unknown>;
+      date?: { readable?: unknown; hijri?: { day?: unknown; month?: { ar?: unknown; en?: unknown }; year?: unknown } };
+      meta?: { method?: { name?: unknown } };
+    };
+  };
+  const timings = payload.data?.timings;
+  const requiredKeys = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
+  if (!timings || requiredKeys.some((key) => typeof timings[key] !== "string" || String(timings[key]).trim() === "")) {
+    return unavailable("Réponse API incomplète.");
+  }
+
+  const clean = (value: unknown) => String(value).trim().slice(0, 5);
+  const hijri = payload.data?.date?.hijri;
+  const hijriDate = hijri
+    ? `${String(hijri.day ?? "")} ${String(hijri.month?.ar ?? hijri.month?.en ?? "")} ${String(hijri.year ?? "")}`.trim()
+    : "";
+
+  return {
+    city: { ar: "رأس الجبل، بنزرت", fr: "Ras Jebel, Bizerte", en: "Ras Jebel, Bizerte" },
+    dateReadable: typeof payload.data?.date?.readable === "string" ? payload.data.date.readable : "",
+    hijriDate,
+    methodName: typeof payload.data?.meta?.method?.name === "string" ? payload.data.meta.method.name : "Tunisia",
+    timings: {
+      Fajr: clean(timings.Fajr),
+      Sunrise: typeof timings.Sunrise === "string" ? clean(timings.Sunrise) : "",
+      Dhuhr: clean(timings.Dhuhr),
+      Asr: clean(timings.Asr),
+      Maghrib: clean(timings.Maghrib),
+      Isha: clean(timings.Isha),
+    },
+    liveFetched: true,
+    fallbackReason: "",
+    sourceUrl: "https://aladhan.com/",
+    updatedAt: new Date().toISOString(),
+    mosques: rasJebelMosques,
+  };
+}
+
 export async function getRasJebelPrayerTimes(): Promise<PrayerTimesData> {
   if (prayerCache && Date.now() < prayerCache.expiresAt) {
     return prayerCache.data;
   }
 
-  const mosques = [
-    {
-      id: "mosque-el-ksar",
-      name: {
-        ar: "الجامع الكبير (جامع القصر)",
-        fr: "Grande Mosquée (Mosquée El Ksar)",
-        en: "Great Mosque (El Ksar Mosque)",
-      },
-      address: {
-        ar: "حومة القصر، 7070 رأس الجبل",
-        fr: "Quartier Houmet El Ksar, 7070 Ras Jebel",
-        en: "Houmet El Ksar, 7070 Ras Jebel",
-      },
-      lat: 37.2154,
-      lng: 10.1235,
-    },
-    {
-      id: "mosque-sidi-arbi",
-      name: {
-        ar: "مسجد وزاوية سيدي العربي",
-        fr: "Mosquée & Zaouïa Sidi El Arbi",
-        en: "Mosque & Zaouia Sidi El Arbi",
-      },
-      address: {
-        ar: "وسط المدينة، 7070 رأس الجبل",
-        fr: "Centre-ville, 7070 Ras Jebel",
-        en: "Town Center, 7070 Ras Jebel",
-      },
-      lat: 37.2158,
-      lng: 10.1233,
-    },
-  ];
+  const { day, month, year } = getAfricaTunisDateParts();
+  const url =
+    `https://api.aladhan.com/v1/timings/${day}-${month}-${year}` +
+    `?latitude=37.215&longitude=10.12&method=18&timezone=Africa/Tunis`;
 
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
-    const url =
-      "https://api.aladhan.com/v1/timings?latitude=37.215&longitude=10.12&method=18";
     const res = await fetch(url, { signal: controller.signal });
     clearTimeout(timer);
-
-    if (res.ok) {
-      const json: any = await res.json();
-      const timings = json?.data?.timings;
-      const gregorian = json?.data?.date?.readable ?? new Date().toISOString().slice(0, 10);
-      const hijri = json?.data?.date?.hijri;
-      const hijriDate = hijri
-        ? `${hijri.day} ${hijri.month?.ar ?? hijri.month?.en ?? ""} ${hijri.year}`
-        : "";
-      if (timings?.Fajr && timings?.Dhuhr && timings?.Maghrib) {
-        const clean = (val: string) => String(val).slice(0, 5);
-        const data: PrayerTimesData = {
-          city: { ar: "رأس الجبل، بنزرت", fr: "Ras Jebel, Bizerte", en: "Ras Jebel, Bizerte" },
-          dateReadable: gregorian,
-          hijriDate,
-          methodName: json?.data?.meta?.method?.name ?? "Tunisia (Ministère des Affaires Religieuses)",
-          timings: {
-            Fajr: clean(timings.Fajr),
-            Sunrise: clean(timings.Sunrise),
-            Dhuhr: clean(timings.Dhuhr),
-            Asr: clean(timings.Asr),
-            Maghrib: clean(timings.Maghrib),
-            Isha: clean(timings.Isha),
-          },
-          liveFetched: true,
-          sourceUrl: "https://aladhan.com/",
-          updatedAt: new Date().toISOString(),
-          mosques,
-        };
-        prayerCache = { data, expiresAt: Date.now() + 60 * 60 * 1000 };
-        return data;
-      }
+    if (!res.ok) {
+      return parseAladhanPrayerResponse(null);
     }
+    const data = parseAladhanPrayerResponse(await res.json());
+    if (data.liveFetched) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const parts = getAfricaTunisDateParts(tomorrow);
+      const nextMidnight = new Date(`${parts.year}-${parts.month}-${parts.day}T00:01:00+01:00`);
+      prayerCache = { data, expiresAt: nextMidnight.getTime() };
+    }
+    return data;
   } catch {
-    // Graceful fallback below
+    return parseAladhanPrayerResponse(null);
   }
-
-  return {
-    city: { ar: "رأس الجبل، بنزرت", fr: "Ras Jebel, Bizerte", en: "Ras Jebel, Bizerte" },
-    dateReadable: new Date().toISOString().slice(0, 10),
-    hijriDate: "",
-    methodName: "Tunisie — Calcul indicatif (API externe hors ligne)",
-    timings: {
-      Fajr: "05:38",
-      Sunrise: "07:13",
-      Dhuhr: "12:12",
-      Asr: "14:49",
-      Maghrib: "17:10",
-      Isha: "18:40",
-    },
-    liveFetched: false,
-    sourceUrl: "https://www.affaires-religieuses.tn/",
-    updatedAt: new Date().toISOString(),
-    mosques,
-  };
 }
 
 export function getRasJebelNearbyCommunity(): CommunityOrgItem[] {
