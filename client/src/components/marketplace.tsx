@@ -1,24 +1,36 @@
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Building2,
   Bus,
   Check,
+  ChevronDown,
+  CloudSun,
+  Compass,
   Heart,
+  Landmark,
   MapPin,
   Menu,
+  Mountain,
+  Moon,
+  Newspaper,
   Phone,
   Pill,
+  Radio,
   Search,
   Sparkles,
+  Users,
   Wrench,
   X,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { getCopy, Locale, localizeCategory, localizeField } from "@/lib/i18n";
 import { getRestaurantMedia } from "@/lib/restaurantMedia";
+import { parseCoordinates } from "@shared/maps";
+import { GoogleMapsButton } from "./GoogleMapsButton";
 
 export const HERO_IMAGE = "/figma/hero.png";
 
@@ -74,8 +86,60 @@ export function Header({
 }) {
   const [location, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [professionalsOpen, setProfessionalsOpen] = useState(false);
+  const [discoverOpen, setDiscoverOpen] = useState(false);
   const [q, setQ] = useState("");
   const [focused, setFocused] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
+        setProfessionalsOpen(false);
+        setDiscoverOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const serviceLinks = [
+    { href: "/services-publics", label: t.navPublicServices, icon: Building2 },
+    { href: "/prieres", label: t.navPrayerTimes, icon: Moon },
+    { href: "/buses", label: t.navBuses, icon: Bus },
+    { href: "/pharmacies", label: t.navPharmacies, icon: Pill },
+    { href: "/pharmacies#weather", label: t.navWeather, icon: CloudSun },
+  ];
+
+  const professionalLinks = [
+    { href: "/commerces", label: t.navUsefulPlaces, icon: Building2 },
+    { href: "/prestataires", label: t.navServicesArtisans, icon: Wrench },
+  ];
+
+  const discoverLinks = [
+    { href: "/a-proximite", label: t.navNearby, icon: Radio },
+    { href: "/influenceurs", label: t.navInfluencers, icon: Users },
+    { href: "/actualites", label: t.navNews, icon: Newspaper },
+    { href: "/patrimoine", label: t.navHeritage, icon: Landmark },
+    { href: "/nature-tourisme", label: t.navNatureTourism, icon: Mountain },
+    { href: "/bons-plans", label: t.navBonsPlansPlaces, icon: Compass },
+  ];
+
+  const isServicesActive =
+    location.startsWith("/services-publics") ||
+    location.startsWith("/prieres") ||
+    location.startsWith("/buses") ||
+    location.startsWith("/pharmacies") ||
+    location.startsWith("/prestataires");
+
+  const isDiscoverActive =
+    location.startsWith("/a-proximite") ||
+    location.startsWith("/influenceurs") ||
+    location.startsWith("/actualites") ||
+    location.startsWith("/patrimoine") ||
+    location.startsWith("/bons-plans");
 
   const suggestions = trpc.catalog.search.useQuery(
     { q },
@@ -128,8 +192,9 @@ export function Header({
 
           {/* Center Glass Pill Navigation */}
           <nav
+            ref={navRef}
             aria-label={t.menu}
-            className="hidden lg:flex items-center gap-[20px] h-[42px] px-[22px] rounded-full bg-white/8 border border-white/14 backdrop-blur-[10px]"
+            className="hidden lg:flex items-center gap-[18px] h-[42px] px-[20px] rounded-full bg-white/8 border border-white/14 backdrop-blur-[10px] relative"
           >
             <Link
               href="/"
@@ -139,6 +204,95 @@ export function Header({
             >
               {t.navHome}
             </Link>
+
+            {/* Services Dropdown (Bizerte Connect style) */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={servicesOpen}
+                onClick={() => {
+                  setServicesOpen((o) => !o);
+                  setProfessionalsOpen(false);
+                  setDiscoverOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors whitespace-nowrap cursor-pointer py-1 ${
+                  isServicesActive || servicesOpen
+                    ? "text-[#fcb07e] border-b-2 border-[#38bdf8]"
+                    : "text-white hover:text-[#fcb07e]"
+                }`}
+              >
+                <span>{t.navServices}</span>
+                <ChevronDown size={14} className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
+              </button>
+              {servicesOpen && (
+                <div className="absolute top-[calc(100%+12px)] start-0 w-[235px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {serviceLinks.map((item) => {
+                    const Icon = item.icon;
+                    const active = location === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setServicesOpen(false)}
+                        className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                          active
+                            ? "bg-[#eef6fb] text-[#004e89]"
+                            : "text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89]"
+                        }`}
+                      >
+                        <Icon size={16} className="text-[#004e89] shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Local Professionals Dropdown (Bizerte Connect style) */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={professionalsOpen}
+                onClick={() => {
+                  setProfessionalsOpen((o) => !o);
+                  setServicesOpen(false);
+                  setDiscoverOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors whitespace-nowrap cursor-pointer py-1 ${
+                  professionalsOpen
+                    ? "text-[#fcb07e] border-b-2 border-[#38bdf8]"
+                    : "text-white hover:text-[#fcb07e]"
+                }`}
+              >
+                <span>{t.navLocalProfessionals}</span>
+                <ChevronDown size={14} className={`transition-transform ${professionalsOpen ? "rotate-180" : ""}`} />
+              </button>
+              {professionalsOpen && (
+                <div className="absolute top-[calc(100%+12px)] start-1/2 w-[250px] -translate-x-1/2 rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {professionalLinks.map((item) => {
+                    const Icon = item.icon;
+                    const active = location === item.href || location.startsWith(`${item.href}/`);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setProfessionalsOpen(false)}
+                        className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                          active
+                            ? "bg-[#eef6fb] text-[#004e89]"
+                            : "text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89]"
+                        }`}
+                      >
+                        <Icon size={16} className="text-[#ff6b35] shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <Link
               href="/commerces"
               className={`text-[13.5px] font-medium transition-colors whitespace-nowrap ${
@@ -158,32 +312,57 @@ export function Header({
               {t.navMarketplace}
             </Link>
             <Link
-              href="/pharmacies"
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
-                location.startsWith("/pharmacies") ? "text-[#fcb07e]" : "text-emerald-300 hover:text-[#fcb07e]"
+              href="/immobilier"
+              className={`inline-flex items-center gap-1 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+                location.startsWith("/immobilier") ? "text-[#fcb07e] font-bold" : "text-emerald-300 hover:text-[#fcb07e]"
               }`}
             >
-              <Pill size={14} />
-              <span>{t.navPharmacies}</span>
+              <Building2 size={14} /> {t.navRealEstate}
             </Link>
-            <Link
-              href="/buses"
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
-                location.startsWith("/buses") ? "text-[#fcb07e]" : "text-sky-300 hover:text-[#fcb07e]"
-              }`}
-            >
-              <Bus size={14} />
-              <span>{t.navBuses}</span>
-            </Link>
-            <Link
-              href="/prestataires"
-              className={`inline-flex items-center gap-1.5 text-[13.5px] font-bold transition-colors whitespace-nowrap ${
-                location.startsWith("/prestataires") ? "text-[#fcb07e]" : "text-[#fcb07e] hover:text-white"
-              }`}
-            >
-              <Wrench size={14} />
-              <span>{t.navProviders}</span>
-            </Link>
+
+            {/* Découvrir Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={discoverOpen}
+                onClick={() => {
+                  setDiscoverOpen((o) => !o);
+                  setServicesOpen(false);
+                  setProfessionalsOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 text-[13.5px] font-bold transition-colors whitespace-nowrap cursor-pointer py-1 ${
+                  isDiscoverActive || discoverOpen
+                    ? "text-[#fcb07e] border-b-2 border-[#38bdf8]"
+                    : "text-sky-200 hover:text-[#fcb07e]"
+                }`}
+              >
+                <span>{t.navDiscover}</span>
+                <ChevronDown size={14} className={`transition-transform ${discoverOpen ? "rotate-180" : ""}`} />
+              </button>
+              {discoverOpen && (
+                <div className="absolute top-[calc(100%+12px)] end-0 w-[250px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {discoverLinks.map((item) => {
+                    const Icon = item.icon;
+                    const active = location === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setDiscoverOpen(false)}
+                        className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                          active
+                            ? "bg-[#eef6fb] text-[#004e89]"
+                            : "text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89]"
+                        }`}
+                      >
+                        <Icon size={16} className="text-[#ff6b35] shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Actions */}
@@ -261,15 +440,69 @@ export function Header({
               <Link href="/marketplace" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-white hover:text-[#fcb07e]">
                 {t.navMarketplace}
               </Link>
-              <Link href="/pharmacies" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-emerald-300 hover:text-[#fcb07e] inline-flex items-center gap-2">
-                <Pill size={15} /> {t.navPharmacies}
-              </Link>
-              <Link href="/buses" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-sky-300 hover:text-[#fcb07e] inline-flex items-center gap-2">
-                <Bus size={15} /> {t.navBuses}
-              </Link>
-              <Link href="/prestataires" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-[#fcb07e] hover:text-white inline-flex items-center gap-2">
-                <Wrench size={15} /> {t.navProviders}
-              </Link>
+              <div className="border-t border-white/10 pt-2">
+                <Link
+                  href="/immobilier"
+                  onClick={() => setMenuOpen(false)}
+                  className="py-1.5 text-sm font-bold text-emerald-300 hover:text-[#fcb07e] inline-flex items-center gap-2"
+                >
+                  <Building2 size={14} /> {t.navRealEstate}
+                </Link>
+              </div>
+              <div className="border-t border-white/10 pt-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-white/50 mb-1">{t.navServices}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {serviceLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="py-1.5 text-sm font-bold text-sky-200 hover:text-[#fcb07e] inline-flex items-center gap-2"
+                      >
+                        <Icon size={14} /> {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="border-t border-white/10 pt-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-white/50 mb-1">{t.navLocalProfessionals}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { href: "/commerces", label: t.navUsefulPlaces },
+                    { href: "/prestataires", label: t.navServicesArtisans },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="py-1.5 text-sm font-bold text-[#fcb07e] hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="border-t border-white/10 pt-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-white/50 mb-1">{t.navDiscover}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {discoverLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="py-1.5 text-sm font-bold text-[#fcb07e] hover:text-white inline-flex items-center gap-2"
+                      >
+                        <Icon size={14} /> {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -282,6 +515,18 @@ export function Header({
             <MapPin size={13} /> {t.locationLabel}
           </span>
           <Link
+            href="/services-publics"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#004e89] hover:text-[#ff6b35] transition-colors shrink-0"
+          >
+            <Building2 size={13} /> {t.navPublicServices}
+          </Link>
+          <Link
+            href="/prieres"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-teal-700 hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Moon size={13} /> {t.navPrayerTimes}
+          </Link>
+          <Link
             href="/pharmacies"
             className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-emerald-700 hover:text-[#004e89] transition-colors shrink-0"
           >
@@ -292,6 +537,36 @@ export function Header({
             className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#004e89] hover:text-[#ff6b35] transition-colors shrink-0"
           >
             <Bus size={13} /> {t.navBuses}
+          </Link>
+          <Link
+            href="/a-proximite"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#0c1514] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Radio size={13} /> {t.navNearby}
+          </Link>
+          <Link
+            href="/influenceurs"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#0c1514] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Users size={13} /> {t.navInfluencers}
+          </Link>
+          <Link
+            href="/actualites"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#0c1514] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Newspaper size={13} /> {t.navNews}
+          </Link>
+          <Link
+            href="/patrimoine"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#0c1514] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Landmark size={13} /> {t.navHeritage}
+          </Link>
+          <Link
+            href="/bons-plans"
+            className="inline-flex items-center gap-1 whitespace-nowrap font-bold text-[#b84d1d] hover:text-[#004e89] transition-colors shrink-0"
+          >
+            <Compass size={13} /> {t.navBonsPlansPlaces}
           </Link>
           <Link
             href="/prestataires"
@@ -561,6 +836,14 @@ export function BusinessCard({
               <Phone size={16} />
             </a>
           )}
+          <GoogleMapsButton
+            lat={parseCoordinates(item.gps)?.lat}
+            lng={parseCoordinates(item.gps)?.lng}
+            query={`${item.name}, ${address}`}
+            label="Maps"
+            variant="outline"
+            className="!h-[44px] !px-3"
+          />
         </div>
       </div>
     </article>
@@ -767,20 +1050,38 @@ export function Footer({
         <Link href="/marketplace" className="hover:text-[#fcb07e] transition-colors">
           {t.navMarketplace}
         </Link>
+          <Link href="/immobilier" className="hover:text-[#fcb07e] transition-colors">
+            {t.navRealEstate}
+          </Link>
+        <Link href="/services-publics" className="hover:text-[#fcb07e] transition-colors">
+          {t.navPublicServices}
+        </Link>
+        <Link href="/prieres" className="hover:text-[#fcb07e] transition-colors">
+          {t.navPrayerTimes}
+        </Link>
         <Link href="/pharmacies" className="hover:text-[#fcb07e] transition-colors">
           {t.navPharmacies}
         </Link>
         <Link href="/buses" className="hover:text-[#fcb07e] transition-colors">
           {t.navBuses}
         </Link>
+        <Link href="/a-proximite" className="hover:text-[#fcb07e] transition-colors">
+          {t.navNearby}
+        </Link>
+        <Link href="/influenceurs" className="hover:text-[#fcb07e] transition-colors">
+          {t.navInfluencers}
+        </Link>
+        <Link href="/actualites" className="hover:text-[#fcb07e] transition-colors">
+          {t.navNews}
+        </Link>
+        <Link href="/patrimoine" className="hover:text-[#fcb07e] transition-colors">
+          {t.navHeritage}
+        </Link>
+        <Link href="/bons-plans" className="hover:text-[#fcb07e] transition-colors">
+          {t.navBonsPlansPlaces}
+        </Link>
         <Link href="/prestataires" className="hover:text-[#fcb07e] transition-colors">
           {t.navProviders}
-        </Link>
-        <Link href="/#categories" className="hover:text-[#fcb07e] transition-colors">
-          {t.navServices}
-        </Link>
-        <Link href="/#offers" className="hover:text-[#fcb07e] transition-colors">
-          {t.promotions}
         </Link>
       </nav>
 

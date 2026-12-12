@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Footer, Header, useLocale } from "@/components/marketplace";
+import { buildGoogleMapsDirectionsUrl } from "@shared/maps";
 
 type FilterType = "all" | "garde" | "nuit" | "jour";
 
@@ -220,9 +221,11 @@ export default function Pharmacies() {
               const secondaryName = locale === "ar" ? ph.nameFr : ph.nameAr;
               const address = locale === "ar" ? ph.addressAr : ph.addressFr;
               const hours = locale === "ar" ? ph.hoursAr : ph.hoursFr;
-              const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${ph.nameFr}, ${ph.addressFr}`
-              )}`;
+              const mapsHref = buildGoogleMapsDirectionsUrl({
+                lat: ph.lat,
+                lng: ph.lng,
+                query: `${ph.nameFr}, ${ph.addressFr}`,
+              });
 
               return (
                 <article
@@ -282,7 +285,7 @@ export default function Pharmacies() {
         </div>
       </main>
 
-      <Footer t={t} />
+      <Footer t={t} locale={locale} />
     </div>
   );
 }

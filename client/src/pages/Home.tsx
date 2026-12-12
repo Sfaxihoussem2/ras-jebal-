@@ -2,6 +2,8 @@ import {
   Bus,
   CloudSun,
   ArrowLeft,
+  Building2,
+  ChevronDown,
   MapPin,
   Menu,
   Pill,
@@ -351,6 +353,9 @@ export default function Home() {
   const { locale, setLocale, t } = useLocale();
   const [, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [professionalsOpen, setProfessionalsOpen] = useState(false);
+  const [discoverOpen, setDiscoverOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("fashion");
   const [activeStep, setActiveStep] = useState<number>(0);
   const [email, setEmail] = useState("");
@@ -470,18 +475,93 @@ export default function Home() {
           {/* Center Glass Pill Navigation (including Pharmacies button) */}
           <nav
             aria-label={t.menu}
-            className="hidden lg:flex items-center gap-[26px] h-[44px] px-[28px] rounded-full bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.14)] backdrop-blur-[10px]"
+            className="hidden lg:flex items-center gap-[18px] h-[44px] px-[28px] rounded-full bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.14)] backdrop-blur-[10px]"
           >
             <a href="#home" className="text-[14px] font-bold text-[#fcb07e] whitespace-nowrap">
               {t.navHome}
             </a>
+
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={servicesOpen}
+                onClick={() => {
+                  setServicesOpen((open) => !open);
+                  setProfessionalsOpen(false);
+                  setDiscoverOpen(false);
+                }}
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{t.navServices}</span>
+                <ChevronDown size={14} className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
+              </button>
+              {servicesOpen && (
+                <div className="absolute top-[calc(100%+14px)] start-0 w-[235px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {[
+                    { href: "/services-publics", label: t.navPublicServices },
+                    { href: "/prieres", label: t.navPrayerTimes },
+                    { href: "/buses", label: t.navBuses },
+                    { href: "/pharmacies", label: t.navPharmacies },
+                    { href: "/pharmacies#weather", label: t.navWeather },
+                  ].map((item) => (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setServicesOpen(false);
+                        setLocation(item.href);
+                      }}
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={professionalsOpen}
+                onClick={() => {
+                  setProfessionalsOpen((open) => !open);
+                  setServicesOpen(false);
+                  setDiscoverOpen(false);
+                }}
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{t.navLocalProfessionals}</span>
+                <ChevronDown size={14} className={`transition-transform ${professionalsOpen ? "rotate-180" : ""}`} />
+              </button>
+              {professionalsOpen && (
+                <div className="absolute top-[calc(100%+14px)] start-1/2 w-[250px] -translate-x-1/2 rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {[
+                    { href: "/commerces", label: t.navUsefulPlaces },
+                    { href: "/prestataires", label: t.navServicesArtisans },
+                  ].map((item) => (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setProfessionalsOpen(false);
+                        setLocation(item.href);
+                      }}
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => setLocation("/commerces")}
-              className="flex items-center gap-[5px] text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <span>{t.navBusinesses}</span>
-              <img src="/figma/icon-chevron-nav.svg" alt="" className="size-[12px]" aria-hidden="true" />
+              {t.navBusinesses}
             </button>
             <button
               type="button"
@@ -492,40 +572,49 @@ export default function Home() {
             </button>
             <button
               type="button"
-              onClick={() => setLocation("/pharmacies")}
-              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-emerald-300 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              onClick={() => setLocation("/immobilier")}
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-emerald-300 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Pill size={15} />
-              <span>{t.navPharmacies}</span>
+              <Building2 size={14} />
+              <span>{t.navRealEstate}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setLocation("/buses")}
-              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-sky-300 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Bus size={15} />
-              <span>{t.navBuses}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocation("/prestataires")}
-              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#fcb07e] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Wrench size={15} />
-              <span>{t.navProviders}</span>
-            </button>
-            <a
-              href="#categories"
-              className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap"
-            >
-              {t.navServices}
-            </a>
-            <a
-              href="#offers"
-              className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap"
-            >
-              {t.navOffers}
-            </a>
+
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={discoverOpen}
+                onClick={() => {
+                  setDiscoverOpen((open) => !open);
+                  setServicesOpen(false);
+                }}
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-sky-200 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{t.navDiscover}</span>
+                <ChevronDown size={14} className={`transition-transform ${discoverOpen ? "rotate-180" : ""}`} />
+              </button>
+              {discoverOpen && (
+                <div className="absolute top-[calc(100%+14px)] end-0 w-[250px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                  {[
+                    { href: "/patrimoine", label: t.navHeritage },
+                    { href: "/nature-tourisme", label: t.navNatureTourism },
+                    { href: "/buses", label: t.navBuses },
+                    { href: "/prestataires", label: t.navProviders },
+                  ].map((item) => (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setDiscoverOpen(false);
+                        setLocation(item.href);
+                      }}
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Actions: Language Switcher + Favorites + CTA */}
@@ -577,6 +666,47 @@ export default function Home() {
             <a href="#home" onClick={() => setMenuOpen(false)} className="text-[#fcb07e] font-bold py-1">
               {t.navHome}
             </a>
+            <div className="border-t border-white/10 pt-2">
+              <p className="mb-1 text-xs font-bold text-white/50">{t.navServices}</p>
+              {[
+                { href: "/buses", label: t.navBuses },
+                { href: "/pharmacies", label: t.navPharmacies },
+                { href: "/pharmacies#weather", label: t.navWeather },
+                { href: "/prieres", label: t.navPrayerTimes },
+                { href: "/services-publics", label: t.navPublicServices },
+              ].map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setLocation(item.href);
+                  }}
+                  className="block w-full text-start py-1.5 text-sm"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="border-t border-white/10 pt-2">
+              <p className="mb-1 text-xs font-bold text-white/50">{t.navLocalProfessionals}</p>
+              {[
+                { href: "/commerces", label: t.navUsefulPlaces },
+                { href: "/prestataires", label: t.navServicesArtisans },
+              ].map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setLocation(item.href);
+                  }}
+                  className="block w-full text-start py-1.5 text-sm"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <button type="button" onClick={() => setLocation("/commerces")} className="text-start py-1">
               {t.navBusinesses}
             </button>
@@ -585,30 +715,13 @@ export default function Home() {
             </button>
             <button
               type="button"
-              onClick={() => setLocation("/pharmacies")}
+              onClick={() => setLocation("/immobilier")}
               className="text-start py-1 text-emerald-300 font-bold inline-flex items-center gap-2"
             >
-              <Pill size={15} /> {t.navPharmacies}
+              <Building2 size={15} /> {t.navRealEstate}
             </button>
-            <button
-              type="button"
-              onClick={() => setLocation("/buses")}
-              className="text-start py-1 text-sky-300 font-bold inline-flex items-center gap-2"
-            >
-              <Bus size={15} /> {t.navBuses}
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocation("/prestataires")}
-              className="text-start py-1 text-[#fcb07e] font-bold inline-flex items-center gap-2"
-            >
-              <Wrench size={15} /> {t.navProviders}
-            </button>
-            <a href="#categories" onClick={() => setMenuOpen(false)} className="py-1">
-              {t.navServices}
-            </a>
-            <a href="#offers" onClick={() => setMenuOpen(false)} className="py-1">
-              {t.navOffers}
+            <a href="#categories" onClick={() => setMenuOpen(false)} className="py-1 text-sky-200 font-bold">
+              {t.navDiscover}
             </a>
           </nav>
         )}

@@ -156,7 +156,7 @@ export default function Prestataires() {
 
       <main className="container py-12 lg:py-16">
         {/* Generated Ras Jebel Artisans Hero Banner */}
-        <section className="relative min-h-[380px] overflow-hidden rounded-[28px] border border-[#d8e1da] bg-[#f5f9ff] px-6 py-10 sm:px-10 lg:min-h-[430px] lg:px-14 lg:py-14">
+        <section className="relative min-h-[360px] overflow-hidden rounded-[24px] border border-[#d8e1da] bg-[#f5f9ff] px-5 py-7 sm:min-h-[380px] sm:rounded-[28px] sm:px-10 sm:py-10 lg:min-h-[430px] lg:px-14 lg:py-14">
           <img
             src="/figma/prestataires-hero.jpg"
             alt={languageCopy.title}
@@ -173,21 +173,21 @@ export default function Prestataires() {
             aria-hidden="true"
           />
           <div className="relative z-10 flex max-w-xl flex-col justify-center lg:min-h-[330px]">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#004e89]/25 bg-white/85 px-4 py-1.5 text-sm font-bold text-[#004e89] backdrop-blur-sm">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#004e89]/25 bg-white/90 px-3 py-1.5 text-xs font-bold text-[#004e89] backdrop-blur-sm sm:px-4 sm:text-sm">
               <Wrench size={15} /> {languageCopy.eyebrow}
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight text-[#082554] sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 max-w-[12ch] text-4xl font-extrabold leading-[1.05] text-[#082554] sm:mt-5 sm:max-w-xl sm:text-5xl lg:text-6xl">
               {languageCopy.title}
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-7 text-[#3f4b56] sm:text-lg">
+            <p className="mt-3 max-w-lg text-sm leading-6 text-[#3f4b56] sm:mt-4 sm:text-lg sm:leading-7">
               {languageCopy.subtitle}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3 sm:mt-6">
               <a
                 href="https://bizerteconnect.com/prestataires"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 h-[44px] px-5 rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors !text-white text-sm font-bold"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#004e89] px-4 transition-colors hover:bg-[#003d6b] !text-white text-xs font-bold sm:px-5 sm:text-sm"
               >
                 <span className="!text-white">{languageCopy.sourceBc}</span>
                 <ExternalLink size={14} />
@@ -197,7 +197,7 @@ export default function Prestataires() {
         </section>
 
         {/* Category Tabs */}
-        <div className="mt-8 flex flex-wrap items-center gap-2" role="tablist">
+        <div className="no-scrollbar mt-6 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto pb-1 sm:mt-8 sm:flex-wrap sm:overflow-visible" role="tablist" aria-label={languageCopy.title}>
           {tradeFilters.map((tab) => {
             const active = group === tab.id;
             return (
@@ -207,7 +207,7 @@ export default function Prestataires() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setGroup(tab.id)}
-                className={`h-[42px] px-4 rounded-full border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                className={`h-[44px] shrink-0 snap-start rounded-full border px-4 text-xs font-bold transition-colors cursor-pointer sm:h-[42px] sm:text-sm ${
                   active
                     ? "bg-[#004e89] border-[#004e89] text-white"
                     : "bg-white border-[#d8e1da] text-[#0c1514] hover:border-[#004e89]"
@@ -220,7 +220,7 @@ export default function Prestataires() {
         </div>
 
         {/* Search & Count Bar */}
-        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="relative w-full sm:max-w-md">
             <Search size={17} className="absolute start-4 top-1/2 -translate-y-1/2 text-[#5e6670]" />
             <input
@@ -228,36 +228,37 @@ export default function Prestataires() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={languageCopy.search}
               aria-label={languageCopy.search}
-              className="h-12 w-full rounded-full border border-[#d8e1da] bg-white ps-11 pe-5 text-sm outline-none transition-colors focus:border-[#004e89]"
+              className="h-[52px] w-full rounded-full border border-[#d8e1da] bg-white ps-11 pe-5 text-sm outline-none transition-colors focus:border-[#004e89]"
             />
           </div>
-          <span className="text-sm font-bold text-[#5e6670]">
+          <span className="px-1 text-xs font-bold text-[#5e6670] sm:text-sm">
             {filtered.length} {languageCopy.count}
           </span>
         </div>
 
         {/* Providers Grid */}
-        <section aria-label={languageCopy.title} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label={languageCopy.title} className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {filtered.map((provider) => {
             const visual = categoryVisuals[provider.group];
             return (
               <article
                 key={`${provider.name.en}-${provider.phones.join("-")}`}
-                className="group overflow-hidden rounded-[22px] border border-[#d8e1da] bg-white shadow-[0_8px_24px_rgba(13,20,20,0.05)] transition-transform hover:-translate-y-1 flex flex-col"
+                className="group flex flex-col overflow-hidden rounded-[20px] border border-[#d8e1da] bg-white shadow-[0_8px_24px_rgba(13,20,20,0.05)] transition-transform hover:-translate-y-1 sm:rounded-[22px]"
               >
-                <div className={`${visual.bg} flex h-24 items-center justify-center border-b border-[#d8e1da]`}>
-                  <img src={visual.src} alt="" aria-hidden="true" className={`size-14 ${visual.tone}`} />
+                <div className={`${visual.bg} flex h-16 items-center justify-center border-b border-[#d8e1da] sm:h-24`}>
+                  <img src={visual.src} alt="" aria-hidden="true" className={`size-11 ${visual.tone} sm:size-14`} />
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
                   <div className="flex items-start gap-4">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-[#fcb07e]/25 text-[#004e89]">
-                      <Wrench size={22} />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-[#fcb07e]/25 text-[#004e89] sm:size-12 sm:rounded-[15px]">
+                      <Wrench size={19} className="sm:hidden" />
+                      <Wrench size={22} className="hidden sm:block" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate text-lg font-extrabold text-[#0c1514]">
+                      <h2 className="break-words text-base font-extrabold leading-snug text-[#0c1514] sm:text-lg">
                         {provider.name[locale]}
                       </h2>
-                      <p className="mt-1 text-sm font-bold text-[#004e89]">
+                      <p className="mt-1 break-words text-xs font-bold leading-snug text-[#004e89] sm:text-sm">
                         {provider.category[locale]}
                       </p>
                     </div>
@@ -268,17 +269,17 @@ export default function Prestataires() {
                     />
                   </div>
 
-                  <div className="mt-auto pt-5">
-                    <div className="border-t border-[#edf1ed] pt-4">
-                      <div className="mb-2.5 flex items-center gap-2 text-xs text-[#5e6670]">
+                  <div className="mt-auto pt-4 sm:pt-5">
+                    <div className="border-t border-[#edf1ed] pt-3 sm:pt-4">
+                      <div className="mb-2.5 flex items-start gap-2 text-xs leading-5 text-[#5e6670]">
                         <MapPin size={14} className="text-[#ff6b35]" /> {languageCopy.location}
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
                         {provider.phones.map((phone) => (
                           <a
                             key={phone}
                             href={`tel:${phone.replace(/\s+/g, "")}`}
-                            className="inline-flex items-center gap-2 rounded-full bg-[#004e89] px-3.5 py-2 text-sm font-bold !text-white transition-colors hover:bg-[#003d6b]"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#004e89] px-3.5 py-2 text-sm font-bold !text-white transition-colors hover:bg-[#003d6b]"
                           >
                             <Phone size={14} /> <span className="!text-white">{phone}</span>
                           </a>

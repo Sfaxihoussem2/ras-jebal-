@@ -28,8 +28,14 @@ import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: LayoutDashboard, label: "الرئيسية", path: "/" },
+  { icon: Users, label: "المحلات", path: "/shops" },
+  { icon: Users, label: "السوق", path: "/market" },
+  { icon: Users, label: "الصيدليات", path: "/pharmacies" },
+  { icon: Users, label: "أوقات الحافلات", path: "/buses" },
+  { icon: Users, label: "مقدمو الخدمات", path: "/providers" },
+  { icon: Users, label: "الخدمات", path: "/services" },
+  { icon: Users, label: "العروض", path: "/offers" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

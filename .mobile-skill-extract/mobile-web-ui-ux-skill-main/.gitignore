@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+evals/results/*
+!evals/results/.gitkeep
+!evals/results/order-dashboard-baseline.md
+!evals/results/form-baseline.md
+!evals/results/decision-evaluation.md
+!evals/results/mobile-form-390.png
+!evals/results/order-dashboard-390.png
+!evals/results/decision-data-01-*.txt
+!evals/results/baseline-browser-check.txt
+*:Zone.Identifier
+
+# Internal plans & journals
+plans/
+
+# Local visual screenshots (not tracked in repo)
+tests/reports/images/

@@ -14,6 +14,9 @@ import AcaciaSite from "./pages/AcaciaSite";
 import Pharmacies from "./pages/Pharmacies";
 import Buses from "./pages/Buses";
 import Prestataires from "./pages/Prestataires";
+import Immobilier from "./pages/Immobilier";
+import Patrimoine from "./pages/Patrimoine";
+import NatureTourisme from "./pages/NatureTourisme";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -36,6 +39,9 @@ function Router() {
         <Route path="/pharmacies" component={Pharmacies} />
         <Route path="/buses" component={Buses} />
         <Route path="/prestataires" component={Prestataires} />
+        <Route path="/immobilier" component={Immobilier} />
+        <Route path="/patrimoine" component={Patrimoine} />
+        <Route path="/nature-tourisme" component={NatureTourisme} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
