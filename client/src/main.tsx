@@ -79,3 +79,9 @@ createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </trpc.Provider>
 );
+
+if ("serviceWorker" in navigator && (window.isSecureContext || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("/sw.js").catch((error) => {
+    console.warn("[PWA] Prayer service worker registration failed.", error);
+  });
+}

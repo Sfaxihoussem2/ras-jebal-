@@ -1,0 +1,20 @@
+{
+  "name": "RAS JEBEL DIGITAL",
+  "short_name": "Ras Jebel",
+  "description": "Horaires de prière et services locaux de Ras Jebel.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c1514",
+  "theme_color": "#102A43",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/rj-digital-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
