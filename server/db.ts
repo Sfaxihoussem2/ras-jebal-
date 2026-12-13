@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, businesses, catalogues, categories, prayerSubscriptions, products, services, users } from "../drizzle/schema";
+import { InsertUser, businesses, catalogues, categories, prayerNotificationClaims, prayerSubscriptions, products, services, users } from "../drizzle/schema";
 import { createHash } from "node:crypto";
 import { ENV } from "./_core/env";
 
@@ -97,6 +97,17 @@ export async function getPrayerSubscriptions() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(prayerSubscriptions);
+}
+
+export async function claimPrayerNotification(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  try {
+    await db.insert(prayerNotificationClaims).values({ notificationKey: key });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function getCatalogStats() {

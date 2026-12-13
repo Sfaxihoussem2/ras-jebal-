@@ -136,6 +136,34 @@ export default function Prieres() {
     }
   };
 
+  const syncPushPreferences = async (
+    enabled: boolean,
+    prayers: Array<"Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha">,
+    offset: 0 | 5 | 10 | 15,
+    sound: boolean
+  ) => {
+    persistPreferences(enabled, prayers, offset, sound);
+    if (!enabled || !("serviceWorker" in navigator)) return;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      const json = subscription?.toJSON();
+      if (!subscription || !json?.endpoint || !json.keys?.p256dh || !json.keys?.auth) return;
+      await savePrayerPreferences.mutateAsync({
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        enabled: true,
+        prayers,
+        offsetMinutes: offset,
+        soundEnabled: sound,
+        locale,
+      });
+    } catch (error) {
+      console.warn("[Prayer Push] Preference update failed.", error);
+    }
+  };
+
   const copyUi = {
     ar: {
       eyebrow: "مواقيت الصلاة — رأس الجبل",
@@ -318,7 +346,7 @@ export default function Prieres() {
                           ? [...selectedPrayers, key]
                           : selectedPrayers.filter((item) => item !== key);
                         setSelectedPrayers(next);
-                        persistPreferences(pushEnabled, next, offsetMinutes, soundEnabled);
+                        void syncPushPreferences(pushEnabled, next, offsetMinutes, soundEnabled);
                       }}
                     />
                     <span>{prayer.label}</span>
@@ -337,7 +365,7 @@ export default function Prieres() {
                       type="button"
                       onClick={() => {
                         setOffsetMinutes(offset);
-                        persistPreferences(pushEnabled, selectedPrayers, offset, soundEnabled);
+                        void syncPushPreferences(pushEnabled, selectedPrayers, offset, soundEnabled);
                       }}
                       className={`rounded-full px-3 py-2 text-xs font-bold ${offsetMinutes === offset ? "bg-[#004e89] text-white" : "border border-[#e2e8f0] text-[#475569]"}`}
                     >
@@ -356,7 +384,7 @@ export default function Prieres() {
                   checked={soundEnabled}
                   onChange={(event) => {
                     setSoundEnabled(event.target.checked);
-                    persistPreferences(pushEnabled, selectedPrayers, offsetMinutes, event.target.checked);
+                    void syncPushPreferences(pushEnabled, selectedPrayers, offsetMinutes, event.target.checked);
                   }}
                 />
               </label>

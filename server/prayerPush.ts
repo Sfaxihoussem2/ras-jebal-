@@ -1,5 +1,5 @@
 import webpush from "web-push";
-import { getPrayerSubscriptions, removePrayerSubscription } from "./db";
+import { claimPrayerNotification, getPrayerSubscriptions, removePrayerSubscription } from "./db";
 import { getRasJebelPrayerTimes } from "./externalData";
 
 export function prayerNotificationKey(dateKey: string, prayer: string, offsetMinutes: number, subscriptionId: string | number) {
@@ -37,7 +37,12 @@ function getConfiguredVapidDetails() {
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT;
   if (!publicKey || !privateKey || !subject) return null;
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+  } catch (error) {
+    console.warn("[Prayer Push] Web Push is disabled: invalid VAPID configuration.", error);
+    return null;
+  }
   return { publicKey, privateKey, subject };
 }
 
@@ -74,7 +79,9 @@ export function startPrayerPushScheduler() {
         if (!isPrayerSendDue(prayerTime, subscription.offsetMinutes, now, "Africa/Tunis")) continue;
 
         const key = prayerNotificationKey(dateKey, prayer, subscription.offsetMinutes, subscription.id);
-        if (!claimPrayerNotificationKey(key)) continue;
+        const persistedClaim = await claimPrayerNotification(key);
+        if (persistedClaim === false) continue;
+        if (persistedClaim === null && !claimPrayerNotificationKey(key)) continue;
 
         const payload = JSON.stringify({
           title: "🕌 Ras Jebel Digital",

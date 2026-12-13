@@ -27,6 +27,12 @@ export const prayerSubscriptions = mysqlTable("prayer_subscriptions", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+export const prayerNotificationClaims = mysqlTable("prayer_notification_claims", {
+  id: int("id").autoincrement().primaryKey(),
+  notificationKey: varchar("notificationKey", { length: 255 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export const categories = mysqlTable("categories", {
   id: int("id").autoincrement().primaryKey(),
   slug: varchar("slug", { length: 160 }).notNull().unique(),

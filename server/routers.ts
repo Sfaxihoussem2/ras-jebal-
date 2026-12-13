@@ -86,7 +86,11 @@ export const appRouter = router({
     prayerTimes: publicProcedure.query(() => getRasJebelPrayerTimes()),
     prayerPushPublicKey: publicProcedure.query(() => ({
       publicKey: process.env.VAPID_PUBLIC_KEY ?? null,
-      configured: Boolean(process.env.VAPID_PUBLIC_KEY),
+      configured: Boolean(
+        process.env.VAPID_PUBLIC_KEY &&
+        process.env.VAPID_PRIVATE_KEY &&
+        process.env.VAPID_SUBJECT
+      ),
     })),
     savePrayerPreferences: publicProcedure
       .input(z.object({

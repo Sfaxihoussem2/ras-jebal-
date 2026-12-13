@@ -14,3 +14,10 @@ CREATE TABLE `prayer_subscriptions` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `prayer_subscriptions_endpointHash_unique` (`endpointHash`)
 );
+CREATE TABLE `prayer_notification_claims` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `notificationKey` varchar(255) NOT NULL,
+  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `prayer_notification_claims_notificationKey_unique` (`notificationKey`)
+);
