@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { claimPrayerNotification, getPrayerSubscriptions, removePrayerSubscription } from "./db";
 import { getRasJebelPrayerTimes } from "./externalData";
 

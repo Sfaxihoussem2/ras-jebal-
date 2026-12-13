@@ -8,6 +8,11 @@ import {
 } from "./prayerPush";
 
 describe("prayer PWA assets", () => {
+  it("uses compatible named web-push imports", () => {
+    const source = readFileSync("server/prayerPush.ts", "utf8");
+    expect(source).not.toContain('import webpush from "web-push"');
+  });
+
   it("links the manifest and has service-worker assets", () => {
     const html = readFileSync("client/index.html", "utf8");
     const manifest = readFileSync("public/manifest.webmanifest", "utf8");
