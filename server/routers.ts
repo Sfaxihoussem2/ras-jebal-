@@ -13,6 +13,8 @@ import {
   getProducts,
   getServices,
   globalSearch,
+  removePrayerSubscription,
+  savePrayerSubscription,
 } from "./db";
 import {
   addCommunityNews,
@@ -27,6 +29,7 @@ import {
   getRasJebelPublicServices,
   getRasJebelWeather,
 } from "./externalData";
+import { validatePrayerPreferences } from "./prayerPreferences";
 
 const searchText = z.string().trim().max(100).optional();
 const pageInput = z.object({
@@ -81,6 +84,32 @@ export const appRouter = router({
     buses: publicProcedure.query(() => getRasJebelBuses()),
     publicServices: publicProcedure.query(() => getRasJebelPublicServices()),
     prayerTimes: publicProcedure.query(() => getRasJebelPrayerTimes()),
+    prayerPushPublicKey: publicProcedure.query(() => ({
+      publicKey: process.env.VAPID_PUBLIC_KEY ?? null,
+      configured: Boolean(
+        process.env.VAPID_PUBLIC_KEY &&
+        process.env.VAPID_PRIVATE_KEY &&
+        process.env.VAPID_SUBJECT
+      ),
+    })),
+    savePrayerPreferences: publicProcedure
+      .input(z.object({
+        endpoint: z.string().url(),
+        p256dh: z.string().min(1),
+        auth: z.string().min(1),
+        enabled: z.boolean(),
+        prayers: z.array(z.enum(["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"])),
+        offsetMinutes: z.union([z.literal(0), z.literal(5), z.literal(10), z.literal(15)]),
+        soundEnabled: z.boolean(),
+        locale: z.enum(["ar", "fr", "en"]),
+      }))
+      .mutation(({ input }) => {
+        validatePrayerPreferences(input);
+        return savePrayerSubscription(input);
+      }),
+    removePrayerSubscription: publicProcedure
+      .input(z.object({ endpoint: z.string().url() }))
+      .mutation(({ input }) => removePrayerSubscription(input.endpoint)),
     nearbyCommunity: publicProcedure.query(() => getRasJebelNearbyCommunity()),
     influencers: publicProcedure.query(() => getRasJebelInfluencers()),
     news: publicProcedure.query(() => getRasJebelNews()),
