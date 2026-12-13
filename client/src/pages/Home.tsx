@@ -369,6 +369,7 @@ export default function Home() {
   const weatherQuery = trpc.catalog.weather.useQuery();
 
   const weather = weatherQuery.data;
+  const weatherTemperature = weather?.temperature;
   const displayBusinesses = businesses.data?.items ?? [];
   const liveProducts = products.data?.items ?? [];
 
@@ -885,7 +886,7 @@ export default function Home() {
               </span>
               <div className="min-w-0">
                 <strong className="block text-sm font-bold text-white truncate">
-                  {weather ? `${weather.temperature}°C · ${t.weatherCity}` : t.weatherTitle}
+                  {weatherTemperature != null ? `${weatherTemperature}°C · ${t.weatherCity}` : t.weatherTitle}
                 </strong>
                 <span className="block text-xs text-white/75 truncate">{weatherCondition}</span>
               </div>
