@@ -101,6 +101,9 @@ export const appRouter = router({
           q: searchText,
           category: searchText,
           verified: z.boolean().optional(),
+          openNow: z.boolean().optional(),
+          delivery: z.boolean().optional(),
+          reservation: z.boolean().optional(),
           sort: z.enum(["name", "category"]).optional(),
         })
       )
@@ -116,6 +119,8 @@ export const appRouter = router({
           store: searchText,
           minPrice: z.number().nonnegative().optional(),
           maxPrice: z.number().nonnegative().optional(),
+          verified: z.boolean().optional(),
+          delivery: z.boolean().optional(),
           sort: z.enum(["relevance", "name", "store", "priceAsc", "priceDesc", "newest"]).optional(),
         })
       )

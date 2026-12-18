@@ -25,6 +25,8 @@ export default function Marketplace() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState<"relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest">("relevance");
   const [page, setPage] = useState(1);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [delivery, setDelivery] = useState(false);
 
   useEffect(() => {
     setQ(urlQ);
@@ -52,6 +54,8 @@ export default function Marketplace() {
     sort,
     minPrice: minPrice ? Number(minPrice) : undefined,
     maxPrice: maxPrice ? Number(maxPrice) : undefined,
+    verified: verifiedOnly || undefined,
+    delivery: delivery || undefined,
     page,
     pageSize: 12,
   });
@@ -142,6 +146,33 @@ export default function Marketplace() {
 
               <div className="mt-6 rounded-[14px] bg-white border border-[#dee2d6] p-3.5 text-xs leading-5 text-[#5e6670]">
                 {t.disclaimerText}
+              </div>
+
+              <div className="pt-3 border-t border-[#dee2d6] grid gap-3">
+                <label className="flex items-center gap-2 text-sm font-medium text-[#0c1514] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={verifiedOnly}
+                    onChange={(e) => {
+                      setVerifiedOnly(e.target.checked);
+                      setPage(1);
+                    }}
+                    className="size-4 accent-[#004e89] rounded"
+                  />
+                  <span>{t.verifiedOnly}</span>
+                </label>
+                <label className="flex items-center gap-2 text-sm font-medium text-[#0c1514] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={delivery}
+                    onChange={(e) => {
+                      setDelivery(e.target.checked);
+                      setPage(1);
+                    }}
+                    className="size-4 accent-[#004e89] rounded"
+                  />
+                  <span>{t.deliveryPayment}</span>
+                </label>
               </div>
             </aside>
 
