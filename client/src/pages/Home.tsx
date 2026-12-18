@@ -124,116 +124,6 @@ const categoryEntries = [
   },
 ] as const;
 
-const offerTabs = [
-  {
-    id: "fashion",
-    label: { ar: "اللباس والإكسسوارات", fr: "Mode & Accessoires", en: "Fashion" },
-    activeIcon: "/figma/icon-cat-fashion-white.svg",
-    idleIcon: "/figma/icon-cat-fashion.svg",
-  },
-  {
-    id: "food",
-    label: { ar: "المواد الغذائية", fr: "Alimentation", en: "Food" },
-    activeIcon: "/figma/icon-cat-food.svg",
-    idleIcon: "/figma/icon-cat-food-dark.svg",
-  },
-  {
-    id: "home",
-    label: { ar: "الدار والبناء", fr: "Maison & Bâtiment", en: "Home" },
-    activeIcon: "/figma/icon-cat-home.svg",
-    idleIcon: "/figma/icon-cat-home-dark.svg",
-  },
-  {
-    id: "event",
-    label: { ar: "المناسبات والأفراح", fr: "Événements", en: "Events" },
-    activeIcon: "/figma/icon-cat-event.svg",
-    idleIcon: "/figma/icon-cat-event-dark.svg",
-  },
-] as const;
-
-const bonsPlansData = [
-  {
-    brand: { ar: "دار الساحل", fr: "Maison Sahel", en: "Maison Sahel" },
-    brandSub: { ar: "دار الساحل للأزياء", fr: "MAISON SAHEL", en: "MAISON SAHEL" },
-    badge: { ar: "-40%", fr: "-40%", en: "-40%" },
-    bg: "#5b2a4e",
-    title: {
-      ar: "تخفيضات حتى 40% على تشكيلة الشتاء",
-      fr: "Jusqu'à -40% sur la collection d'hiver",
-      en: "Up to 40% off winter collection",
-    },
-    dates: {
-      ar: "صالح من 01/12/26 حتى 31/12/26",
-      fr: "Valable du 01/12/26 au 31/12/26",
-      en: "Valid from 01/12/26 to 31/12/26",
-    },
-  },
-  {
-    brand: { ar: "بلو مارين", fr: "Bleu Marine Mode", en: "Bleu Marine Mode" },
-    brandSub: { ar: "بلو مارين للملابس", fr: "BLEU MARINE MODE", en: "BLEU MARINE MODE" },
-    badge: { ar: "2+1", fr: "2+1", en: "2+1" },
-    bg: "#1f3a5f",
-    title: {
-      ar: "اشري زوز قطع والثالثة بلاش",
-      fr: "2 articles achetés, le 3ème offert",
-      en: "Buy 2 items, get the 3rd free",
-    },
-    dates: {
-      ar: "صالح من 01/12/26 حتى 31/12/26",
-      fr: "Valable du 01/12/26 au 31/12/26",
-      en: "Valid from 01/12/26 to 31/12/26",
-    },
-  },
-  {
-    brand: { ar: "أحذية الجبل", fr: "Chaussures Jebel", en: "Chaussures Jebel" },
-    brandSub: { ar: "أحذية رأس الجبل", fr: "CHAUSSURES JEBEL", en: "CHAUSSURES JEBEL" },
-    badge: { ar: "-25%", fr: "-25%", en: "-25%" },
-    bg: "#8a5a2b",
-    title: {
-      ar: "تخفيض 25% على الأحذية الجلدية",
-      fr: "-25% sur les chaussures en cuir",
-      en: "25% off leather footwear",
-    },
-    dates: {
-      ar: "صالح من 01/12/26 حتى 31/12/26",
-      fr: "Valable du 01/12/26 au 31/12/26",
-      en: "Valid from 01/12/26 to 31/12/26",
-    },
-  },
-  {
-    brand: { ar: "لينا إكسسوار", fr: "Lina Accessoires", en: "Lina Accessoires" },
-    brandSub: { ar: "لينا للإكسسوارات", fr: "LINA ACCESSOIRES", en: "LINA ACCESSOIRES" },
-    badge: { ar: "هدية", fr: "Cadeau", en: "Gift" },
-    bg: "#b04a5a",
-    title: {
-      ar: "هدية مع كل شراء فوق 80 د.ت",
-      fr: "Un cadeau offert dès 80 DT d'achat",
-      en: "Free gift on orders over 80 DT",
-    },
-    dates: {
-      ar: "صالح من 01/12/26 حتى 31/12/26",
-      fr: "Valable du 01/12/26 au 31/12/26",
-      en: "Valid from 01/12/26 to 31/12/26",
-    },
-  },
-  {
-    brand: { ar: "ركن الصغار", fr: "Kids Corner", en: "Kids Corner" },
-    brandSub: { ar: "ملابس الأطفال", fr: "KIDS CORNER", en: "KIDS CORNER" },
-    badge: { ar: "-30%", fr: "-30%", en: "-30%" },
-    bg: "#2f6b5e",
-    title: {
-      ar: "تخفيض 30% على ملابس الصغار",
-      fr: "-30% sur les vêtements enfants",
-      en: "30% off kids clothing",
-    },
-    dates: {
-      ar: "صالح من 01/12/26 حتى 31/12/26",
-      fr: "Valable du 01/12/26 au 31/12/26",
-      en: "Valid from 01/12/26 to 31/12/26",
-    },
-  },
-];
-
 const howItWorksSteps = [
   {
     num: "01",
@@ -356,22 +246,25 @@ export default function Home() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [professionalsOpen, setProfessionalsOpen] = useState(false);
   const [discoverOpen, setDiscoverOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>("fashion");
+  const [activeCategory, setActiveCategory] = useState("all");
   const [activeStep, setActiveStep] = useState<number>(0);
   const [email, setEmail] = useState("");
   const [scrollProgress, setScrollProgress] = useState(62);
+  const [isOfferCarouselAtEnd, setIsOfferCarouselAtEnd] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   /* ── Data queries ── */
   const stats = trpc.catalog.stats.useQuery();
-  const businesses = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 6 });
   const products = trpc.catalog.products.useQuery({ page: 1, pageSize: 4 });
   const weatherQuery = trpc.catalog.weather.useQuery();
+  const offersQuery = trpc.catalog.bonsPlans.useQuery();
 
   const weather = weatherQuery.data;
   const weatherTemperature = weather?.temperature;
-  const displayBusinesses = businesses.data?.items ?? [];
   const liveProducts = products.data?.items ?? [];
+  const offers = offersQuery.data?.items ?? [];
+  const offerCategories = Array.from(new Set(offers.map((offer) => offer.category))).sort();
+  const visibleOffers = activeCategory === "all" ? offers : offers.filter((offer) => offer.category === activeCategory);
 
   /* ── Handlers ── */
   const handleCarouselScroll = () => {
@@ -380,8 +273,10 @@ export default function Home() {
     const max = el.scrollWidth - el.clientWidth;
     if (max <= 0) {
       setScrollProgress(100);
+      setIsOfferCarouselAtEnd(true);
       return;
     }
+    setIsOfferCarouselAtEnd(Math.abs(el.scrollLeft) >= max - 4);
     const pct = Math.min(100, Math.max(25, Math.round((Math.abs(el.scrollLeft) / max) * 75 + 25)));
     setScrollProgress(pct);
   };
@@ -389,7 +284,11 @@ export default function Home() {
   const scrollCarouselNext = () => {
     const el = carouselRef.current;
     if (!el) return;
-    el.scrollBy({ left: locale === "ar" ? -304 : 304, behavior: "smooth" });
+    const direction = locale === "ar" ? -304 : 304;
+    const current = Math.abs(el.scrollLeft);
+    const max = el.scrollWidth - el.clientWidth;
+    if (current >= max - 4) return;
+    el.scrollBy({ left: direction, behavior: "smooth" });
   };
 
   const newsletter = trpc.catalog.subscribeNewsletter.useMutation({
@@ -1063,38 +962,28 @@ export default function Home() {
           <p className="text-[16px] leading-[26px] text-[#5e6670] max-w-[430px]">{t.offersIntro}</p>
         </div>
 
-        <div
-          className="flex flex-wrap items-center gap-[12px] w-full"
-          role="tablist"
-          aria-label={t.promotions}
-        >
-          {offerTabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-[10px] h-[50px] px-[20px] rounded-full border-[1.5px] transition-colors cursor-pointer ${
-                  isActive
-                    ? "bg-[#004e89] border-[#004e89] text-white"
-                    : "bg-white border-[#0c1514] text-[#0c1514] hover:bg-white/80"
-                }`}
-              >
-                <img
-                  src={isActive ? tab.activeIcon : tab.idleIcon}
-                  alt=""
-                  className="size-[22px]"
-                  aria-hidden="true"
-                />
-                <span className="font-bold text-[14.5px] whitespace-nowrap">
-                  {tab.label[locale]}
-                </span>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-[12px] w-full" role="tablist" aria-label={t.promotions}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === "all"}
+            onClick={() => setActiveCategory("all")}
+            className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#004e89] border-[#004e89] text-white" : "bg-white border-[#0c1514] text-[#0c1514] hover:bg-white/80"}`}
+          >
+            {locale === "ar" ? "كل التصنيفات" : locale === "fr" ? "Toutes les catégories" : "All categories"}
+          </button>
+          {offerCategories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === category}
+              onClick={() => setActiveCategory(category)}
+              className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === category ? "bg-[#004e89] border-[#004e89] text-white" : "bg-white border-[#0c1514] text-[#0c1514] hover:bg-white/80"}`}
+            >
+              {category}
+            </button>
+          ))}
         </div>
 
         <div className="relative w-full">
@@ -1103,43 +992,41 @@ export default function Home() {
             onScroll={handleCarouselScroll}
             className="flex gap-[24px] overflow-x-auto no-scrollbar pb-2 scroll-smooth"
           >
-            {bonsPlansData.map((offer, idx) => {
-              const matchedBusiness = displayBusinesses[idx];
+            {offersQuery.isPending ? (
+              <p className="rounded-[20px] border border-[#dee2d6] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Chargement des offres…" : "Loading offers…"}</p>
+            ) : offersQuery.isError ? (
+              <p role="alert" className="rounded-[20px] border border-red-200 bg-red-50 p-8 text-red-800">{locale === "fr" ? "Impossible de charger les offres." : "Offers could not be loaded."}</p>
+            ) : visibleOffers.length === 0 ? (
+              <p className="rounded-[20px] border border-[#dee2d6] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Aucune offre active pour le moment." : "No active offers are available right now."}</p>
+            ) : visibleOffers.map((offer) => {
               return (
                 <article
-                  key={offer.brand.fr}
+                  key={offer.slug}
                   className="w-[280px] shrink-0 bg-white border border-[#dee2d6] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.06)] flex flex-col"
                 >
                   <div
                     className="relative h-[150px] w-full flex items-center justify-center px-4"
-                    style={{ backgroundColor: offer.bg }}
+                    style={{ backgroundColor: "#1f3a5f" }}
                   >
-                    <span className="font-black text-[28px] leading-[34px] text-white text-center tracking-[-0.5px]">
-                      {offer.brand[locale]}
-                    </span>
-                    <span className="absolute top-[14px] left-[14px] bg-[#004e89] text-white rounded-full px-[10px] py-[4px] font-extrabold text-[13px]">
-                      {offer.badge[locale]}
-                    </span>
+                    {offer.image ? <img src={offer.image} alt="" className="absolute inset-0 size-full object-cover opacity-70" /> : null}
+                    <span className="relative font-black text-[24px] leading-[30px] text-white text-center">{offer.merchantName}</span>
+                    {offer.discountPercentage ? <span className="absolute top-[14px] left-[14px] bg-[#004e89] text-white rounded-full px-[10px] py-[4px] font-extrabold text-[13px]">-{offer.discountPercentage}%</span> : null}
                   </div>
 
                   <div className="p-[20px] flex flex-col items-center text-center gap-[10px] flex-1">
                     <small className="font-bold text-[13px] text-[#0c1514] tracking-[1px]">
-                      {offer.brandSub[locale]}
+                      {offer.category}
                     </small>
                     <h3 className="font-bold text-[20px] leading-[28px] text-[#0c1514] h-[56px] flex items-center justify-center line-clamp-2">
-                      {offer.title[locale]}
+                      {offer.title}
                     </h3>
-                    <p className="text-[12.5px] text-[#5e6670]">{offer.dates[locale]}</p>
+                    <p className="text-[12.5px] text-[#5e6670] line-clamp-2">{offer.description}</p>
 
                     <div className="h-[6px]" />
 
                     <button
                       type="button"
-                      onClick={() =>
-                        matchedBusiness?.slug
-                          ? setLocation(`/commerces/${matchedBusiness.slug}`)
-                          : setLocation("/commerces")
-                      }
+                      onClick={() => setLocation(offer.detailsUrl || `/offres/${offer.slug}`)}
                       className="mt-auto w-full h-[48px] rounded-[12px] bg-[#0c1514] hover:bg-[#1a2b29] transition-colors text-white font-bold text-[14px] flex items-center justify-center gap-[8px] cursor-pointer"
                     >
                       <span>{t.viewDetails}</span>
@@ -1154,8 +1041,9 @@ export default function Home() {
           <button
             type="button"
             onClick={scrollCarouselNext}
+            disabled={isOfferCarouselAtEnd || visibleOffers.length <= 1}
             aria-label={t.nextOffer}
-            className="hidden md:flex items-center justify-center absolute left-[-27px] top-[127px] size-[54px] rounded-full bg-white border border-[#dee2d6] shadow-[0_6px_18px_rgba(13,20,20,0.12)] hover:scale-105 transition-transform cursor-pointer"
+            className="hidden md:flex items-center justify-center absolute left-[-27px] top-[127px] size-[54px] rounded-full bg-white border border-[#dee2d6] shadow-[0_6px_18px_rgba(13,20,20,0.12)] hover:scale-105 transition-transform cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <img src="/figma/icon-chevron-slider.svg" alt="" className="size-[22px]" aria-hidden="true" />
           </button>
@@ -1416,7 +1304,7 @@ export default function Home() {
           <p className="text-[16px] sm:text-[17px] leading-[28px] text-[rgba(255,255,255,0.82)] max-w-[620px]">
             {t.merchantCtaDesc}
           </p>
-          <PillArrowButton label={t.registerFree} onClick={() => setLocation("/commerces")} />
+          <PillArrowButton label={t.registerFree} onClick={() => setLocation("/pro/inscription")} />
         </div>
       </section>
 
@@ -1515,18 +1403,6 @@ export default function Home() {
               <p>{t.footerSubText}</p>
             </div>
 
-            <div className="flex items-center gap-[10px]">
-              {["/figma/social-1.svg", "/figma/social-2.svg", "/figma/social-3.svg"].map((src, i) => (
-                <a
-                  key={src}
-                  href="#home"
-                  aria-label={`Social ${i + 1}`}
-                  className="size-[40px] rounded-full border border-[rgba(255,255,255,0.2)] flex items-center justify-center hover:bg-white/10 transition-colors"
-                >
-                  <img src={src} alt="" className="size-[18px]" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
 
           <div className="bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-[24px] p-6 sm:p-[40px] w-full lg:w-[520px] flex flex-col items-start gap-[16px]">
@@ -1585,9 +1461,9 @@ export default function Home() {
           <button type="button" onClick={() => setLocation("/commerces")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
             {t.addBusiness}
           </button>
-          <a href="#about" className="hover:text-[#fcb07e] transition-colors">
+          <button type="button" onClick={() => setLocation("/contact")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
             {t.contactUs}
-          </a>
+          </button>
         </nav>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[rgba(255,255,255,0.5)] w-full">

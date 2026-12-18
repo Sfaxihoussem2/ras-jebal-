@@ -12,6 +12,8 @@
   a { color: inherit; text-decoration: none; }
 }
 .container { width: 100%; margin: 0 auto; padding-inline: 1.25rem; }
+.input { width: 100%; border: 1px solid #d8e1da; border-radius: .75rem; background: #fff; padding: .7rem .85rem; outline: none; font-weight: 400; }
+.input:focus { border-color: #004e89; box-shadow: 0 0 0 3px rgba(0, 78, 137, .1); }
 @media (min-width: 640px) { .container { padding-inline: 2rem; } }
 @media (min-width: 1024px) { .container { max-width: 1320px; padding-inline: 3rem; } }
 .logo-mark { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 15px; overflow: hidden; color: #fff; background: #0F766E; font-size: 12px; font-weight: 800; letter-spacing: -.08em; }

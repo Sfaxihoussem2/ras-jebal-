@@ -10,6 +10,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { enforceHttps, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
 import { startPrayerPushScheduler } from "../prayerPush";
+import { registerStorageProxy } from "./storageProxy";
 
 async function startServer() {
   const app = express();
@@ -23,6 +24,7 @@ async function startServer() {
   app.use("/api/oauth", rateLimit({ limit: 20, windowMs: 15 * 60 * 1000, keyPrefix: "oauth" }));
   app.use("/api/trpc", rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  registerStorageProxy(app);
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });

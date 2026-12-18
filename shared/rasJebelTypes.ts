@@ -148,6 +148,8 @@ export interface LocalNewsItem {
   network: "Facebook" | "Instagram" | "Web" | "Communauté";
   title: LocalizedText;
   summary: LocalizedText;
+  category?: string | null;
+  location?: string | null;
   mediaType: "none" | "photo" | "video";
   mediaUrl?: string | null;
   publishedAt: string;

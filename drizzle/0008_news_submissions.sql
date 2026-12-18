@@ -1,0 +1,23 @@
+CREATE TABLE `news_submissions` (
+  `id` int AUTO_INCREMENT NOT NULL,
+  `submitterId` int,
+  `submitterName` varchar(160),
+  `submitterContact` varchar(320),
+  `sourceName` varchar(120) NOT NULL,
+  `sourceUrl` varchar(400) NOT NULL,
+  `network` enum('Facebook','Instagram','Web','Communauté') NOT NULL,
+  `title` varchar(180) NOT NULL,
+  `summary` text NOT NULL,
+  `category` varchar(120),
+  `location` varchar(160),
+  `mediaType` enum('none','photo','video') NOT NULL DEFAULT 'none',
+  `mediaUrl` varchar(500),
+  `originalPostUrl` varchar(500) NOT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `rejectionReason` text,
+  `moderatorId` int,
+  `reviewedAt` timestamp NULL,
+  `createdAt` timestamp NOT NULL DEFAULT (now()),
+  `updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `news_submissions_id` PRIMARY KEY(`id`)
+);

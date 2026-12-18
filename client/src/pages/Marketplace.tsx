@@ -21,7 +21,9 @@ export default function Marketplace() {
 
   const [q, setQ] = useState(urlQ);
   const [category, setCategory] = useState(urlCategory);
-  const [sort, setSort] = useState<"relevance" | "name" | "store">("relevance");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState<"relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest">("relevance");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -48,6 +50,8 @@ export default function Marketplace() {
     q: q || undefined,
     category: category === "all" ? undefined : category,
     sort,
+    minPrice: minPrice ? Number(minPrice) : undefined,
+    maxPrice: maxPrice ? Number(maxPrice) : undefined,
     page,
     pageSize: 12,
   });
@@ -131,6 +135,11 @@ export default function Marketplace() {
                 ))}
               </select>
 
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <label className="text-xs font-bold text-[#5e6670]">Min TND<input type="number" min="0" step="0.001" value={minPrice} onChange={(e) => { setMinPrice(e.target.value); setPage(1); }} className="mt-1 w-full rounded-[12px] border border-[#dee2d6] bg-white px-2 py-2 text-sm" /></label>
+                <label className="text-xs font-bold text-[#5e6670]">Max TND<input type="number" min="0" step="0.001" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }} className="mt-1 w-full rounded-[12px] border border-[#dee2d6] bg-white px-2 py-2 text-sm" /></label>
+              </div>
+
               <div className="mt-6 rounded-[14px] bg-white border border-[#dee2d6] p-3.5 text-xs leading-5 text-[#5e6670]">
                 {t.disclaimerText}
               </div>
@@ -145,7 +154,7 @@ export default function Marketplace() {
                 <select
                   value={sort}
                   onChange={(e) => {
-                    setSort(e.target.value as "relevance" | "name" | "store");
+                    setSort(e.target.value as "relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest");
                     setPage(1);
                   }}
                   aria-label={t.sortLabel}
@@ -154,6 +163,9 @@ export default function Marketplace() {
                   <option value="relevance">{t.sortRelevance}</option>
                   <option value="name">{t.sortName}</option>
                   <option value="store">{t.sortStore}</option>
+                  <option value="priceAsc">Prix croissant</option>
+                  <option value="priceDesc">Prix décroissant</option>
+                  <option value="newest">Nouveautés</option>
                 </select>
               </div>
 

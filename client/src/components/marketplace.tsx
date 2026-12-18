@@ -31,6 +31,7 @@ import { getCopy, Locale, localizeCategory, localizeField } from "@/lib/i18n";
 import { getRestaurantMedia } from "@/lib/restaurantMedia";
 import { parseCoordinates } from "@shared/maps";
 import { GoogleMapsButton } from "./GoogleMapsButton";
+import { useCart } from "@/lib/cart";
 
 export const HERO_IMAGE = "/figma/hero.png";
 
@@ -85,6 +86,7 @@ export function Header({
   t: ReturnType<typeof getCopy>;
 }) {
   const [location, setLocation] = useLocation();
+  const cart = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [professionalsOpen, setProfessionalsOpen] = useState(false);
@@ -125,6 +127,7 @@ export function Header({
     { href: "/patrimoine", label: t.navHeritage, icon: Landmark },
     { href: "/nature-tourisme", label: t.navNatureTourism, icon: Mountain },
     { href: "/bons-plans", label: t.navBonsPlansPlaces, icon: Compass },
+    { href: "/projets", label: locale === "ar" ? "مشاريع رأس الجبل" : locale === "fr" ? "Projets du dossier" : "Ras Jebel projects", icon: Compass },
   ];
 
   const isServicesActive =
@@ -139,7 +142,9 @@ export function Header({
     location.startsWith("/influenceurs") ||
     location.startsWith("/actualites") ||
     location.startsWith("/patrimoine") ||
-    location.startsWith("/bons-plans");
+    location.startsWith("/nature-tourisme") ||
+    location.startsWith("/bons-plans") ||
+    location.startsWith("/projets");
 
   const suggestions = trpc.catalog.search.useQuery(
     { q },
@@ -386,6 +391,11 @@ export function Header({
             >
               <img src="/figma/icon-heart.svg" alt="" className="size-[18px]" aria-hidden="true" />
             </button>
+
+            <Link href="/panier" aria-label={`Panier (${cart.count})`} className="relative grid size-[38px] place-items-center rounded-full bg-white/10 hover:bg-white/20 text-white">
+              <img src="/figma/icon-bag.svg" alt="" className="size-[18px]" aria-hidden="true" />
+              {cart.count > 0 && <span className="absolute -right-1 -top-1 grid min-w-4 h-4 place-items-center rounded-full bg-[#ff6b35] px-1 text-[10px] font-bold text-white">{cart.count}</span>}
+            </Link>
 
             <Link
               href="/commerces"
@@ -859,6 +869,7 @@ export function ProductCard({
   t: ReturnType<typeof getCopy>;
   locale?: Locale;
 }) {
+  const cart = useCart();
   const hasImage =
     typeof item.image === "string" &&
     /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(item.image);
@@ -916,12 +927,13 @@ export function ProductCard({
         <strong className="font-bold text-[17px] text-[#004e89] mt-1">{priceLabel}</strong>
         <p className="text-[12px] text-[#5e6670] line-clamp-1">{availabilityLabel}</p>
 
-        <Link href={`/produits/${item.slug}`} className="mt-auto pt-2">
-          <span className="w-full h-[44px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors !text-white font-bold text-[14px] flex items-center justify-center gap-[8px]">
-            <span className="!text-white">{t.cart}</span>
-            <img src="/figma/icon-bag-prod.svg" alt="" className="size-[16px]" aria-hidden="true" />
-          </span>
-        </Link>
+        <button type="button" disabled={item.stock === null} onClick={() => {
+          const result = cart.add({ productId: item.id, slug: item.slug, name: item.name, image: item.image ?? null, storeName: item.storeName, price: item.price ?? null, stock: item.stock ?? null });
+          if (result.ok) toast.success("Produit ajouté au panier"); else toast.error(result.message);
+        }} className="mt-auto pt-2 w-full h-[44px] rounded-full bg-[#004e89] hover:bg-[#003d6b] disabled:opacity-50 transition-colors text-white font-bold text-[14px] flex items-center justify-center gap-[8px]">
+          <span>{item.stock === null ? "Stock à confirmer" : t.cart}</span>
+          <img src="/figma/icon-bag-prod.svg" alt="" className="size-[16px]" aria-hidden="true" />
+        </button>
       </div>
     </article>
   );
@@ -993,18 +1005,6 @@ export function Footer({
             <br />
             {t.footerSubText}
           </p>
-          <div className="flex items-center gap-[10px]">
-            {["/figma/social-1.svg", "/figma/social-2.svg", "/figma/social-3.svg"].map((src, i) => (
-              <a
-                key={src}
-                href="/"
-                aria-label={`Social ${i + 1}`}
-                className="size-[40px] rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors"
-              >
-                <img src={src} alt="" className="size-[18px]" aria-hidden="true" />
-              </a>
-            ))}
-          </div>
         </div>
 
         {/* Newsletter Glass Box */}

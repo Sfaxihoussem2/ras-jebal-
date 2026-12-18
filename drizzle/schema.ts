@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -6,7 +6,7 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "pro", "moderator", "admin"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -85,9 +85,57 @@ export const products = mysqlTable("products", {
   promotion: text("promotion"),
   image: text("image"),
   availability: text("availability"),
+  // Inventory is intentionally nullable: existing catalogue rows do not have verified stock.
+  stock: int("stock"),
   checkedAt: varchar("checkedAt", { length: 32 }),
   source: text("source"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const carts = mysqlTable("carts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const cartItems = mysqlTable("cart_items", {
+  id: int("id").autoincrement().primaryKey(),
+  cartId: int("cartId").notNull(),
+  productId: int("productId").notNull(),
+  quantity: int("quantity").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const orders = mysqlTable("orders", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  reference: varchar("reference", { length: 40 }).notNull().unique(),
+  customerName: varchar("customerName", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  deliveryAddress: text("deliveryAddress").notNull(),
+  deliveryInstructions: text("deliveryInstructions"),
+  paymentMethod: mysqlEnum("paymentMethod", ["cash_on_delivery"]).notNull(),
+  paymentStatus: mysqlEnum("paymentStatus", ["pending", "paid", "failed"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]).default("pending").notNull(),
+  subtotal: decimal("subtotal", { precision: 12, scale: 3 }).notNull(),
+  deliveryFee: decimal("deliveryFee", { precision: 12, scale: 3 }).notNull().default("0"),
+  total: decimal("total", { precision: 12, scale: 3 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const orderItems = mysqlTable("order_items", {
+  id: int("id").autoincrement().primaryKey(),
+  orderId: int("orderId").notNull(),
+  productId: int("productId").notNull(),
+  productName: varchar("productName", { length: 255 }).notNull(),
+  productSlug: varchar("productSlug", { length: 240 }).notNull(),
+  productImage: text("productImage"),
+  unitPrice: decimal("unitPrice", { precision: 12, scale: 3 }).notNull(),
+  quantity: int("quantity").notNull(),
+  lineTotal: decimal("lineTotal", { precision: 12, scale: 3 }).notNull(),
 });
 
 export const services = mysqlTable("services", {
@@ -117,9 +165,220 @@ export const catalogues = mysqlTable("catalogues", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const listings = mysqlTable("listings", {
+  id: int("id").autoincrement().primaryKey(),
+  ownerId: int("ownerId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 120 }).notNull(),
+  address: text("address"),
+  price: varchar("price", { length: 100 }),
+  transactionType: mysqlEnum("transactionType", ["sale", "rent"]).default("sale").notNull(),
+  propertyType: varchar("propertyType", { length: 80 }),
+  currency: varchar("currency", { length: 8 }).default("TND").notNull(),
+  city: varchar("city", { length: 120 }),
+  neighborhood: varchar("neighborhood", { length: 160 }),
+  surfaceArea: decimal("surfaceArea", { precision: 12, scale: 2 }),
+  landArea: decimal("landArea", { precision: 12, scale: 2 }),
+  bedrooms: int("bedrooms"),
+  bathrooms: int("bathrooms"),
+  sellerType: mysqlEnum("sellerType", ["individual", "agency"]).default("individual").notNull(),
+  contactName: varchar("contactName", { length: 160 }),
+  contactPhone: varchar("contactPhone", { length: 80 }),
+  contactWhatsapp: varchar("contactWhatsapp", { length: 80 }),
+  imageUrls: text("imageUrls"),
+  mainImageUrl: text("mainImageUrl"),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  featured: int("featured").default(0).notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected", "sold", "rented", "expired", "unavailable"]).default("pending").notNull(),
+  publishedAt: timestamp("publishedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const reports = mysqlTable("reports", {
+  id: int("id").autoincrement().primaryKey(),
+  listingId: int("listingId").notNull(),
+  reporterEmail: varchar("reporterEmail", { length: 320 }),
+  reason: text("reason").notNull(),
+  status: mysqlEnum("status", ["open", "resolved"]).default("open").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const bookingRequests = mysqlTable("booking_requests", {
+  id: int("id").autoincrement().primaryKey(),
+  listingId: int("listingId").notNull(),
+  requesterName: varchar("requesterName", { length: 160 }).notNull(),
+  requesterPhone: varchar("requesterPhone", { length: 80 }).notNull(),
+  message: text("message"),
+  status: mysqlEnum("status", ["pending", "contacted", "closed"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const offers = mysqlTable("offers", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 240 }).notNull().unique(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  image: text("image"),
+  category: varchar("category", { length: 160 }).notNull(),
+  merchantName: varchar("merchantName", { length: 255 }).notNull(),
+  originalPrice: varchar("originalPrice", { length: 100 }),
+  discountedPrice: varchar("discountedPrice", { length: 100 }),
+  discountPercentage: int("discountPercentage"),
+  startsAt: timestamp("startsAt").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  status: mysqlEnum("status", ["draft", "pending", "approved", "expired", "unavailable"]).default("pending").notNull(),
+  detailsUrl: varchar("detailsUrl", { length: 500 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const merchantRegistrations = mysqlTable("merchant_registrations", {
+  id: int("id").autoincrement().primaryKey(),
+  businessName: varchar("businessName", { length: 255 }).notNull(),
+  category: varchar("category", { length: 160 }).notNull(),
+  contactName: varchar("contactName", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  email: varchar("email", { length: 320 }),
+  address: text("address").notNull(),
+  description: text("description"),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const reservations = mysqlTable("reservations", {
+  id: int("id").autoincrement().primaryKey(),
+  reservationReference: varchar("reservationReference", { length: 40 }).notNull().unique(),
+  businessId: int("businessId").notNull(),
+  customerId: int("customerId"),
+  customerName: varchar("customerName", { length: 160 }).notNull(),
+  customerPhone: varchar("customerPhone", { length: 80 }).notNull(),
+  reservationDate: varchar("reservationDate", { length: 10 }).notNull(),
+  reservationTime: varchar("reservationTime", { length: 5 }).notNull(),
+  numberOfPeople: int("numberOfPeople").notNull(),
+  customerNotes: text("customerNotes"),
+  status: mysqlEnum("status", ["pending", "confirmed", "rejected", "cancelled"]).default("pending").notNull(),
+  moderatorId: int("moderatorId"),
+  moderatorNotes: text("moderatorNotes"),
+  rejectionReason: text("rejectionReason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  reviewedAt: timestamp("reviewedAt"),
+});
+
+export const reservationActions = mysqlTable("reservation_actions", {
+  id: int("id").autoincrement().primaryKey(),
+  reservationId: int("reservationId").notNull(),
+  moderatorId: int("moderatorId").notNull(),
+  action: mysqlEnum("action", ["approved", "rejected", "cancelled"]).notNull(),
+  reason: text("reason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  message: text("message").notNull(),
+  reservationId: int("reservationId"),
+  readAt: timestamp("readAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const newsSubmissions = mysqlTable("news_submissions", {
+  id: int("id").autoincrement().primaryKey(),
+  submitterId: int("submitterId"),
+  submitterName: varchar("submitterName", { length: 160 }),
+  submitterContact: varchar("submitterContact", { length: 320 }),
+  sourceName: varchar("sourceName", { length: 120 }).notNull(),
+  sourceUrl: varchar("sourceUrl", { length: 400 }).notNull(),
+  network: mysqlEnum("network", ["Facebook", "Instagram", "Web", "Communauté"]).notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  summary: text("summary").notNull(),
+  category: varchar("category", { length: 120 }),
+  location: varchar("location", { length: 160 }),
+  mediaType: mysqlEnum("mediaType", ["none", "photo", "video"]).default("none").notNull(),
+  mediaUrl: varchar("mediaUrl", { length: 500 }),
+  originalPostUrl: varchar("originalPostUrl", { length: 500 }).notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  rejectionReason: text("rejectionReason"),
+  moderatorId: int("moderatorId"),
+  reviewedAt: timestamp("reviewedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const projects = mysqlTable("projects", {
+  id: int("id").autoincrement().primaryKey(),
+  ownerId: int("ownerId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 280 }).notNull().unique(),
+  shortDescription: varchar("shortDescription", { length: 500 }).notNull(),
+  description: text("description").notNull(),
+  category: varchar("category", { length: 120 }).notNull(),
+  location: varchar("location", { length: 180 }).notNull(),
+  images: text("images"),
+  objectives: text("objectives"),
+  requirements: text("requirements"),
+  contactName: varchar("contactName", { length: 160 }),
+  contactPhone: varchar("contactPhone", { length: 80 }),
+  contactEmail: varchar("contactEmail", { length: 320 }),
+  status: mysqlEnum("status", ["planned", "active", "completed", "archived"]).default("planned").notNull(),
+  moderationStatus: mysqlEnum("moderationStatus", ["pending", "approved", "rejected", "removed"]).default("pending").notNull(),
+  rejectionReason: text("rejectionReason"),
+  moderatorId: int("moderatorId"),
+  reviewedAt: timestamp("reviewedAt"),
+  publishedAt: timestamp("publishedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const projectFavorites = mysqlTable("project_favorites", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  userId: int("userId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const projectReports = mysqlTable("project_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  reporterId: int("reporterId"),
+  reporterEmail: varchar("reporterEmail", { length: 320 }),
+  reason: text("reason").notNull(),
+  status: mysqlEnum("status", ["open", "resolved"]).default("open").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Business = typeof businesses.$inferSelect;
 export type Product = typeof products.$inferSelect;
+export type Cart = typeof carts.$inferSelect;
+export type CartItem = typeof cartItems.$inferSelect;
+export type Order = typeof orders.$inferSelect;
+export type OrderItem = typeof orderItems.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type Catalogue = typeof catalogues.$inferSelect;
+export type Listing = typeof listings.$inferSelect;
+export type Report = typeof reports.$inferSelect;
+export type BookingRequest = typeof bookingRequests.$inferSelect;
+export type Offer = typeof offers.$inferSelect;
+export type MerchantRegistration = typeof merchantRegistrations.$inferSelect;
+export type NewsletterSubscription = typeof newsletterSubscriptions.$inferSelect;
+export type Reservation = typeof reservations.$inferSelect;
+export type ReservationAction = typeof reservationActions.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+export type NewsSubmission = typeof newsSubmissions.$inferSelect;
+export type Project = typeof projects.$inferSelect;
+export type ProjectFavorite = typeof projectFavorites.$inferSelect;
+export type ProjectReport = typeof projectReports.$inferSelect;

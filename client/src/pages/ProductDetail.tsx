@@ -1,12 +1,16 @@
-import { ArrowLeft, ExternalLink, Heart, ShoppingBag, Tag } from "lucide-react";
+import { ArrowLeft, ExternalLink, Heart, Minus, Plus, ShoppingBag, Tag } from "lucide-react";
+import { useState } from "react";
 import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { localizeField } from "@/lib/i18n";
 import { Footer, Header, useLocale } from "@/components/marketplace";
+import { useCart } from "@/lib/cart";
 
 export default function ProductDetail() {
   const { locale, setLocale, t } = useLocale();
+  const cart = useCart();
+  const [quantity, setQuantity] = useState(1);
   const [, params] = useRoute("/produits/:slug");
   const result = trpc.catalog.productBySlug.useQuery(
     { slug: params?.slug ?? "" },
@@ -17,6 +21,7 @@ export default function ProductDetail() {
   if (!result.data) return <NotFound locale={locale} setLocale={setLocale} t={t} />;
 
   const { product, comparison } = result.data;
+  const stock = product.stock;
   const hasImage =
     typeof product.image === "string" &&
     /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(product.image);
@@ -76,17 +81,27 @@ export default function ProductDetail() {
                   {priceLabel}
                 </p>
                 <p className="mt-2 text-sm text-[#5e6670]">{availabilityLabel}</p>
+                <p className="mt-1 text-sm font-bold text-[#5e6670]">{stock === null ? "Stock non confirmé" : stock > 0 ? `${stock} disponible(s)` : "Rupture de stock"}</p>
               </div>
 
               <p className="max-w-xl leading-8 text-[#5e6670]">{descriptionLabel}</p>
 
               <div className="mt-7 flex flex-wrap gap-3">
+                <div className="flex items-center gap-2 rounded-full border border-[#dee2d6] px-2 py-1">
+                  <button type="button" aria-label="Diminuer la quantité" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} className="grid size-9 place-items-center rounded-full hover:bg-[#f3f8f2] disabled:opacity-40"><Minus size={15} /></button>
+                  <span className="min-w-6 text-center font-bold">{quantity}</span>
+                  <button type="button" aria-label="Augmenter la quantité" disabled={stock === null || quantity >= stock} onClick={() => setQuantity(value => Math.min(stock ?? value, value + 1))} className="grid size-9 place-items-center rounded-full hover:bg-[#f3f8f2] disabled:opacity-40"><Plus size={15} /></button>
+                </div>
                 <button
                   type="button"
-                  onClick={() => toast.success(t.cart)}
+                  disabled={stock === null}
+                  onClick={() => {
+                    const added = cart.add({ productId: product.id, slug: product.slug, name: product.name, image: product.image ?? null, storeName: product.storeName, price: product.price ?? null, stock }, quantity);
+                    if (added.ok) toast.success("Produit ajouté au panier"); else toast.error(added.message);
+                  }}
                   className="h-[48px] px-6 rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <ShoppingBag size={17} /> {t.cart}
+                  <ShoppingBag size={17} /> {stock === null ? "Stock à confirmer" : t.cart}
                 </button>
                 <button
                   type="button"
