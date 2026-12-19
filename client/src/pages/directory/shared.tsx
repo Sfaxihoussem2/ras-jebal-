@@ -75,3 +75,18 @@ export function PracticalNotice({ kind }: { kind: "pharmacyGuards" }) {
     </aside>
   );
 }
+
+/** Format API timestamps consistently across the supported interface languages. */
+export function formatDate(value: string | number | Date | null | undefined, locale: Locale): string {
+  if (value == null || value === "") return "—";
+
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  const language = locale === "ar" ? "ar-TN" : locale === "en" ? "en-GB" : "fr-FR";
+  return new Intl.DateTimeFormat(language, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
