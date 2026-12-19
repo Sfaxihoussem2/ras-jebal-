@@ -52,3 +52,26 @@ export function LoginPrompt({ locale, why }: { locale: Locale; why?: string }) {
   );
 }
 
+/**
+ * Small operational notice used above time-sensitive local-service listings.
+ * Keep the wording cautious because duty schedules can change.
+ */
+export function PracticalNotice({ kind }: { kind: "pharmacyGuards" }) {
+  const { locale } = useLocale();
+  const message = tr(
+    [
+      "Les pharmacies de garde et leurs horaires peuvent changer. Vérifiez les informations auprès de la pharmacie ou des sources officielles avant de vous déplacer.",
+      "تنجم تتبدّل صيدليات الحراسة والتوقيت متاعها. ثبّت من المعلومات مع الصيدلية أو المصادر الرسمية قبل ما تمشي.",
+      "On-duty pharmacies and opening hours may change. Confirm details with the pharmacy or official sources before travelling.",
+    ],
+    locale
+  );
+
+  if (kind !== "pharmacyGuards") return null;
+
+  return (
+    <aside className="container mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="note">
+      {message}
+    </aside>
+  );
+}
