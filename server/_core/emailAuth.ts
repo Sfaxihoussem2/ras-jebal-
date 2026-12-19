@@ -1,6 +1,5 @@
 import type { Express, Request, Response } from "express";
 import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { COOKIE_NAME, SESSION_TTL_MS } from "@shared/const";
@@ -8,7 +7,6 @@ import { users } from "../../drizzle/schema";
 import { emailCredentials } from "./authSchema";
 import { getDb } from "../db";
 
-const scrypt = promisify(scryptCallback);
 const COOKIE_MAX_AGE = SESSION_TTL_MS;
 const PASSWORD_MIN_LENGTH = 10;
 
@@ -22,9 +20,18 @@ function cookieOptions(req: Request) {
   return { httpOnly: true, secure: req.secure || req.get("x-forwarded-proto") === "https", sameSite: "lax" as const, path: "/", maxAge: COOKIE_MAX_AGE };
 }
 
+function deriveKey(password: string, salt: Buffer, keyLength: number, options?: { N?: number; r?: number; p?: number }) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scryptCallback(password, salt, keyLength, options ?? {}, (error, derived) => {
+      if (error) reject(error);
+      else resolve(derived);
+    });
+  });
+}
+
 async function hashPassword(password: string) {
   const salt = randomBytes(16);
-  const derived = await scrypt(password, salt, 64) as Buffer;
+  const derived = await deriveKey(password, salt, 64);
   return `scrypt:16384:8:1:${salt.toString("hex")}:${derived.toString("hex")}`;
 }
 
@@ -32,7 +39,7 @@ async function verifyPassword(password: string, stored: string) {
   const [scheme, n, r, p, saltHex, hashHex] = stored.split(":");
   if (scheme !== "scrypt" || n !== "16384" || r !== "8" || p !== "1" || !saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
-  const actual = await scrypt(password, Buffer.from(saltHex, "hex"), expected.length, { N: Number(n), r: Number(r), p: Number(p) }) as Buffer;
+  const actual = await deriveKey(password, Buffer.from(saltHex, "hex"), expected.length, { N: Number(n), r: Number(r), p: Number(p) });
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
