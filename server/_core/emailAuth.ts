@@ -3,8 +3,7 @@ import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } fr
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { COOKIE_NAME, SESSION_TTL_MS } from "@shared/const";
-import { users } from "../../drizzle/schema";
-import { emailCredentials } from "./authSchema";
+import { users, emailCredentials } from "../../drizzle/schema";
 import { getDb } from "../db";
 
 const COOKIE_MAX_AGE = SESSION_TTL_MS;
