@@ -1,4 +1,4 @@
-export const COOKIE_NAME = "webdev_app_session";
+export const COOKIE_NAME = "ras_jebel_session";
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 8;
 export const AXIOS_TIMEOUT_MS = 30_000;
 export const UNAUTHED_ERR_MSG = 'Please login (10001)';
