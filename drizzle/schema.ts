@@ -1,4 +1,4 @@
-import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -244,6 +244,9 @@ export const merchantRegistrations = mysqlTable("merchant_registrations", {
   email: varchar("email", { length: 320 }),
   address: text("address").notNull(),
   description: text("description"),
+  userId: int("userId"),
+  businessId: int("businessId"),
+  rejectionReason: text("rejectionReason"),
   status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -382,3 +385,142 @@ export type NewsSubmission = typeof newsSubmissions.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type ProjectFavorite = typeof projectFavorites.$inferSelect;
 export type ProjectReport = typeof projectReports.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// Modules de l'arborescence Miro : annuaires verticaux, demandes, transport,
+// favoris/alertes, espace pro, données pratiques.
+// ---------------------------------------------------------------------------
+
+export const directoryEntries = mysqlTable("directory_entries", {
+  id: int("id").autoincrement().primaryKey(),
+  vertical: varchar("vertical", { length: 60 }).notNull(),
+  slug: varchar("slug", { length: 240 }).notNull().unique(),
+  title: varchar("title", { length: 255 }).notNull(),
+  summary: varchar("summary", { length: 500 }),
+  description: text("description"),
+  address: text("address"),
+  city: varchar("city", { length: 120 }),
+  priceLabel: varchar("priceLabel", { length: 160 }),
+  contactName: varchar("contactName", { length: 160 }),
+  contactPhone: varchar("contactPhone", { length: 80 }),
+  contactWhatsapp: varchar("contactWhatsapp", { length: 80 }),
+  imageUrls: text("imageUrls"),
+  attributes: text("attributes"),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  ownerId: int("ownerId"),
+  featured: int("featured").default(0).notNull(),
+  premiumUntil: timestamp("premiumUntil"),
+  status: mysqlEnum("status", ["pending", "approved", "rejected", "expired", "unavailable"]).default("pending").notNull(),
+  rejectionReason: text("rejectionReason"),
+  expiresAt: timestamp("expiresAt"),
+  publishedAt: timestamp("publishedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const directoryReports = mysqlTable("directory_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  reporterEmail: varchar("reporterEmail", { length: 320 }),
+  reason: text("reason").notNull(),
+  status: mysqlEnum("status", ["open", "resolved"]).default("open").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const serviceRequests = mysqlTable("service_requests", {
+  id: int("id").autoincrement().primaryKey(),
+  reference: varchar("reference", { length: 40 }).notNull().unique(),
+  kind: varchar("kind", { length: 40 }).notNull(),
+  entryId: int("entryId"),
+  businessId: int("businessId"),
+  userId: int("userId"),
+  name: varchar("name", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  email: varchar("email", { length: 320 }),
+  preferredDate: varchar("preferredDate", { length: 40 }),
+  message: text("message"),
+  payload: text("payload"),
+  status: mysqlEnum("status", ["pending", "contacted", "confirmed", "closed"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const favorites = mysqlTable("favorites", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  targetType: varchar("targetType", { length: 40 }).notNull(),
+  targetRef: varchar("targetRef", { length: 240 }).notNull(),
+  label: varchar("label", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const alertSubscriptions = mysqlTable("alert_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId"),
+  contact: varchar("contact", { length: 320 }).notNull(),
+  topic: varchar("topic", { length: 120 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const transportDrivers = mysqlTable("transport_drivers", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  kind: mysqlEnum("kind", ["taxi", "louage"]).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  plate: varchar("plate", { length: 40 }),
+  line: varchar("line", { length: 160 }),
+  available: int("available").default(0).notNull(),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  locationUpdatedAt: timestamp("locationUpdatedAt"),
+  status: mysqlEnum("status", ["pending", "approved", "suspended"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const taxiRides = mysqlTable("taxi_rides", {
+  id: int("id").autoincrement().primaryKey(),
+  reference: varchar("reference", { length: 40 }).notNull().unique(),
+  passengerName: varchar("passengerName", { length: 160 }).notNull(),
+  passengerPhone: varchar("passengerPhone", { length: 80 }).notNull(),
+  pickupLabel: varchar("pickupLabel", { length: 255 }),
+  pickupLat: decimal("pickupLat", { precision: 10, scale: 7 }).notNull(),
+  pickupLng: decimal("pickupLng", { precision: 10, scale: 7 }).notNull(),
+  destination: varchar("destination", { length: 255 }),
+  estimatedPrice: varchar("estimatedPrice", { length: 80 }),
+  driverId: int("driverId"),
+  status: mysqlEnum("status", ["requested", "accepted", "arrived", "completed", "cancelled"]).default("requested").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const louageReports = mysqlTable("louage_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  driverId: int("driverId").notNull(),
+  line: varchar("line", { length: 160 }).notNull(),
+  event: mysqlEnum("event", ["arrived", "departed"]).notNull(),
+  seatsFree: int("seatsFree"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const businessOwners = mysqlTable("business_owners", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  businessId: int("businessId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ userBusiness: uniqueIndex("business_owners_user_business").on(table.userId, table.businessId) }));
+
+export const businessEvents = mysqlTable("business_events", {
+  id: int("id").autoincrement().primaryKey(),
+  businessId: int("businessId").notNull(),
+  type: mysqlEnum("type", ["view", "call", "whatsapp"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const practicalData = mysqlTable("practical_data", {
+  key: varchar("key", { length: 80 }).primaryKey(),
+  payload: text("payload").notNull(),
+  updatedBy: int("updatedBy"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

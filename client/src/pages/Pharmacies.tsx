@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Footer, Header, useLocale } from "@/components/marketplace";
+import { PracticalNotice } from "./directory/shared";
 import { buildGoogleMapsDirectionsUrl } from "@shared/maps";
 
 type FilterType = "all" | "garde" | "nuit" | "jour";
@@ -70,6 +71,7 @@ export default function Pharmacies() {
     <div className="min-h-screen bg-white text-[#0c1514] font-['Noto_Sans_Arabic','Inter',sans-serif]">
       <Header locale={locale} setLocale={setLocale} t={t} />
 
+      <PracticalNotice kind="pharmacyGuards" />
       <main className="py-12 lg:py-16">
         <div className="container flex flex-col gap-10">
           {/* Header Zone */}

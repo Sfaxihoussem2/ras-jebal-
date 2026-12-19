@@ -113,11 +113,20 @@ export function Header({
     { href: "/buses", label: t.navBuses, icon: Bus },
     { href: "/pharmacies", label: t.navPharmacies, icon: Pill },
     { href: "/pharmacies#weather", label: t.navWeather, icon: CloudSun },
+    { href: "/transport", label: locale === "ar" ? "النقل المحلي" : locale === "fr" ? "Transport local" : "Local transport", icon: Bus },
+    { href: "/sante", label: locale === "ar" ? "الصحة" : locale === "fr" ? "Santé" : "Health", icon: Pill },
   ];
 
   const professionalLinks = [
     { href: "/commerces", label: t.navUsefulPlaces, icon: Building2 },
     { href: "/prestataires", label: t.navServicesArtisans, icon: Wrench },
+    { href: "/emploi", label: locale === "ar" ? "الشغل" : locale === "fr" ? "Emploi" : "Jobs", icon: Users },
+    { href: "/location-voitures", label: locale === "ar" ? "كراء السيارات" : locale === "fr" ? "Location de voitures" : "Car rental", icon: Bus },
+    { href: "/evenementiel", label: locale === "ar" ? "المناسبات" : locale === "fr" ? "Événementiel" : "Events & weddings", icon: Compass },
+    { href: "/hebergement", label: locale === "ar" ? "الإقامة" : locale === "fr" ? "Hébergement" : "Stays", icon: Building2 },
+    { href: "/beaute", label: locale === "ar" ? "التجميل" : locale === "fr" ? "Beauté" : "Beauty", icon: Wrench },
+    { href: "/annonces", label: locale === "ar" ? "إعلانات صغيرة" : locale === "fr" ? "Petites annonces" : "Classifieds", icon: Newspaper },
+    { href: "/offres", label: locale === "ar" ? "العروض" : locale === "fr" ? "Offres" : "Offers", icon: Compass },
   ];
 
   const discoverLinks = [
@@ -127,6 +136,7 @@ export function Header({
     { href: "/patrimoine", label: t.navHeritage, icon: Landmark },
     { href: "/nature-tourisme", label: t.navNatureTourism, icon: Mountain },
     { href: "/bons-plans", label: t.navBonsPlansPlaces, icon: Compass },
+    { href: "/evenements", label: locale === "ar" ? "الأحداث" : locale === "fr" ? "Événements" : "Events", icon: Radio },
     { href: "/projets", label: locale === "ar" ? "مشاريع رأس الجبل" : locale === "fr" ? "Projets du dossier" : "Ras Jebel projects", icon: Compass },
   ];
 
@@ -480,10 +490,7 @@ export function Header({
               <div className="border-t border-white/10 pt-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-white/50 mb-1">{t.navLocalProfessionals}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { href: "/commerces", label: t.navUsefulPlaces },
-                    { href: "/prestataires", label: t.navServicesArtisans },
-                  ].map((item) => (
+                  {professionalLinks.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -1082,6 +1089,33 @@ export function Footer({
         </Link>
         <Link href="/prestataires" className="hover:text-[#fcb07e] transition-colors">
           {t.navProviders}
+        </Link>
+        <Link href="/emploi" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "الشغل" : locale === "fr" ? "Emploi" : "Jobs"}
+        </Link>
+        <Link href="/evenements" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "الأحداث" : locale === "fr" ? "Événements" : "Events"}
+        </Link>
+        <Link href="/transport" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "النقل" : locale === "fr" ? "Transport" : "Transport"}
+        </Link>
+        <Link href="/annonces" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "إعلانات" : locale === "fr" ? "Annonces" : "Classifieds"}
+        </Link>
+        <Link href="/offres" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "العروض" : locale === "fr" ? "Offres" : "Offers"}
+        </Link>
+        <Link href="/a-propos" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "من نحن" : locale === "fr" ? "À propos" : "About"}
+        </Link>
+        <Link href="/contact" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "اتصل بنا" : locale === "fr" ? "Contact" : "Contact"}
+        </Link>
+        <Link href="/mentions-legales" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "معلومات قانونية" : locale === "fr" ? "Mentions légales" : "Legal"}
+        </Link>
+        <Link href="/compte" className="hover:text-[#fcb07e] transition-colors">
+          {locale === "ar" ? "حسابي" : locale === "fr" ? "Mon compte" : "My account"}
         </Link>
       </nav>
 

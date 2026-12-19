@@ -18,9 +18,6 @@ export default function Commerces() {
   const [sort, setSort] = useState<"name" | "category">("name");
   const [page, setPage] = useState(1);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [openNow, setOpenNow] = useState(false);
-  const [delivery, setDelivery] = useState(false);
-  const [reservation, setReservation] = useState(false);
 
   useEffect(() => {
     setQ(urlQ);
@@ -46,9 +43,6 @@ export default function Commerces() {
     q: q || undefined,
     category: category === "all" ? undefined : category,
     verified: verifiedOnly || undefined,
-    openNow: openNow || undefined,
-    delivery: delivery || undefined,
-    reservation: reservation || undefined,
     sort,
     page,
     pageSize: 12,
@@ -157,42 +151,6 @@ export default function Commerces() {
                     className="size-4 accent-[#004e89] rounded"
                   />
                   <span>{t.verifiedOnly}</span>
-                </label>
-                <label className="flex items-center gap-2.5 text-sm font-medium text-[#0c1514] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={openNow}
-                    onChange={(e) => {
-                      setOpenNow(e.target.checked);
-                      setPage(1);
-                    }}
-                    className="size-4 accent-[#004e89] rounded"
-                  />
-                  <span>{t.openNow}</span>
-                </label>
-                <label className="flex items-center gap-2.5 text-sm font-medium text-[#0c1514] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={delivery}
-                    onChange={(e) => {
-                      setDelivery(e.target.checked);
-                      setPage(1);
-                    }}
-                    className="size-4 accent-[#004e89] rounded"
-                  />
-                  <span>{t.deliveryPayment}</span>
-                </label>
-                <label className="flex items-center gap-2.5 text-sm font-medium text-[#0c1514] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={reservation}
-                    onChange={(e) => {
-                      setReservation(e.target.checked);
-                      setPage(1);
-                    }}
-                    className="size-4 accent-[#004e89] rounded"
-                  />
-                  <span>{t.reservation}</span>
                 </label>
               </div>
             </aside>

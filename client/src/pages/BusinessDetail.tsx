@@ -1,4 +1,5 @@
 import { ArrowLeft, ExternalLink, Globe, Heart, MapPin, MessageCircle, Phone, Share2 } from "lucide-react";
+import { useEffect } from "react";
 import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -21,6 +22,9 @@ export default function BusinessDetail() {
     { slug: params?.slug ?? "" },
     { enabled: Boolean(params?.slug) }
   );
+  const track = trpc.pro.track.useMutation();
+  const businessId = result.data?.business.id;
+  useEffect(() => { if (businessId) track.mutate({ businessId, type: "view" }); }, [businessId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (result.isLoading) return <Loading locale={locale} setLocale={setLocale} t={t} />;
   if (!result.data) return <NotFound locale={locale} setLocale={setLocale} t={t} />;
@@ -87,6 +91,7 @@ export default function BusinessDetail() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <a
+                      onClick={() => businessId && track.mutate({ businessId, type: "call" })}
                       href={business.phone !== "Non trouvé" ? `tel:${business.phone}` : undefined}
                       className="primary-button !bg-[#004e89] !text-white"
                     >
@@ -112,6 +117,7 @@ export default function BusinessDetail() {
                       )
                     ) : (
                       <a
+                        onClick={() => businessId && track.mutate({ businessId, type: "whatsapp" })}
                         href={
                           business.whatsapp !== "Non trouvé"
                             ? `https://wa.me/${business.whatsapp?.replace(/\D/g, "")}`
@@ -152,6 +158,7 @@ export default function BusinessDetail() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <a
+                    onClick={() => businessId && track.mutate({ businessId, type: "call" })}
                     href={business.phone !== "Non trouvé" ? `tel:${business.phone}` : undefined}
                     className="primary-button !bg-[#004e89] !text-white"
                   >
@@ -174,6 +181,7 @@ export default function BusinessDetail() {
                     )
                   ) : (
                     <a
+                      onClick={() => businessId && track.mutate({ businessId, type: "whatsapp" })}
                       href={
                         business.whatsapp !== "Non trouvé"
                           ? `https://wa.me/${business.whatsapp?.replace(/\D/g, "")}`

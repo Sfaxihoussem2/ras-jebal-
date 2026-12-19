@@ -22,7 +22,16 @@ import Patrimoine from "./pages/Patrimoine";
 import NatureTourisme from "./pages/NatureTourisme";
 import Prieres from "./pages/Prieres";
 import ServicesPublics from "./pages/ServicesPublics";
-import DirectoryPage from "./pages/DirectoryPage";
+import { AccountPage, FavoritesPage, MyAlertsPage } from "./pages/Account";
+import { AboutPage, ContactPage, LegalPage, OffersPage } from "./pages/InfoPages";
+import PublishPage from "./pages/directory/PublishPage";
+import { VerticalList } from "./pages/directory/VerticalList";
+import { VerticalDetail } from "./pages/directory/VerticalDetail";
+import { BookingPage, CandidatePage, EventsPage, HubPage, QuotePage } from "./pages/directory/FlowPages";
+import { AlertsPage, DriverPage, LiveMapPage, LouagesPage, TaxiPage } from "./pages/transport/Transport";
+import { ProDashboard, ProFiche, ProPremium } from "./pages/pro/Pro";
+import { AdminData, AdminHome } from "./pages/admin/Admin";
+import AdminMerchants from "./pages/admin/Merchants";
 import OfferDetail from "./pages/OfferDetail";
 import MerchantRegistration from "./pages/MerchantRegistration";
 import Cart from "./pages/Cart";
@@ -84,46 +93,67 @@ function Router() {
         <Route path="/projets" component={Projects} />
         <Route path="/offres/:slug" component={OfferDetail} />
         <Route path="/pro/inscription" component={MerchantRegistration} />
-        <Route path="/contact" component={DirectoryPage} />
-        <Route path="/mentions-legales" component={DirectoryPage} />
-        <Route path="/a-propos" component={DirectoryPage} />
-        <Route path="/offres" component={DirectoryPage} />
-        <Route path="/beaute/coiffure" component={DirectoryPage} />
-        <Route path="/beaute/barber" component={DirectoryPage} />
-        <Route path="/beaute/:slug" component={DirectoryPage} />
-        <Route path="/sante/medecins" component={DirectoryPage} />
-        <Route path="/sante/:slug" component={DirectoryPage} />
-        <Route path="/evenementiel/salles" component={DirectoryPage} />
-        <Route path="/evenementiel/prestataires" component={DirectoryPage} />
-        <Route path="/evenementiel/devis" component={DirectoryPage} />
-        <Route path="/hebergement" component={DirectoryPage} />
-        <Route path="/hebergement/:slug" component={DirectoryPage} />
+        <Route path="/a-propos" component={AboutPage} />
+        <Route path="/contact" component={ContactPage} />
+        <Route path="/mentions-legales" component={LegalPage} />
+        <Route path="/offres" component={OffersPage} />
         <Route path="/immobilier/:id" component={ImmobilierDetail} />
-        <Route path="/annonces" component={DirectoryPage} />
-        <Route path="/emploi" component={DirectoryPage} />
-        <Route path="/emploi/publier" component={DirectoryPage} />
-        <Route path="/emploi/:id" component={DirectoryPage} />
-        <Route path="/location-voitures" component={DirectoryPage} />
-        <Route path="/location-voitures/:id" component={DirectoryPage} />
-        <Route path="/evenements" component={DirectoryPage} />
-        <Route path="/evenements/sport" component={DirectoryPage} />
-        <Route path="/ateliers" component={DirectoryPage} />
-        <Route path="/culture" component={DirectoryPage} />
-        <Route path="/evenements/:id" component={DirectoryPage} />
-        <Route path="/pro" component={DirectoryPage} />
-        <Route path="/pro/fiche" component={DirectoryPage} />
-        <Route path="/pro/premium" component={DirectoryPage} />
-        <Route path="/compte" component={DirectoryPage} />
-        <Route path="/compte/favoris" component={DirectoryPage} />
-        <Route path="/admin" component={DirectoryPage} />
-        <Route path="/admin/donnees" component={DirectoryPage} />
-        <Route path="/evenementiel/materiel" component={DirectoryPage} />
-        <Route path="/evenementiel/photographes" component={DirectoryPage} />
-        <Route path="/evenementiel/tenues" component={DirectoryPage} />
-        <Route path="/transport/chauffeur" component={DirectoryPage} />
-        <Route path="/transport/louages" component={DirectoryPage} />
-        <Route path="/transport/alertes" component={DirectoryPage} />
-        <Route path="/transport/carte" component={DirectoryPage} />
+        <Route path="/annonces/publier"><PublishPage preset="classifieds" /></Route>
+        <Route path="/annonces"><VerticalList vkey="classifieds" /></Route>
+        <Route path="/annonces/:slug"><VerticalDetail vkey="classifieds" pattern="/annonces/:slug" /></Route>
+        <Route path="/emploi/publier"><PublishPage preset="jobs" /></Route>
+        <Route path="/emploi/cv" component={CandidatePage} />
+        <Route path="/emploi"><VerticalList vkey="jobs" /></Route>
+        <Route path="/emploi/:slug"><VerticalDetail vkey="jobs" pattern="/emploi/:slug" /></Route>
+        <Route path="/location-voitures"><VerticalList vkey="cars" /></Route>
+        <Route path="/location-voitures/:slug"><VerticalDetail vkey="cars" pattern="/location-voitures/:slug" /></Route>
+        <Route path="/evenementiel"><HubPage route="/evenementiel" /></Route>
+        <Route path="/evenementiel/devis" component={QuotePage} />
+        <Route path="/evenementiel/salles"><VerticalList vkey="venues" /></Route>
+        <Route path="/evenementiel/salles/:slug"><VerticalDetail vkey="venues" pattern="/evenementiel/salles/:slug" /></Route>
+        <Route path="/evenementiel/materiel"><VerticalList vkey="equipment" /></Route>
+        <Route path="/evenementiel/materiel/:slug"><VerticalDetail vkey="equipment" pattern="/evenementiel/materiel/:slug" /></Route>
+        <Route path="/evenementiel/prestataires"><VerticalList vkey="event-pros" /></Route>
+        <Route path="/evenementiel/prestataires/:slug"><VerticalDetail vkey="event-pros" pattern="/evenementiel/prestataires/:slug" /></Route>
+        <Route path="/evenementiel/photographes"><VerticalList vkey="photographers" /></Route>
+        <Route path="/evenementiel/photographes/:slug"><VerticalDetail vkey="photographers" pattern="/evenementiel/photographes/:slug" /></Route>
+        <Route path="/evenementiel/tenues"><VerticalList vkey="outfits" /></Route>
+        <Route path="/evenementiel/tenues/:slug"><VerticalDetail vkey="outfits" pattern="/evenementiel/tenues/:slug" /></Route>
+        <Route path="/hebergement/ete"><VerticalList vkey="summer" /></Route>
+        <Route path="/hebergement/ete/:slug"><VerticalDetail vkey="summer" pattern="/hebergement/ete/:slug" /></Route>
+        <Route path="/hebergement"><VerticalList vkey="guesthouses" /></Route>
+        <Route path="/hebergement/:slug"><VerticalDetail vkey="guesthouses" pattern="/hebergement/:slug" /></Route>
+        <Route path="/beaute"><HubPage route="/beaute" /></Route>
+        <Route path="/beaute/coiffure"><VerticalList vkey="salons" /></Route>
+        <Route path="/beaute/barber"><VerticalList vkey="barbers" /></Route>
+        <Route path="/beaute/:slug/reserver"><BookingPage pattern="/beaute/:slug/reserver" /></Route>
+        <Route path="/beaute/:slug"><VerticalDetail vkey="salons" pattern="/beaute/:slug" /></Route>
+        <Route path="/sante"><HubPage route="/sante" /></Route>
+        <Route path="/sante/medecins"><VerticalList vkey="doctors" /></Route>
+        <Route path="/sante/:slug/rdv"><BookingPage pattern="/sante/:slug/rdv" /></Route>
+        <Route path="/sante/:slug"><VerticalDetail vkey="doctors" pattern="/sante/:slug" /></Route>
+        <Route path="/evenements/sport"><EventsPage category="Sport" /></Route>
+        <Route path="/evenements/ateliers"><EventsPage category="Ateliers" /></Route>
+        <Route path="/evenements/culture"><EventsPage category="Culture" /></Route>
+        <Route path="/evenements/proposer"><PublishPage preset="events" /></Route>
+        <Route path="/evenements"><EventsPage /></Route>
+        <Route path="/evenements/:slug"><VerticalDetail vkey="events" pattern="/evenements/:slug" /></Route>
+        <Route path="/transport"><HubPage route="/transport" /></Route>
+        <Route path="/transport/taxi" component={TaxiPage} />
+        <Route path="/transport/louages" component={LouagesPage} />
+        <Route path="/transport/alertes" component={AlertsPage} />
+        <Route path="/transport/carte" component={LiveMapPage} />
+        <Route path="/transport/chauffeur" component={DriverPage} />
+        <Route path="/pro" component={ProDashboard} />
+        <Route path="/pro/fiche" component={ProFiche} />
+        <Route path="/pro/premium" component={ProPremium} />
+        <Route path="/pro/publier"><PublishPage /></Route>
+        <Route path="/compte" component={AccountPage} />
+        <Route path="/compte/favoris" component={FavoritesPage} />
+        <Route path="/compte/alertes" component={MyAlertsPage} />
+        <Route path="/admin" component={AdminHome} />
+        <Route path="/admin/donnees" component={AdminData} />
+        <Route path="/admin/commercants" component={AdminMerchants} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

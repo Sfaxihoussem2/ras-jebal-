@@ -71,6 +71,20 @@
       "when": 1797140770555,
       "tag": "0009_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797140770556,
+      "tag": "0010_directory_transport",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797140770557,
+      "tag": "0011_merchant_review",
+      "breakpoints": true
     }
   ]
 }

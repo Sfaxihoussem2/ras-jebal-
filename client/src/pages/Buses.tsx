@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Footer, Header, useLocale } from "@/components/marketplace";
+import { PracticalNotice } from "./directory/shared";
 import { GoogleMapsButton } from "@/components/GoogleMapsButton";
 
 type RouteTypeFilter = "all" | "local" | "regional" | "intercity";
@@ -329,6 +330,7 @@ export default function Buses() {
         </div>
       </section>
 
+      <PracticalNotice kind="busNotices" />
       <main className="container py-8 lg:py-10 flex flex-col gap-6">
         {/* Search & Filter Card (matching BizerteConnect layout) */}
         <section className="rounded-[20px] border border-[#e2e8f0] bg-white p-5 sm:p-6 shadow-[0_8px_24px_rgba(13,20,20,0.04)]">

@@ -8,6 +8,12 @@ import type { LocalNewsItem } from "@shared/rasJebelTypes";
 let _db: ReturnType<typeof drizzle> | null = null;
 let _dbChecked = false;
 
+/** Nombre de lignes touchées par une requête mysql2/drizzle (le typage drizzle ne l'expose pas). */
+function affected(result: unknown): number {
+  const header = Array.isArray(result) ? result[0] : result;
+  return Number((header as { affectedRows?: number } | undefined)?.affectedRows ?? 0);
+}
+
 export async function getDb() {
   if (!process.env.DATABASE_URL) return null;
   if (!_db && !_dbChecked) {
@@ -125,7 +131,7 @@ export async function getCategories() {
   return { available: true, items: await db.select().from(categories).orderBy(desc(categories.count), asc(categories.name)) };
 }
 
-export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; openNow?: boolean; delivery?: boolean; reservation?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
+export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
   const filters = [];
   if (input.q) {
@@ -144,15 +150,6 @@ export async function getBusinesses(input: { q?: string; category?: string; veri
   }
   if (input.verified) {
     filters.push(like(businesses.verification, "%confirm%"));
-  }
-  if (input.openNow) {
-    filters.push(like(businesses.hours, "%ouvert%"));
-  }
-  if (input.delivery) {
-    filters.push(like(businesses.deliveryPayment, "%livraison%"));
-  }
-  if (input.reservation) {
-    filters.push(like(businesses.deliveryPayment, "%réservation%"));
   }
   const where = filters.length ? and(...filters) : undefined;
   const offset = (input.page - 1) * input.pageSize;
@@ -330,7 +327,7 @@ export async function getNotifications(userId: number) {
   return db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt)).limit(50);
 }
 
-export async function getProducts(input: { q?: string; category?: string; store?: string; minPrice?: number; maxPrice?: number; sort?: "relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest"; verified?: boolean; delivery?: boolean; page: number; pageSize: number }) {
+export async function getProducts(input: { q?: string; category?: string; store?: string; minPrice?: number; maxPrice?: number; sort?: "relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
   const filters = [];
   if (input.q) { const q = `%${input.q}%`; filters.push(or(like(products.name, q), like(products.brand, q), like(products.category, q), like(products.storeName, q))); }
@@ -341,12 +338,6 @@ export async function getProducts(input: { q?: string; category?: string; store?
   if (input.store && input.store !== "all") filters.push(eq(products.storeName, input.store));
   if (input.minPrice !== undefined) filters.push(sql`CAST(REPLACE(${products.price}, ',', '.') AS DECIMAL(12,3)) >= ${input.minPrice}`);
   if (input.maxPrice !== undefined) filters.push(sql`CAST(REPLACE(${products.price}, ',', '.') AS DECIMAL(12,3)) <= ${input.maxPrice}`);
-  if (input.verified) {
-    filters.push(like(products.availability, "%confirm%"));
-  }
-  if (input.delivery) {
-    filters.push(like(products.availability, "%livraison%"));
-  }
   const where = filters.length ? and(...filters) : undefined;
   const offset = (input.page - 1) * input.pageSize;
   const priceExpression = sql`CAST(REPLACE(${products.price}, ',', '.') AS DECIMAL(12,3))`;
@@ -457,13 +448,13 @@ export async function reportProperty(listingId: number, reporterEmail: string | 
 export async function updateProperty(ownerId: number, id: number, input: { title: string; description: string; price?: string; contactPhone: string; contactWhatsapp?: string }) {
   const db = await getDb(); if (!db) return { saved: false as const, available: false as const };
   const result = await db.update(listings).set({ title: input.title, description: input.description, price: input.price || null, contactPhone: input.contactPhone, contactWhatsapp: input.contactWhatsapp || null, status: "pending", publishedAt: null }).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
-  return { saved: ((result as { affectedRows?: number }).affectedRows ?? 0) > 0, available: true as const };
+  return { saved: affected(result) > 0, available: true as const };
 }
 
 export async function deleteProperty(ownerId: number, id: number) {
   const db = await getDb(); if (!db) return { deleted: false as const, available: false as const };
   const result = await db.delete(listings).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
-  return { deleted: ((result as { affectedRows?: number }).affectedRows ?? 0) > 0, available: true as const };
+  return { deleted: affected(result) > 0, available: true as const };
 }
 
 export type ProjectInput = {
@@ -514,13 +505,13 @@ export async function getMyProjects(ownerId: number) {
 export async function updateProject(ownerId: number, id: number, input: ProjectInput) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   const result = await db.update(projects).set({ ...input, images: JSON.stringify(input.images.slice(0, 12)), objectives: input.objectives || null, requirements: input.requirements || null, contactName: input.contactName || null, contactPhone: input.contactPhone || null, contactEmail: input.contactEmail || null, moderationStatus: "pending", rejectionReason: null, reviewedAt: null, publishedAt: null }).where(and(eq(projects.id, id), eq(projects.ownerId, ownerId)));
-  return { saved: ((result as { affectedRows?: number }).affectedRows ?? 0) > 0 };
+  return { saved: affected(result) > 0 };
 }
 
 export async function deleteProject(ownerId: number, id: number) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   const result = await db.delete(projects).where(and(eq(projects.id, id), eq(projects.ownerId, ownerId)));
-  return { deleted: ((result as { affectedRows?: number }).affectedRows ?? 0) > 0 };
+  return { deleted: affected(result) > 0 };
 }
 
 export async function toggleProjectFavorite(userId: number, projectId: number) {
@@ -544,7 +535,7 @@ export async function moderateProject(id: number, moderatorId: number, action: "
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   if ((action === "rejected" || action === "removed") && !rejectionReason?.trim()) throw new Error("A reason is required.");
   const result = await db.update(projects).set({ moderationStatus: action, moderatorId, rejectionReason: rejectionReason?.trim() || null, reviewedAt: new Date(), publishedAt: action === "approved" ? new Date() : null }).where(and(eq(projects.id, id), eq(projects.moderationStatus, "pending")));
-  if (!((result as { affectedRows?: number }).affectedRows ?? 0)) throw new Error("Only pending projects can be moderated."); return { updated: true, status: action };
+  if (!affected(result)) throw new Error("Only pending projects can be moderated."); return { updated: true, status: action };
 }
 
 function parsePrice(value: string | null | undefined) {
@@ -711,6 +702,8 @@ export type MerchantRegistrationInput = {
   email?: string;
   address: string;
   description?: string;
+  /** Compte connecté qui envoie l'inscription (permet le rattachement automatique à l'approbation). */
+  userId?: number;
 };
 
 export async function createMerchantRegistration(input: MerchantRegistrationInput) {
@@ -720,6 +713,7 @@ export async function createMerchantRegistration(input: MerchantRegistrationInpu
     ...input,
     email: input.email || null,
     description: input.description || null,
+    userId: input.userId ?? null,
   });
   return { saved: true as const };
 }
