@@ -56,18 +56,26 @@ export function LoginPrompt({ locale, why }: { locale: Locale; why?: string }) {
  * Small operational notice used above time-sensitive local-service listings.
  * Keep the wording cautious because duty schedules can change.
  */
-export function PracticalNotice({ kind }: { kind: "pharmacyGuards" }) {
+export function PracticalNotice({ kind }: { kind: "pharmacyGuards" | "busNotices" }) {
   const { locale } = useLocale();
-  const message = tr(
-    [
-      "Les pharmacies de garde et leurs horaires peuvent changer. Vérifiez les informations auprès de la pharmacie ou des sources officielles avant de vous déplacer.",
-      "تنجم تتبدّل صيدليات الحراسة والتوقيت متاعها. ثبّت من المعلومات مع الصيدلية أو المصادر الرسمية قبل ما تمشي.",
-      "On-duty pharmacies and opening hours may change. Confirm details with the pharmacy or official sources before travelling.",
-    ],
-    locale
-  );
-
-  if (kind !== "pharmacyGuards") return null;
+  const message =
+    kind === "pharmacyGuards"
+      ? tr(
+          [
+            "Les pharmacies de garde et leurs horaires peuvent changer. Vérifiez les informations auprès de la pharmacie ou des sources officielles avant de vous déplacer.",
+            "تنجم تتبدّل صيدليات الحراسة والتوقيت متاعها. ثبّت من المعلومات مع الصيدلية أو المصادر الرسمية قبل ما تمشي.",
+            "On-duty pharmacies and opening hours may change. Confirm details with the pharmacy or official sources before travelling.",
+          ],
+          locale
+        )
+      : tr(
+          [
+            "Les horaires et itinéraires peuvent changer. Vérifiez les informations auprès des transports ou des sources officielles avant votre départ.",
+            "التوقيتات والمسارات تنجم تتبدّل. ثبّت المعلومة مع شركة النقل أو المصادر الرسمية قبل ما تمشي.",
+            "Schedules and routes may change. Confirm details with the transport operator or official sources before travelling.",
+          ],
+          locale
+        );
 
   return (
     <aside className="container mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="note">
@@ -89,4 +97,16 @@ export function formatDate(value: string | number | Date | null | undefined, loc
     month: "short",
     year: "numeric",
   }).format(date);
+}
+
+export function whatsappUrl(
+  phone: string | null | undefined,
+  text?: string | string[]
+): string | null {
+  const digits = phone?.replace(/\D/g, "");
+  if (!digits) return null;
+
+  const message = Array.isArray(text) ? text.join("\n") : text;
+  const query = message ? `?text=${encodeURIComponent(message)}` : "";
+  return `https://wa.me/${digits}${query}`;
 }
