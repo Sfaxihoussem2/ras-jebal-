@@ -47,6 +47,7 @@ import ProjectAdd from "./pages/ProjectAdd";
 import MyProjects from "./pages/MyProjects";
 import ProjectAdmin from "./pages/ProjectAdmin";
 import { CartProvider } from "./lib/cart";
+import LoginPage from "./pages/Login";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -61,6 +62,8 @@ function Router() {
     <>
       <ScrollToTop />
       <Switch>
+        <Route path="/connexion" component={LoginPage} />
+        <Route path="/inscription"><LoginPage /></Route>
         <Route path="/" component={Home} />
         <Route path="/commerces" component={Commerces} />
         <Route path="/commerces/:slug/site" component={AcaciaSite} />
