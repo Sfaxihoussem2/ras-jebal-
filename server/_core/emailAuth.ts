@@ -71,6 +71,10 @@ function normalizeEmail(value: unknown) {
 
 export function registerEmailAuthRoutes(app: Express) {
   app.post("/api/auth/register", async (req: Request, res: Response) => {
+    if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
+      res.status(503).json({ error: "Server authentication secret is not configured." });
+      return;
+    }
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     const email = normalizeEmail(req.body?.email);
     const password = typeof req.body?.password === "string" ? req.body.password : "";
@@ -105,6 +109,10 @@ export function registerEmailAuthRoutes(app: Express) {
   });
 
   app.post("/api/auth/login", async (req: Request, res: Response) => {
+    if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
+      res.status(503).json({ error: "Server authentication secret is not configured." });
+      return;
+    }
     const email = normalizeEmail(req.body?.email);
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     if (!email || email.length > 320 || !password || password.length > 128) {
