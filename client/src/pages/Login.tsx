@@ -4,7 +4,7 @@ import { Link, useLocation } from "wouter";
 type Mode = "login" | "register";
 
 export default function LoginPage() {
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(() => window.location.pathname === "/inscription" ? "register" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
