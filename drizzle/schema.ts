@@ -12,6 +12,17 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+
+
+/** Credentials are stored separately so legacy user records remain intact. */
+export const emailCredentials = mysqlTable("email_credentials", {
+  userId: int("userId").primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export const prayerSubscriptions = mysqlTable("prayer_subscriptions", {
   id: int("id").autoincrement().primaryKey(),
   endpointHash: varchar("endpointHash", { length: 64 }).notNull().unique(),
