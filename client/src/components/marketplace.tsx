@@ -393,6 +393,10 @@ export function Header({
               <option value="en" className="text-[#0c1514]">EN</option>
             </select>
 
+            <Link href="/compte" aria-label="Mon compte" className="hidden sm:inline-flex h-[38px] items-center rounded-full border border-white/15 px-3 text-xs font-bold text-white hover:bg-white/10">
+              {locale === "ar" ? "حسابي" : locale === "fr" ? "Mon compte" : "My account"}
+            </Link>
+
             <button
               type="button"
               onClick={() => toast.info(t.favorites)}
@@ -451,6 +455,9 @@ export function Header({
                   />
                 )}
               </form>
+              <Link href="/compte" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-[#fcb07e]">
+                {locale === "ar" ? "حسابي / تسجيل الدخول" : locale === "fr" ? "Mon compte / Connexion" : "My account / Sign in"}
+              </Link>
               <Link href="/" onClick={() => setMenuOpen(false)} className="py-2 text-sm font-bold text-white hover:text-[#fcb07e]">
                 {t.navHome}
               </Link>
