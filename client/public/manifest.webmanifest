@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "RAS JEBEL DIGITAL",
+  "short_name": "Ras Jebel",
+  "description": "Tout Ras Jebel, à portée de main. Découvrez les commerces, produits et services locaux de Ras Jebel.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c1514",
+  "theme_color": "#102A43",
+  "lang": "ar",
+  "dir": "rtl"
+}
