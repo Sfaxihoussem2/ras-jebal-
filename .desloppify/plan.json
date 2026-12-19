@@ -1,0 +1,1275 @@
+{
+  "version": 8,
+  "created": "2026-12-10T17:31:00+00:00",
+  "updated": "2026-12-10T17:43:43+00:00",
+  "queue_order": [
+    "subjective::abstraction_fitness",
+    "subjective::ai_generated_debt",
+    "subjective::api_surface_coherence",
+    "subjective::authorization_consistency",
+    "subjective::contract_coherence",
+    "subjective::convention_outlier",
+    "subjective::cross_module_architecture",
+    "subjective::dependency_health",
+    "subjective::design_coherence",
+    "subjective::error_consistency",
+    "subjective::high_level_elegance",
+    "subjective::incomplete_migration",
+    "subjective::initialization_coupling",
+    "subjective::logic_clarity",
+    "subjective::low_level_elegance",
+    "subjective::mid_level_elegance",
+    "subjective::naming_quality",
+    "subjective::package_organization",
+    "subjective::test_strategy",
+    "subjective::type_safety",
+    "unused::client/src/pages/AcaciaSite.tsx::Compass:6",
+    "unused::client/src/pages/AcaciaSite.tsx::ExternalLink:7",
+    "unused::client/src/pages/AcaciaSite.tsx::Heart:8",
+    "unused::client/src/pages/AcaciaSite.tsx::Users:16",
+    "unused::client/src/pages/AcaciaSite.tsx::PartyPopper:17",
+    "unused::client/src/pages/AcaciaSite.tsx::ChevronRight:20",
+    "unused::client/src/pages/ComponentShowcase.tsx::selectedFruits:180",
+    "unused::client/src/pages/ComponentShowcase.tsx::setSelectedFruits:180",
+    "unused::client/src/pages/Home.tsx::MapPin:5",
+    "unused::client/src/pages/Home.tsx::ShoppingBag:8",
+    "unused::client/src/pages/Immobilier.tsx::ChevronDown:1"
+  ],
+  "deferred": [],
+  "skipped": {},
+  "active_cluster": null,
+  "overrides": {
+    "unused::client/src/pages/AcaciaSite.tsx::Compass:6": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::Compass:6",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/AcaciaSite.tsx::ExternalLink:7": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::ExternalLink:7",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/AcaciaSite.tsx::Heart:8": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::Heart:8",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/AcaciaSite.tsx::Users:16": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::Users:16",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/AcaciaSite.tsx::PartyPopper:17": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::PartyPopper:17",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/AcaciaSite.tsx::ChevronRight:20": {
+      "issue_id": "unused::client/src/pages/AcaciaSite.tsx::ChevronRight:20",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/ComponentShowcase.tsx::selectedFruits:180": {
+      "issue_id": "unused::client/src/pages/ComponentShowcase.tsx::selectedFruits:180",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/ComponentShowcase.tsx::setSelectedFruits:180": {
+      "issue_id": "unused::client/src/pages/ComponentShowcase.tsx::setSelectedFruits:180",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/Home.tsx::MapPin:5": {
+      "issue_id": "unused::client/src/pages/Home.tsx::MapPin:5",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/Home.tsx::ShoppingBag:8": {
+      "issue_id": "unused::client/src/pages/Home.tsx::ShoppingBag:8",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "unused::client/src/pages/Immobilier.tsx::ChevronDown:1": {
+      "issue_id": "unused::client/src/pages/Immobilier.tsx::ChevronDown:1",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/unused",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "test_coverage::client/src/pages/Home.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Home.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/marketplace.tsx": {
+      "issue_id": "test_coverage::client/src/components/marketplace.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Buses.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Buses.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/sidebar.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/sidebar.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/lib/i18n.ts": {
+      "issue_id": "test_coverage::client/src/lib/i18n.ts",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/AcaciaSite.tsx": {
+      "issue_id": "test_coverage::client/src/pages/AcaciaSite.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/BusinessDetail.tsx": {
+      "issue_id": "test_coverage::client/src/pages/BusinessDetail.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/chart.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/chart.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/AIChatBox.tsx": {
+      "issue_id": "test_coverage::client/src/components/AIChatBox.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Prestataires.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Prestataires.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Pharmacies.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Pharmacies.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Commerces.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Commerces.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/menubar.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/menubar.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/DashboardLayout.tsx": {
+      "issue_id": "test_coverage::client/src/components/DashboardLayout.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/dropdown-menu.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/dropdown-menu.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/ServicesPublics.tsx": {
+      "issue_id": "test_coverage::client/src/pages/ServicesPublics.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/context-menu.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/context-menu.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/field.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/field.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/carousel.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/carousel.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Marketplace.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Marketplace.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/calendar.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/calendar.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/dialog.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/dialog.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/NatureTourisme.tsx": {
+      "issue_id": "test_coverage::client/src/pages/NatureTourisme.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/ProductDetail.tsx": {
+      "issue_id": "test_coverage::client/src/pages/ProductDetail.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/item.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/item.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/select.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/select.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/command.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/command.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Prieres.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Prieres.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/navigation-menu.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/navigation-menu.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/form.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/form.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/input-group.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/input-group.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/alert-dialog.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/alert-dialog.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/Map.tsx": {
+      "issue_id": "test_coverage::client/src/components/Map.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/sheet.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/sheet.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Patrimoine.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Patrimoine.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/drawer.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/drawer.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/pagination.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/pagination.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/table.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/table.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/breadcrumb.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/breadcrumb.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/empty.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/empty.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/_core/hooks/useAuth.ts": {
+      "issue_id": "test_coverage::client/src/_core/hooks/useAuth.ts",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/card.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/card.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ManusDialog.tsx": {
+      "issue_id": "test_coverage::client/src/components/ManusDialog.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/button-group.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/button-group.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/hooks/useComposition.ts": {
+      "issue_id": "test_coverage::client/src/hooks/useComposition.ts",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/main.tsx": {
+      "issue_id": "test_coverage::client/src/main.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/pages/Immobilier.tsx": {
+      "issue_id": "test_coverage::client/src/pages/Immobilier.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/input-otp.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/input-otp.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "test_coverage::client/src/components/ui/toggle-group.tsx": {
+      "issue_id": "test_coverage::client/src/components/ui/toggle-group.tsx",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-10T17:40:03+00:00"
+    },
+    "subjective::abstraction_fitness": {
+      "issue_id": "subjective::abstraction_fitness",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::ai_generated_debt": {
+      "issue_id": "subjective::ai_generated_debt",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::api_surface_coherence": {
+      "issue_id": "subjective::api_surface_coherence",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::authorization_consistency": {
+      "issue_id": "subjective::authorization_consistency",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::contract_coherence": {
+      "issue_id": "subjective::contract_coherence",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::convention_outlier": {
+      "issue_id": "subjective::convention_outlier",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::cross_module_architecture": {
+      "issue_id": "subjective::cross_module_architecture",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::dependency_health": {
+      "issue_id": "subjective::dependency_health",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::design_coherence": {
+      "issue_id": "subjective::design_coherence",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::error_consistency": {
+      "issue_id": "subjective::error_consistency",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::high_level_elegance": {
+      "issue_id": "subjective::high_level_elegance",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::incomplete_migration": {
+      "issue_id": "subjective::incomplete_migration",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::initialization_coupling": {
+      "issue_id": "subjective::initialization_coupling",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::logic_clarity": {
+      "issue_id": "subjective::logic_clarity",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::low_level_elegance": {
+      "issue_id": "subjective::low_level_elegance",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::mid_level_elegance": {
+      "issue_id": "subjective::mid_level_elegance",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::naming_quality": {
+      "issue_id": "subjective::naming_quality",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::package_organization": {
+      "issue_id": "subjective::package_organization",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::test_strategy": {
+      "issue_id": "subjective::test_strategy",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    },
+    "subjective::type_safety": {
+      "issue_id": "subjective::type_safety",
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-10T17:31:00+00:00"
+    }
+  },
+  "clusters": {
+    "auto/unused": {
+      "name": "auto/unused",
+      "description": "Remove 11 unused issues",
+      "issue_ids": [
+        "unused::client/src/pages/AcaciaSite.tsx::Compass:6",
+        "unused::client/src/pages/AcaciaSite.tsx::ExternalLink:7",
+        "unused::client/src/pages/AcaciaSite.tsx::Heart:8",
+        "unused::client/src/pages/AcaciaSite.tsx::Users:16",
+        "unused::client/src/pages/AcaciaSite.tsx::PartyPopper:17",
+        "unused::client/src/pages/AcaciaSite.tsx::ChevronRight:20",
+        "unused::client/src/pages/ComponentShowcase.tsx::selectedFruits:180",
+        "unused::client/src/pages/ComponentShowcase.tsx::setSelectedFruits:180",
+        "unused::client/src/pages/Home.tsx::MapPin:5",
+        "unused::client/src/pages/Home.tsx::ShoppingBag:8",
+        "unused::client/src/pages/Immobilier.tsx::ChevronDown:1"
+      ],
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "updated_at": "2026-12-10T17:31:00+00:00",
+      "auto": true,
+      "cluster_key": "auto::unused",
+      "action": "desloppify autofix unused-imports --dry-run",
+      "execution_status": "active",
+      "user_modified": false,
+      "action_type": "auto_fix",
+      "execution_policy": "ephemeral_autopromote"
+    },
+    "auto/test_coverage-untested_module": {
+      "name": "auto/test_coverage-untested_module",
+      "description": "Fix 49 test coverage issues",
+      "issue_ids": [],
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "updated_at": "2026-12-10T17:31:00+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::untested_module",
+      "action": "review test coverage gaps",
+      "execution_status": "done",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/initial-review": {
+      "name": "auto/initial-review",
+      "description": "Initial review of 20 unscored subjective dimensions",
+      "issue_ids": [
+        "subjective::abstraction_fitness",
+        "subjective::ai_generated_debt",
+        "subjective::api_surface_coherence",
+        "subjective::authorization_consistency",
+        "subjective::contract_coherence",
+        "subjective::convention_outlier",
+        "subjective::cross_module_architecture",
+        "subjective::dependency_health",
+        "subjective::design_coherence",
+        "subjective::error_consistency",
+        "subjective::high_level_elegance",
+        "subjective::incomplete_migration",
+        "subjective::initialization_coupling",
+        "subjective::logic_clarity",
+        "subjective::low_level_elegance",
+        "subjective::mid_level_elegance",
+        "subjective::naming_quality",
+        "subjective::package_organization",
+        "subjective::test_strategy",
+        "subjective::type_safety"
+      ],
+      "created_at": "2026-12-10T17:31:00+00:00",
+      "updated_at": "2026-12-10T17:31:00+00:00",
+      "auto": true,
+      "cluster_key": "subjective::unscored",
+      "action": "desloppify review --prepare --dimensions abstraction_fitness,ai_generated_debt,api_surface_coherence,authorization_consistency,contract_coherence,convention_outlier,cross_module_architecture,dependency_health,design_coherence,error_consistency,high_level_elegance,incomplete_migration,initialization_coupling,logic_clarity,low_level_elegance,mid_level_elegance,naming_quality,package_organization,test_strategy,type_safety",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
+    }
+  },
+  "superseded": {
+    "test_coverage::client/src/_core/hooks/useAuth.ts": {
+      "original_id": "test_coverage::client/src/_core/hooks/useAuth.ts",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/AIChatBox.tsx": {
+      "original_id": "test_coverage::client/src/components/AIChatBox.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/DashboardLayout.tsx": {
+      "original_id": "test_coverage::client/src/components/DashboardLayout.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ManusDialog.tsx": {
+      "original_id": "test_coverage::client/src/components/ManusDialog.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/Map.tsx": {
+      "original_id": "test_coverage::client/src/components/Map.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/marketplace.tsx": {
+      "original_id": "test_coverage::client/src/components/marketplace.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/alert-dialog.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/alert-dialog.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/breadcrumb.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/breadcrumb.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/button-group.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/button-group.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/calendar.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/calendar.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/card.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/card.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/carousel.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/carousel.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/chart.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/chart.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/command.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/command.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/context-menu.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/context-menu.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/dialog.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/dialog.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/drawer.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/drawer.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/dropdown-menu.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/dropdown-menu.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/empty.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/empty.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/field.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/field.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/form.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/form.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/input-group.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/input-group.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/input-otp.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/input-otp.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/item.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/item.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/menubar.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/menubar.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/navigation-menu.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/navigation-menu.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/pagination.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/pagination.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/select.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/select.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/sheet.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/sheet.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/sidebar.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/sidebar.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/table.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/table.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/components/ui/toggle-group.tsx": {
+      "original_id": "test_coverage::client/src/components/ui/toggle-group.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/hooks/useComposition.ts": {
+      "original_id": "test_coverage::client/src/hooks/useComposition.ts",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/lib/i18n.ts": {
+      "original_id": "test_coverage::client/src/lib/i18n.ts",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/main.tsx": {
+      "original_id": "test_coverage::client/src/main.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/AcaciaSite.tsx": {
+      "original_id": "test_coverage::client/src/pages/AcaciaSite.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Buses.tsx": {
+      "original_id": "test_coverage::client/src/pages/Buses.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/BusinessDetail.tsx": {
+      "original_id": "test_coverage::client/src/pages/BusinessDetail.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Commerces.tsx": {
+      "original_id": "test_coverage::client/src/pages/Commerces.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Home.tsx": {
+      "original_id": "test_coverage::client/src/pages/Home.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Immobilier.tsx": {
+      "original_id": "test_coverage::client/src/pages/Immobilier.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Marketplace.tsx": {
+      "original_id": "test_coverage::client/src/pages/Marketplace.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/NatureTourisme.tsx": {
+      "original_id": "test_coverage::client/src/pages/NatureTourisme.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Patrimoine.tsx": {
+      "original_id": "test_coverage::client/src/pages/Patrimoine.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Pharmacies.tsx": {
+      "original_id": "test_coverage::client/src/pages/Pharmacies.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Prestataires.tsx": {
+      "original_id": "test_coverage::client/src/pages/Prestataires.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/Prieres.tsx": {
+      "original_id": "test_coverage::client/src/pages/Prieres.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/ProductDetail.tsx": {
+      "original_id": "test_coverage::client/src/pages/ProductDetail.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    },
+    "test_coverage::client/src/pages/ServicesPublics.tsx": {
+      "original_id": "test_coverage::client/src/pages/ServicesPublics.tsx",
+      "original_detector": "",
+      "original_file": "",
+      "original_summary": "",
+      "status": "superseded",
+      "superseded_at": "2026-12-10T17:40:03+00:00",
+      "remapped_to": null,
+      "candidates": []
+    }
+  },
+  "promoted_ids": [],
+  "plan_start_scores": {
+    "strict": 19.7,
+    "overall": 19.7,
+    "objective": 78.6,
+    "verified": 78.6
+  },
+  "refresh_state": {
+    "_subjective_migration_pruned": true,
+    "lifecycle_phase": "plan",
+    "postflight_scan_completed_at_scan_count": 1
+  },
+  "execution_log": [
+    {
+      "timestamp": "2026-12-10T17:31:00+00:00",
+      "action": "sync_subjective",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:31:00+00:00",
+      "action": "auto_cluster",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:31:00+00:00",
+      "action": "sync_lifecycle_phase",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "phase": "review_initial"
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:31:00+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-10T17:31:34+00:00",
+      "action": "clear_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-10T17:31:34+00:00",
+      "action": "complete_postflight_scan",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "scan_count": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:34:25+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-10T17:40:03+00:00",
+      "action": "cluster_done",
+      "issue_ids": [],
+      "cluster_name": "auto/test_coverage-untested_module",
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "reason": "cluster members no longer actionable in state"
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:40:03+00:00",
+      "action": "reconcile",
+      "issue_ids": [
+        "test_coverage::client/src/_core/hooks/useAuth.ts",
+        "test_coverage::client/src/components/AIChatBox.tsx",
+        "test_coverage::client/src/components/DashboardLayout.tsx",
+        "test_coverage::client/src/components/ManusDialog.tsx",
+        "test_coverage::client/src/components/Map.tsx",
+        "test_coverage::client/src/components/marketplace.tsx",
+        "test_coverage::client/src/components/ui/alert-dialog.tsx",
+        "test_coverage::client/src/components/ui/breadcrumb.tsx",
+        "test_coverage::client/src/components/ui/button-group.tsx",
+        "test_coverage::client/src/components/ui/calendar.tsx",
+        "test_coverage::client/src/components/ui/card.tsx",
+        "test_coverage::client/src/components/ui/carousel.tsx",
+        "test_coverage::client/src/components/ui/chart.tsx",
+        "test_coverage::client/src/components/ui/command.tsx",
+        "test_coverage::client/src/components/ui/context-menu.tsx",
+        "test_coverage::client/src/components/ui/dialog.tsx",
+        "test_coverage::client/src/components/ui/drawer.tsx",
+        "test_coverage::client/src/components/ui/dropdown-menu.tsx",
+        "test_coverage::client/src/components/ui/empty.tsx",
+        "test_coverage::client/src/components/ui/field.tsx",
+        "test_coverage::client/src/components/ui/form.tsx",
+        "test_coverage::client/src/components/ui/input-group.tsx",
+        "test_coverage::client/src/components/ui/input-otp.tsx",
+        "test_coverage::client/src/components/ui/item.tsx",
+        "test_coverage::client/src/components/ui/menubar.tsx",
+        "test_coverage::client/src/components/ui/navigation-menu.tsx",
+        "test_coverage::client/src/components/ui/pagination.tsx",
+        "test_coverage::client/src/components/ui/select.tsx",
+        "test_coverage::client/src/components/ui/sheet.tsx",
+        "test_coverage::client/src/components/ui/sidebar.tsx",
+        "test_coverage::client/src/components/ui/table.tsx",
+        "test_coverage::client/src/components/ui/toggle-group.tsx",
+        "test_coverage::client/src/hooks/useComposition.ts",
+        "test_coverage::client/src/lib/i18n.ts",
+        "test_coverage::client/src/main.tsx",
+        "test_coverage::client/src/pages/AcaciaSite.tsx",
+        "test_coverage::client/src/pages/Buses.tsx",
+        "test_coverage::client/src/pages/BusinessDetail.tsx",
+        "test_coverage::client/src/pages/Commerces.tsx",
+        "test_coverage::client/src/pages/Home.tsx",
+        "test_coverage::client/src/pages/Immobilier.tsx",
+        "test_coverage::client/src/pages/Marketplace.tsx",
+        "test_coverage::client/src/pages/NatureTourisme.tsx",
+        "test_coverage::client/src/pages/Patrimoine.tsx",
+        "test_coverage::client/src/pages/Pharmacies.tsx",
+        "test_coverage::client/src/pages/Prestataires.tsx",
+        "test_coverage::client/src/pages/Prieres.tsx",
+        "test_coverage::client/src/pages/ProductDetail.tsx",
+        "test_coverage::client/src/pages/ServicesPublics.tsx"
+      ],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "superseded_count": 49,
+        "pruned_count": 0,
+        "resurfaced_count": 0,
+        "clusters_completed_count": 1
+      }
+    },
+    {
+      "timestamp": "2026-12-10T17:40:03+00:00",
+      "action": "clear_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-10T17:43:43+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    }
+  ],
+  "epic_triage_meta": {},
+  "commit_log": [],
+  "uncommitted_issues": [],
+  "commit_tracking_branch": null,
+  "scan_count_at_plan_start": 2
+}

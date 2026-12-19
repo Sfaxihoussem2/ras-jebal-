@@ -3,12 +3,13 @@ import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
-import { publicPlatformScript } from "./publicConfig";
+import { registerEmailAuthRoutes } from "./emailAuth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { enforceHttps, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
+import { startPrayerPushScheduler } from "../prayerPush";
+import { registerStorageProxy } from "./storageProxy";
 
 async function startServer() {
   const app = express();
@@ -19,13 +20,11 @@ async function startServer() {
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ limit: "100kb", extended: true }));
   app.use(sameOriginForMutations);
-  app.use("/api/oauth", rateLimit({ limit: 20, windowMs: 15 * 60 * 1000, keyPrefix: "oauth" }));
+  app.use("/api/auth", rateLimit({ limit: 10, windowMs: 15 * 60 * 1000, keyPrefix: "auth" }));
   app.use("/api/trpc", rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
-  app.get("/api/platform/config.js", (_req, res) => {
-    res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
-  });
-  registerOAuthRoutes(app);
+  registerStorageProxy(app);
+  registerEmailAuthRoutes(app);
   // tRPC API
   app.use(
     "/api/trpc",
@@ -53,7 +52,10 @@ async function startServer() {
   const port = Number(process.env.PORT || "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
   server.on("error", error => { console.error("Server failed:", error.message); process.exit(1); });
-  server.listen(port, "0.0.0.0", () => console.log(`Server listening on port ${port}`));
+  server.listen(port, "0.0.0.0", () => {
+    console.log(`Server listening on port ${port}`);
+    startPrayerPushScheduler();
+  });
 }
 
 startServer().catch(error => { console.error(error); process.exit(1); });

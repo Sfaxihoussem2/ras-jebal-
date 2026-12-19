@@ -1,0 +1,41 @@
+﻿@import "tailwindcss";
+body { font-family: Arial, sans-serif; color: #1e293b; margin: 0; background-color: #f8fafc; }
+.comparison-scroll-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+.comparison-table {
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.comparison-table th, .comparison-table td {
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #f1f5f9;
+}
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background-color: #ffffff;
+  z-index: 10;
+  min-width: 130px;
+  width: 140px;
+  padding: 10px 14px;
+  box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.08);
+  text-align: left;
+}
+.sticky-header {
+  z-index: 20;
+  background-color: #f8fafc;
+}
+.plan-header {
+  min-width: 135px;
+}
+.select-plan-btn {
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+.scroll-cue { gap: 12px; }
+.scroll-cue > span:first-child { min-width: 0; flex: 1; }
+.scroll-cue > span:last-child { flex: none; white-space: nowrap; }

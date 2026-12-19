@@ -1,0 +1,38 @@
+[
+  {
+    "id": "agency-edf-ras-jebel",
+    "name": "EDF Immobilière Ras Jebel",
+    "logo": null,
+    "description": null,
+    "address": null,
+    "phone": null,
+    "email": null,
+    "facebook_url": "https://www.facebook.com/profile.php?id=100076183778342",
+    "website_url": "https://www.edf.tn/agent/214-edf-immobiliere-ras-jebel",
+    "created_at": "2026-12-08T18:50:00+01:00"
+  },
+  {
+    "id": "agency-letaief",
+    "name": "Agence Immobilière Letaief",
+    "logo": null,
+    "description": null,
+    "address": null,
+    "phone": null,
+    "email": null,
+    "facebook_url": "https://www.facebook.com/groups/1713199785880406",
+    "website_url": null,
+    "created_at": "2026-12-08T18:50:00+01:00"
+  },
+  {
+    "id": "agency-best-service",
+    "name": "Agence immobilière Best Service",
+    "logo": null,
+    "description": null,
+    "address": null,
+    "phone": null,
+    "email": null,
+    "facebook_url": null,
+    "website_url": null,
+    "created_at": "2026-12-08T18:50:00+01:00"
+  }
+]

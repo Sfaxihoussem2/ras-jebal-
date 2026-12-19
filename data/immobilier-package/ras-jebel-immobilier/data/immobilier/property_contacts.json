@@ -1,0 +1,90 @@
+[
+  {
+    "id": "contact-EDF-2737",
+    "property_id": "EDF-2737",
+    "contact_name": null,
+    "phone": "29276849 / 29276359",
+    "contact_type": "publicly_displayed",
+    "agency_id": "agency-edf-ras-jebel"
+  },
+  {
+    "id": "contact-EDF-2692",
+    "property_id": "EDF-2692",
+    "contact_name": null,
+    "phone": "72 497 990 / 29 276 849 / 29 276 359",
+    "contact_type": "publicly_displayed",
+    "agency_id": "agency-edf-ras-jebel"
+  },
+  {
+    "id": "contact-EDF-2652",
+    "property_id": "EDF-2652",
+    "contact_name": null,
+    "phone": "72 497 990 / 29 276 849 / 29 276 359",
+    "contact_type": "publicly_displayed",
+    "agency_id": "agency-edf-ras-jebel"
+  },
+  {
+    "id": "contact-EDF-2494",
+    "property_id": "EDF-2494",
+    "contact_name": null,
+    "phone": "29 276 849 / 29 276 359 / 72 423 856",
+    "contact_type": "publicly_displayed",
+    "agency_id": "agency-edf-ras-jebel"
+  },
+  {
+    "id": "contact-TA-3475077",
+    "property_id": "TA-3475077",
+    "contact_name": "Particulier",
+    "phone": "53300150",
+    "contact_type": "publicly_displayed",
+    "agency_id": "agency-best-service"
+  },
+  {
+    "id": "contact-TA-3476410",
+    "property_id": "TA-3476410",
+    "contact_name": "Particulier",
+    "phone": "+216 52 355 972 / +33 6 11 01 10 94",
+    "contact_type": "publicly_displayed",
+    "agency_id": null
+  },
+  {
+    "id": "contact-TA-3473724",
+    "property_id": "TA-3473724",
+    "contact_name": "Particulier",
+    "phone": "22126632",
+    "contact_type": "publicly_displayed",
+    "agency_id": null
+  },
+  {
+    "id": "contact-TA-3472426",
+    "property_id": "TA-3472426",
+    "contact_name": "Particulier",
+    "phone": "92469817",
+    "contact_type": "publicly_displayed",
+    "agency_id": null
+  },
+  {
+    "id": "contact-TA-3472346",
+    "property_id": "TA-3472346",
+    "contact_name": "Particulier",
+    "phone": "+216 54 648 928 / +216 54 825 891",
+    "contact_type": "publicly_displayed",
+    "agency_id": null
+  },
+  {
+    "id": "contact-CAVA-1015416",
+    "property_id": "CAVA-1015416",
+    "contact_name": "haj",
+    "phone": "55 021 445",
+    "contact_type": "publicly_displayed",
+    "agency_id": null
+  },
+  {
+    "id": "contact-agency-edf",
+    "property_id": null,
+    "contact_name": "EDF immobilière Ras Jebel",
+    "phone": "72 497 990 / 29 276 849 / 29 276 359",
+    "contact_type": "agency_public_page",
+    "agency_id": "agency-edf-ras-jebel"
+  }
+]
