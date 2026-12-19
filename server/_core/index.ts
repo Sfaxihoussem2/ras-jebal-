@@ -4,7 +4,6 @@ import type { NextFunction, Request, Response } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerEmailAuthRoutes } from "./emailAuth";
-import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -25,9 +24,6 @@ async function startServer() {
   app.use("/api/trpc", rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   registerStorageProxy(app);
-  app.get("/api/platform/config.js", (_req, res) => {
-    res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
-  });
   registerEmailAuthRoutes(app);
   // tRPC API
   app.use(
