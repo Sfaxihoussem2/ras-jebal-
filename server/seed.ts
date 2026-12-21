@@ -14,8 +14,8 @@ async function run() {
   for (let i = 0; i < data.businesses.length; i++) {
     const row = data.businesses[i] as Record<string, string>;
     await db.insert(businesses).values({
-      externalId: safe(row.ID), slug: uniqueSlug(safe(row.Nom), i), name: safe(row.Nom), category: safe(row.Catégorie), subcategory: safe(row["Sous-catégorie"]), description: safe(row.Description), address: safe(row.Adresse), gps: safe(row.GPS), phone: safe(row["Téléphone"]), whatsapp: safe(row.WhatsApp), facebook: safe(row.Facebook), instagram: safe(row.Instagram), tiktok: safe(row.TikTok), website: safe(row["Site web"]), hours: safe(row.Horaires), services: safe(row.Services), products: safe(row.Produits), prices: safe(row.Prix), cataloguesPromotions: safe(row["Catalogue / promotions"]), deliveryPayment: safe(row["Livraison / paiement"]), source: safe(row.Source), verification: safe(row.Vérification), verifiedAt: safe(row["Date de vérification"]),
-    }).onDuplicateKeyUpdate({ set: { name: safe(row.Nom), category: safe(row.Catégorie), description: safe(row.Description), address: safe(row.Adresse), phone: safe(row["Téléphone"]), source: safe(row.Source), verification: safe(row.Vérification), verifiedAt: safe(row["Date de vérification"]) } });
+      externalId: safe(row.ID), slug: uniqueSlug(safe(row.Nom), i), name: safe(row.Nom), category: safe(row.Catégorie), subcategory: safe(row["Sous-catégorie"]), description: safe(row.Description), address: safe(row.Adresse), gps: safe(row.GPS), phone: safe(row["Téléphone"]), whatsapp: safe(row.WhatsApp), facebook: safe(row.Facebook), instagram: safe(row.Instagram), tiktok: safe(row.TikTok), website: safe(row["Site web"]), logoUrl: row.Logo && row.Logo !== missing ? row.Logo : null, hours: safe(row.Horaires), services: safe(row.Services), products: safe(row.Produits), prices: safe(row.Prix), cataloguesPromotions: safe(row["Catalogue / promotions"]), deliveryPayment: safe(row["Livraison / paiement"]), source: safe(row.Source), verification: safe(row.Vérification), verifiedAt: safe(row["Date de vérification"]),
+    }).onDuplicateKeyUpdate({ set: { name: safe(row.Nom), category: safe(row.Catégorie), description: safe(row.Description), address: safe(row.Adresse), phone: safe(row["Téléphone"]), source: safe(row.Source), verification: safe(row.Vérification), verifiedAt: safe(row["Date de vérification"]), ...(row.Logo && row.Logo !== missing ? { logoUrl: row.Logo } : {}) } });
   }
   const counts = new Map<string, number>();
   for (const row of data.businesses as Record<string, string>[]) counts.set(row.Catégorie, (counts.get(row.Catégorie) ?? 0) + 1);
@@ -33,7 +33,8 @@ async function run() {
   for (const row of data.catalogues as Record<string, string>[]) {
     await db.insert(catalogues).values({ externalId: safe(row.ID), businessName: safe(row.Commerce), category: safe(row.Catégorie), type: safe(row.Type), description: safe(row.Description), source: safe(row["Lien source"]), checkedAt: safe(row["Date de vérification"]), status: safe(row.Statut) }).onDuplicateKeyUpdate({ set: { description: safe(row.Description), source: safe(row["Lien source"]), checkedAt: safe(row["Date de vérification"]) } });
   }
-  console.log(JSON.stringify({ ok: true, businesses: data.businesses.length, products: data.products.length, services: data.services.length, catalogues: data.catalogues.length }));
+
+  console.log(JSON.stringify({ ok: true, businesses: data.businesses.length, products: data.products.length, services: data.services.length, catalogues: data.catalogues.length, matchedOfficialLogos }));
   process.exit(0);
 }
 run().catch(error => { console.error(error); process.exit(1); });

@@ -1,4 +1,4 @@
-export const COOKIE_NAME = "webdev_app_session";
+export const COOKIE_NAME = "ras_jebel_session";
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 8;
 export const AXIOS_TIMEOUT_MS = 30_000;
 export const UNAUTHED_ERR_MSG = 'Please login (10001)';
@@ -35,3 +35,9 @@ export const decodeOAuthState = (state: string): OAuthState => {
   }
   return { redirectUri: decoded };
 };
+
+/** Rôles de la plateforme. `admin` est le super administrateur (gère aussi les rôles). */
+export const ROLES = ["user", "pro", "moderator", "admin"] as const;
+export type Role = (typeof ROLES)[number];
+export const ROLE_LABELS: Record<Role, string> = { user: "Utilisateur", pro: "Professionnel", moderator: "Modérateur", admin: "Super administrateur" };
+export const isStaffRole = (role: string | null | undefined) => role === "moderator" || role === "admin";

@@ -2,6 +2,7 @@ import { Compass, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { localizeCategory } from "@/lib/i18n";
 import {
   DataNotice,
   Footer,
@@ -20,7 +21,9 @@ export default function Marketplace() {
 
   const [q, setQ] = useState(urlQ);
   const [category, setCategory] = useState(urlCategory);
-  const [sort, setSort] = useState<"relevance" | "name" | "store">("relevance");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState<"relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest">("relevance");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -47,6 +50,8 @@ export default function Marketplace() {
     q: q || undefined,
     category: category === "all" ? undefined : category,
     sort,
+    minPrice: minPrice ? Number(minPrice) : undefined,
+    maxPrice: maxPrice ? Number(maxPrice) : undefined,
     page,
     pageSize: 12,
   });
@@ -67,18 +72,18 @@ export default function Marketplace() {
           <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#dee2d6] pb-10 md:flex-row md:items-end">
             <div>
               <span className="inline-flex items-center px-[16px] py-[6px] mb-4 rounded-full border border-[#0c1514] text-[13px] font-medium text-[#0c1514]">
-                Ras Jebel marketplace
+                {t.marketplaceEyebrow}
               </span>
               <h1 className="text-4xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl lg:text-[54px] leading-tight">
-                Les produits près de vous
+                {t.marketplaceTitle}
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-[#5e6670]">
-                Un catalogue local avec les prix, marques, marchands et dates de vérification lorsqu’ils ont été publiés.
+                {t.marketplaceDesc}
               </p>
             </div>
             <div className="rounded-full border border-[#fcb07e] bg-[#fee7d4]/60 px-5 py-2.5 text-sm font-bold text-[#0c1514] shrink-0">
               <Sparkles className="me-2 inline text-[#ff6b35]" size={15} />
-              Prix et stock non inventés
+              {t.noInventedPrices}
             </div>
           </div>
 
@@ -89,10 +94,12 @@ export default function Marketplace() {
                 <span className="size-8 rounded-[10px] bg-[#ff6b35] text-white grid place-items-center">
                   <SlidersHorizontal size={15} />
                 </span>
-                <span>Affiner</span>
+                <span>{t.refine}</span>
               </div>
 
-              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Recherche</label>
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">
+                {t.searchLabel}
+              </label>
               <div className="relative mb-5">
                 <Search
                   size={15}
@@ -104,12 +111,14 @@ export default function Marketplace() {
                     setQ(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full rounded-[12px] border border-[#dee2d6] bg-white px-9 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
-                  placeholder="Produit, marque, magasin"
+                  className="w-full rounded-[12px] border border-[#dee2d6] bg-white ps-9 pe-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
+                  placeholder={t.productSearchPlaceholder}
                 />
               </div>
 
-              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">Catégorie</label>
+              <label className="block text-xs font-bold text-[#5e6670] mb-1.5">
+                {t.categoryLabel}
+              </label>
               <select
                 value={selectedCategoryValue}
                 onChange={(e) => {
@@ -118,41 +127,52 @@ export default function Marketplace() {
                 }}
                 className="w-full rounded-[12px] border border-[#dee2d6] bg-white px-3 py-2.5 text-sm text-[#0c1514] outline-none focus:border-[#004e89]"
               >
-                <option value="all">Toutes les catégories</option>
+                <option value="all">{t.allCategories}</option>
                 {(categories.data?.items ?? []).map((item) => (
                   <option key={item.id} value={item.name}>
-                    {item.name}
+                    {localizeCategory(item.name, locale)}
                   </option>
                 ))}
               </select>
 
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <label className="text-xs font-bold text-[#5e6670]">Min TND<input type="number" min="0" step="0.001" value={minPrice} onChange={(e) => { setMinPrice(e.target.value); setPage(1); }} className="mt-1 w-full rounded-[12px] border border-[#dee2d6] bg-white px-2 py-2 text-sm" /></label>
+                <label className="text-xs font-bold text-[#5e6670]">Max TND<input type="number" min="0" step="0.001" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }} className="mt-1 w-full rounded-[12px] border border-[#dee2d6] bg-white px-2 py-2 text-sm" /></label>
+              </div>
+
               <div className="mt-6 rounded-[14px] bg-white border border-[#dee2d6] p-3.5 text-xs leading-5 text-[#5e6670]">
-                Les cartes reprennent les informations publiques et leurs sources. Une image absente n’est pas remplacée par une photo générique de produit.
+                {t.disclaimerText}
               </div>
             </aside>
 
             <section>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <SectionHeading title={`${products.data?.total ?? 0} produits recensés`} link="" />
+                <SectionHeading
+                  title={`${products.data?.total ?? 0} ${t.productsListed}`}
+                  link=""
+                />
                 <select
                   value={sort}
                   onChange={(e) => {
-                    setSort(e.target.value as "relevance" | "name" | "store");
+                    setSort(e.target.value as "relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest");
                     setPage(1);
                   }}
-                  aria-label="Trier les produits"
+                  aria-label={t.sortLabel}
                   className="rounded-full border border-[#dee2d6] bg-[#f3f8f2] px-4 py-2 text-xs font-bold text-[#0c1514] outline-none focus:border-[#004e89]"
                 >
-                  <option value="relevance">Pertinence</option>
-                  <option value="name">Nom (A → Z)</option>
-                  <option value="store">Marchand</option>
+                  <option value="relevance">{t.sortRelevance}</option>
+                  <option value="name">{t.sortName}</option>
+                  <option value="store">{t.sortStore}</option>
+                  <option value="priceAsc">Prix croissant</option>
+                  <option value="priceDesc">Prix décroissant</option>
+                  <option value="newest">Nouveautés</option>
                 </select>
               </div>
 
               {products.data?.items.length ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {products.data.items.map((item) => (
-                    <ProductCard key={item.id} item={item} t={t} />
+                    <ProductCard key={item.id} item={item} t={t} locale={locale} />
                   ))}
                 </div>
               ) : (
@@ -163,9 +183,9 @@ export default function Marketplace() {
                       {q && (
                         <Link
                           href={`/commerces?q=${encodeURIComponent(q)}`}
-                          className="mt-3 inline-flex items-center gap-2 h-[44px] px-6 rounded-full bg-[#004e89] text-white font-bold text-sm"
+                          className="mt-3 inline-flex items-center gap-2 h-[44px] px-6 rounded-full bg-[#004e89] !text-white font-bold text-sm"
                         >
-                          <Compass size={16} /> Chercher "{q}" dans les commerces
+                          <Compass size={16} /> {t.searchInBusinesses}: "{q}"
                         </Link>
                       )}
                     </div>
@@ -175,7 +195,7 @@ export default function Marketplace() {
 
               <div className="mt-10 flex items-center justify-between border-t border-[#dee2d6] pt-6">
                 <p className="text-sm text-[#5e6670]">
-                  Page {page} / {totalPages}
+                  {t.pageLabel} {page} / {totalPages}
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -184,7 +204,7 @@ export default function Marketplace() {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
                   >
-                    Précédent
+                    {t.previous}
                   </button>
                   <button
                     type="button"
@@ -192,7 +212,7 @@ export default function Marketplace() {
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
                   >
-                    Suivant
+                    {t.next}
                   </button>
                 </div>
               </div>
@@ -201,7 +221,7 @@ export default function Marketplace() {
         </div>
       </main>
 
-      <Footer t={t} />
+      <Footer t={t} locale={locale} />
     </div>
   );
 }

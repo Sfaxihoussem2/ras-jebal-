@@ -1,0 +1,89 @@
+{
+  "report_date": "2026-12-08",
+  "period": {
+    "from": "2026-08-01",
+    "to": "2026-12-08"
+  },
+  "area": "Ras Jebel et environs proches vérifiés publiquement",
+  "collection_status": "completed_public_sources_only",
+  "announcements_included": 10,
+  "announcements_by_source": {
+    "EDF Immobilière Ras Jebel": 4,
+    "Tunisie-Annonce": 5,
+    "Cava.tn": 1
+  },
+  "agencies_included": 3,
+  "duplicates_detected": 0,
+  "duplicates_method": [
+    "source URL",
+    "reference",
+    "description",
+    "price",
+    "surface",
+    "locality"
+  ],
+  "missing_or_unverified_fields": [
+    "prix absent pour EDF-2737, EDF-2692, EDF-2652, EDF-2494 et CAVA-1015416",
+    "coordonnées GPS absentes pour toutes les fiches",
+    "téléphones et identités de propriétaires non publiquement vérifiés",
+    "URLs d’images directes absentes des pages extraites",
+    "logos officiels non récupérés"
+  ],
+  "excluded_results": [
+    "Tayara: résultats consultés mais hors Ras Jebel et environs proches",
+    "Cava.tn: autres annonces hors zone exclues",
+    "Facebook Marketplace: annonce publique trouvée hors Tunisie, exclue",
+    "Mubawab: dates de publication non vérifiables pour la période, aucune annonce incluse",
+    "Agence Immobilière Letaief: groupe Facebook non accessible publiquement et aucune annonce de la période vérifiable"
+  ],
+  "sources_consulted": [
+    {
+      "name": "EDF Immobilière Ras Jebel",
+      "url": "https://www.facebook.com/profile.php?id=100076183778342",
+      "status": "public_accessible",
+      "included": 4
+    },
+    {
+      "name": "Agence Immobilière Letaief",
+      "url": "https://www.facebook.com/groups/1713199785880406",
+      "status": "login_required_or_inaccessible",
+      "included": 0
+    },
+    {
+      "name": "Tayara",
+      "url": "https://www.tayara.tn/",
+      "status": "public_accessible_but_results_outside_area",
+      "included": 0
+    },
+    {
+      "name": "Mubawab Tunisie",
+      "url": "https://www.mubawab.tn/",
+      "status": "public_accessible_but_period_unverifiable",
+      "included": 0
+    },
+    {
+      "name": "Cava.tn",
+      "url": "https://www.cava.tn/",
+      "status": "public_accessible",
+      "included": 1
+    },
+    {
+      "name": "Facebook Marketplace public",
+      "url": "https://www.facebook.com/marketplace/",
+      "status": "partial_public_access_but_result_outside_area",
+      "included": 0
+    },
+    {
+      "name": "Autres résultats web publics / Tunisie-Annonce",
+      "url": "http://www.tunisie-annonce.com/AnnoncesImmobilier.asp?rech_cod_loc=1041114",
+      "status": "public_accessible",
+      "included": 5
+    }
+  ],
+  "verification_note": "Les annonces doivent rester pending_verification jusqu’à validation par l’administrateur.",
+  "images_total_urls": 53,
+  "images_downloaded": 22,
+  "images_link_only": 31,
+  "public_contacts_enriched": 10,
+  "contact_note": "Les noms et numéros sont ceux affichés publiquement par les pages sources; ils doivent être revérifiés avant publication."
+}

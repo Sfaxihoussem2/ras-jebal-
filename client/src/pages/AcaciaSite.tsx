@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { FormEvent, useState } from "react";
+import { Link, useRoute } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { 
   ArrowLeft, 
   Coffee, 
@@ -251,7 +253,32 @@ const CATEGORIES = [
   { id: "brunch", label: "Petit-Déjeuner & Brunch", icon: Sparkles },
 ];
 
+function ReservationForm({ businessId }: { businessId?: number }) {
+  const auth = useAuth();
+  const mutation = trpc.reservations.create.useMutation();
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!businessId) return;
+    const form = new FormData(event.currentTarget);
+    mutation.mutate({ businessId, customerName: String(form.get("customerName")), customerPhone: String(form.get("customerPhone")), reservationDate: String(form.get("reservationDate")), reservationTime: String(form.get("reservationTime")), numberOfPeople: Number(form.get("numberOfPeople")), customerNotes: String(form.get("customerNotes") || "") }, { onSuccess: result => { setSubmitted(result.reservationReference); event.currentTarget.reset(); } });
+  };
+  if (submitted) return <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900"><strong>Demande envoyée.</strong><p className="mt-2 text-sm">Référence : {submitted}. Votre demande est en attente de validation par un modérateur.</p></div>;
+  return <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm">
+    <h3 className="text-xl font-bold text-[#E4C586]">Demander une réservation</h3>
+    <p className="text-sm text-white/70">La demande sera confirmée uniquement après examen par un modérateur.</p>
+    {!auth.isAuthenticated && <p className="rounded-lg bg-amber-100/15 p-3 text-sm text-amber-100">Connectez-vous pour suivre votre réservation dans votre compte.</p>}
+    <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1 text-sm">Nom complet<input required name="customerName" minLength={2} maxLength={160} className="h-11 rounded-lg px-3 text-slate-900" /></label><label className="grid gap-1 text-sm">Téléphone<input required name="customerPhone" pattern="\+?[0-9 ()-]{8,20}" className="h-11 rounded-lg px-3 text-slate-900" /></label><label className="grid gap-1 text-sm">Date<input required type="date" name="reservationDate" min={today} className="h-11 rounded-lg px-3 text-slate-900" /></label><label className="grid gap-1 text-sm">Heure<input required type="time" name="reservationTime" className="h-11 rounded-lg px-3 text-slate-900" /></label><label className="grid gap-1 text-sm">Nombre de personnes<input required type="number" name="numberOfPeople" min="1" max="100" step="1" className="h-11 rounded-lg px-3 text-slate-900" /></label></div>
+    <label className="grid gap-1 text-sm">Notes ou demandes particulières<textarea name="customerNotes" maxLength={2000} className="min-h-24 rounded-lg p-3 text-slate-900" /></label>
+    {mutation.error && <p className="text-sm text-rose-200">{mutation.error.message}</p>}
+    <button disabled={mutation.isPending || !businessId || !auth.isAuthenticated} className="h-11 rounded-lg bg-[#E4C586] px-5 font-extrabold text-[#16332A] disabled:opacity-60">{mutation.isPending ? "Envoi…" : auth.isAuthenticated ? "Envoyer la demande" : "Connectez-vous pour réserver"}</button>
+  </form>;
+}
+
 export default function AcaciaSite() {
+  const [, params] = useRoute("/commerces/:slug/site");
+  const businessQuery = trpc.catalog.businessBySlug.useQuery({ slug: params?.slug ?? "" }, { enabled: Boolean(params?.slug) });
   const [activeCategory, setActiveCategory] = useState<string>("tous");
 
   const filteredItems = activeCategory === "tous"
@@ -503,6 +530,10 @@ export default function AcaciaSite() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section id="reservation" className="bg-[#16332A] py-16 text-white">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6"><ReservationForm businessId={businessQuery.data?.business.id} /></div>
       </section>
 
       {/* Informations & Contact */}
