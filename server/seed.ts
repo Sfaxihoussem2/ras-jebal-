@@ -34,24 +34,6 @@ async function run() {
     await db.insert(catalogues).values({ externalId: safe(row.ID), businessName: safe(row.Commerce), category: safe(row.Catégorie), type: safe(row.Type), description: safe(row.Description), source: safe(row["Lien source"]), checkedAt: safe(row["Date de vérification"]), status: safe(row.Statut) }).onDuplicateKeyUpdate({ set: { description: safe(row.Description), source: safe(row["Lien source"]), checkedAt: safe(row["Date de vérification"]) } });
   }
 
-  // Apply only verified, official logos when the normalized business name matches exactly.
-  // Missing or ambiguous logos are intentionally left unchanged.
-  const officialLogoMatches: Record<string, string> = {
-    "acacia cafe restaurant": "/acacia-logo.jpg",
-    "el mazraa ras jebel": "https://www.tunisiaexport.tn/sites/default/files/2024-11/Logo%20ElMazeraa%20fr%20-%20Bilel%20Rezgui_page-0001.jpg",
-    "carrefour market ras jebel": "https://staging.carrefour.tn/carrefour-static/icons/carrefour_maskable_512.png",
-  };
-  const normalizeBusinessName = (value: string) =>
-    value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
-  const existingBusinesses = await db.select({ id: businesses.id, name: businesses.name }).from(businesses);
-  let matchedOfficialLogos = 0;
-  for (const business of existingBusinesses) {
-    const logoUrl = officialLogoMatches[normalizeBusinessName(business.name)];
-    if (!logoUrl) continue;
-    await db.update(businesses).set({ logoUrl }).where(eq(businesses.id, business.id));
-    matchedOfficialLogos++;
-  }
   console.log(JSON.stringify({ ok: true, businesses: data.businesses.length, products: data.products.length, services: data.services.length, catalogues: data.catalogues.length, matchedOfficialLogos }));
   process.exit(0);
 }
