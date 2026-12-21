@@ -8,6 +8,7 @@ import { trpc } from "@/lib/trpc";
 import { tr, verticalByKey } from "@/lib/verticals";
 import { BookingOrRequest } from "@/components/BookingWidget";
 import { Reviews } from "@/components/Reviews";
+import { QueueCard } from "@/pages/salon/QueueCard";
 import { RequestForm } from "./RequestForm";
 import { Empty, Hero, Shell, btnGhost, btnPrimary, card, formatDate, inputCls, whatsappUrl } from "./shared";
 
@@ -59,7 +60,7 @@ export function VerticalDetail({ vkey, pattern }: { vkey: string; pattern: strin
                   {reportOpen && <form className="mt-3 grid gap-2" onSubmit={ev => { ev.preventDefault(); report.mutate({ entryId: e.id, reason }); setReportOpen(false); setReason(""); }}><textarea required minLength={10} value={reason} onChange={x => setReason(x.target.value)} className={`${inputCls} min-h-20 py-2`} placeholder={tr(["Motif du signalement (10 caractères min.)", "سبب الإبلاغ", "Reason (min. 10 characters)"], locale)} /><button className={`${btnPrimary} bg-rose-700`}>{tr(["Envoyer", "إرسال", "Send"], locale)}</button></form>}
                 </div>
               </section>
-              <aside>{v.request && (["salons", "barbers", "doctors"].includes(v.key) ? <BookingOrRequest entry={e} locale={locale} fallback={v.request} /> : <RequestForm config={v.request} entryId={e.id} targetTitle={e.title} targetWhatsapp={e.contactWhatsapp || e.contactPhone} locale={locale} />)}{isEvent && null}</aside>
+              <aside>{["salons", "barbers"].includes(v.key) && <QueueCard slug={e.slug} locale={locale} />}{v.request && (["salons", "barbers", "doctors"].includes(v.key) ? <BookingOrRequest entry={e} locale={locale} fallback={v.request} /> : <RequestForm config={v.request} entryId={e.id} targetTitle={e.title} targetWhatsapp={e.contactWhatsapp || e.contactPhone} locale={locale} />)}{isEvent && null}</aside>
             </div>
           </>
         );

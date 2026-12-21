@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { appointments, bookingDaysOff, bookingHours, bookingServices, bookingSettings, directoryEntries } from "../drizzle/schema";
 import { getDb } from "./db";
 import { fireAndForget, notifyUser } from "./notify";
+import { appointmentsAllowed } from "./salonQueue";
 
 export const BOOKABLE_VERTICALS = ["salons", "barbers", "doctors"] as const;
 const ACTIVE = ["pending", "confirmed"] as const;
@@ -66,13 +67,13 @@ async function loadSetup(entryId: number) {
 }
 
 export async function getBookingConfig(entryId: number) {
-  const { settings, services, hours } = await loadSetup(entryId);
+  const { db, settings, services, hours } = await loadSetup(entryId);
   const active = services.filter(s => s.active);
   return {
     today: tunisNow().date,
     settings,
     services: active.map(s => ({ id: s.id, name: s.name, durationMin: s.durationMin, priceLabel: s.priceLabel })),
-    bookable: active.length > 0 && hours.length > 0,
+    bookable: active.length > 0 && hours.length > 0 && (await appointmentsAllowed(db, entryId)),
   };
 }
 
@@ -120,6 +121,7 @@ export async function createAppointment(userId: number | null, input: { entryId:
     // Verrou sur la fiche : deux clients ne peuvent pas réserver le même créneau en même temps.
     const entry = (await tx.select().from(directoryEntries).where(and(eq(directoryEntries.id, input.entryId), eq(directoryEntries.status, "approved"))).limit(1).for("update"))[0];
     if (!entry) throw new TRPCError({ code: "NOT_FOUND", message: "Fiche introuvable" });
+    if (!(await appointmentsAllowed(tx, entry.id))) throw new TRPCError({ code: "CONFLICT", message: "Ce salon fonctionne sans rendez-vous : prenez un ticket." });
     const [settingsRow, services, hours, daysOff] = await Promise.all([
       tx.select().from(bookingSettings).where(eq(bookingSettings.entryId, entry.id)).limit(1),
       tx.select().from(bookingServices).where(eq(bookingServices.entryId, entry.id)),

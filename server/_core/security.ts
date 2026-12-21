@@ -37,6 +37,11 @@ export function rateLimit(options: {
   };
 }
 
+/** Lectures répétées de la file d'attente d'un salon (page client, ticket, écran TV, comptoir). */
+export function isQueueRead(req: Pick<Request, "method" | "path">) {
+  return req.method === "GET" && /^\/salon\.(page|ticket|board|queue)((,|%2C)salon\.(page|ticket|board|queue))*$/i.test(req.path);
+}
+
 export function securityHeaders(_req: Request, res: Response, next: NextFunction) {
   const isDevelopment = process.env.NODE_ENV !== "production";
   const scriptSources = isDevelopment ? "'self' 'unsafe-inline' https:" : "'self' https:";

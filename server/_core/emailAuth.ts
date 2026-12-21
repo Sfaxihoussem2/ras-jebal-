@@ -28,7 +28,7 @@ function deriveKey(password: string, salt: Buffer, keyLength: number, options?: 
   });
 }
 
-async function hashPassword(password: string) {
+export async function hashPassword(password: string) {
   const salt = randomBytes(16);
   const derived = await deriveKey(password, salt, 64);
   return `scrypt:16384:8:1:${salt.toString("hex")}:${derived.toString("hex")}`;

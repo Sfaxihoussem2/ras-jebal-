@@ -35,7 +35,7 @@ export function AdminHome() {
             <>
               <div className="mt-6 flex flex-wrap gap-3">
                 {tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#004e89] !text-white" : ""}`}>{l}</button>)}
-                {auth.user?.role === "admin" && <><Link href="/admin/commercants" className={btnGhost}>Commerçants</Link><Link href="/admin/utilisateurs" className={btnGhost}>Utilisateurs et rôles</Link></>}<Link href="/admin/donnees" className={btnGhost}>Données pratiques</Link><Link href="/admin/actualites" className={btnGhost}>Actualités</Link><Link href="/admin/projets" className={btnGhost}>Projets</Link><Link href="/admin/reservations" className={btnGhost}>Réservations</Link>
+                {auth.user?.role === "admin" && <><Link href="/admin/commercants" className={btnGhost}>Commerçants</Link><Link href="/admin/utilisateurs" className={btnGhost}>Utilisateurs et rôles</Link><Link href="/admin/noms-commerces" className={btnGhost}>Noms des commerces</Link></>}<Link href="/admin/donnees" className={btnGhost}>Données pratiques</Link><Link href="/admin/actualites" className={btnGhost}>Actualités</Link><Link href="/admin/projets" className={btnGhost}>Projets</Link><Link href="/admin/reservations" className={btnGhost}>Réservations</Link>
               </div>
               {channels.data && <p role="note" className="mt-4 rounded-xl border bg-white p-3 text-sm"><strong>Canaux de notification :</strong> application ✓ · push {channels.data.push ? "✓" : "✗ (VAPID_*)"} · e-mail {channels.data.email ? "✓" : "✗ (RESEND_API_KEY, MAIL_FROM, PUBLIC_BASE_URL)"} · SMS {channels.data.sms ? "✓" : "✗ (TWILIO_*, PUBLIC_BASE_URL)"}</p>}
               <div className="mt-6 grid gap-4">

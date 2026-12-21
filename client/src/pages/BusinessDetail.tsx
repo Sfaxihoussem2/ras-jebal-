@@ -3,9 +3,11 @@ import { useEffect } from "react";
 import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { useBusinessName } from "@/lib/businessName";
 import { localizeCategory, localizeField } from "@/lib/i18n";
 import { Footer, Header, ProductCard, ServiceCard, useLocale } from "@/components/marketplace";
 import { getRestaurantMedia } from "@/lib/restaurantMedia";
+import { BusinessQueue } from "@/pages/salon/QueueCard";
 
 const BUSINESS_LOGOS: Record<string, string> = {
   "acacia-cafe-restaurant-67": "/acacia-logo.jpg",
@@ -23,6 +25,7 @@ export default function BusinessDetail() {
     { enabled: Boolean(params?.slug) }
   );
   const track = trpc.pro.track.useMutation();
+  const nameOf = useBusinessName(locale);
   const businessId = result.data?.business.id;
   useEffect(() => { if (businessId) track.mutate({ businessId, type: "view" }); }, [businessId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -30,6 +33,7 @@ export default function BusinessDetail() {
   if (!result.data) return <NotFound locale={locale} setLocale={setLocale} t={t} />;
 
   const { business, products, services, catalogues } = result.data;
+  const displayName = nameOf(business.name);
   const restaurantMedia = getRestaurantMedia(business.name);
   const verified = business.verification?.toLowerCase().includes("confirm");
   const source = business.source?.split("; ")[0];
@@ -64,15 +68,15 @@ export default function BusinessDetail() {
           {coverSrc ? (
             <section className="detail-cover-with-image">
               <div className="detail-cover-bg">
-                <img src={coverSrc} alt={business.name} />
+                <img src={coverSrc} alt={displayName} />
               </div>
               <div className="detail-cover-overlay">
                 <div className="flex flex-col gap-6 md:flex-row md:items-end">
                   {logoSrc ? (
-                    <img src={logoSrc} alt={business.name} className="business-logo-img" />
+                    <img src={logoSrc} alt={displayName} className="business-logo-img" />
                   ) : (
                     <div className="business-initials !h-24 !w-24 !rounded-3xl !text-2xl">
-                      {business.name.slice(0, 2).toUpperCase()}
+                      {displayName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
@@ -85,7 +89,7 @@ export default function BusinessDetail() {
                       )}
                     </div>
                     <h1 className="text-3xl font-extrabold tracking-tight text-white md:text-5xl">
-                      {business.name}
+                      {displayName}
                     </h1>
                     <p className="mt-3 max-w-3xl leading-7 text-white/80">{descriptionLabel}</p>
                   </div>
@@ -136,10 +140,10 @@ export default function BusinessDetail() {
             <section className="detail-cover">
               <div className="flex flex-col gap-6 md:flex-row md:items-end">
                 {logoSrc ? (
-                  <img src={logoSrc} alt={business.name} className="business-logo-img" />
+                  <img src={logoSrc} alt={displayName} className="business-logo-img" />
                 ) : (
                   <div className="business-initials !h-24 !w-24 !rounded-3xl !text-2xl">
-                    {business.name.slice(0, 2).toUpperCase()}
+                    {displayName.slice(0, 2).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
@@ -152,7 +156,7 @@ export default function BusinessDetail() {
                     )}
                   </div>
                   <h1 className="text-3xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl">
-                    {business.name}
+                    {displayName}
                   </h1>
                   <p className="mt-3 max-w-3xl leading-7 text-[#5e6670]">{descriptionLabel}</p>
                 </div>
@@ -198,12 +202,12 @@ export default function BusinessDetail() {
           )}
 
           {restaurantMedia?.photos.length ? (
-            <section className="restaurant-gallery" aria-label={business.name}>
+            <section className="restaurant-gallery" aria-label={displayName}>
               {restaurantMedia.photos.map((photo, index) => (
                 <img
                   key={photo}
                   src={photo}
-                  alt={`${business.name} — ${index + 1}`}
+                  alt={`${displayName} — ${index + 1}`}
                   loading="lazy"
                 />
               ))}
@@ -339,6 +343,7 @@ export default function BusinessDetail() {
             </div>
 
             <aside className="space-y-4">
+              <BusinessQueue slug={business.slug} locale={locale} />
               <div className="map-card relative min-h-[250px]">
                 {business.gps !== "Non trouvé" && (
                   <div className="absolute start-[45%] top-[35%] map-pin">

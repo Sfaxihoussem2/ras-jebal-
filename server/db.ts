@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, like, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, businesses, cartItems, carts, catalogues, categories, listings, merchantRegistrations, newsSubmissions, newsletterSubscriptions, notifications, offers, orderItems, orders, prayerNotificationClaims, prayerSubscriptions, products, projectFavorites, projectReports, projects, reports, reservationActions, reservations, services, users } from "../drizzle/schema";
 import { createHash, randomUUID } from "node:crypto";
 import { ENV } from "./_core/env";
+import { idsMatchingNames } from "./businessNames";
 import type { LocalNewsItem } from "@shared/rasJebelTypes";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -136,7 +137,7 @@ export async function getBusinesses(input: { q?: string; category?: string; veri
   const filters = [];
   if (input.q) {
     const q = `%${input.q}%`;
-    filters.push(or(like(businesses.name, q), like(businesses.category, q), like(businesses.subcategory, q), like(businesses.address, q), like(businesses.description, q)));
+    filters.push(or(inArray(businesses.id, await idsMatchingNames(q)), like(businesses.name, q), like(businesses.category, q), like(businesses.subcategory, q), like(businesses.address, q), like(businesses.description, q)));
   }
   if (input.category && input.category !== "all") {
     const catTerm = `%${input.category.trim()}%`;
@@ -751,8 +752,9 @@ export async function getCatalogues(input: { q?: string; page: number; pageSize:
 export async function globalSearch(q: string) {
   const db = await getDb(); if (!db || !q.trim()) return { available: Boolean(db), businesses: [], products: [], services: [] };
   const term = `%${q.trim()}%`;
+  const nameIds = await idsMatchingNames(term);
   const [businessResults, productResults, serviceResults] = await Promise.all([
-    db.select().from(businesses).where(or(like(businesses.name, term), like(businesses.category, term), like(businesses.address, term))).limit(5),
+    db.select().from(businesses).where(or(inArray(businesses.id, nameIds), like(businesses.name, term), like(businesses.category, term), like(businesses.address, term))).limit(5),
     db.select().from(products).where(or(like(products.name, term), like(products.brand, term), like(products.storeName, term))).limit(5),
     db.select().from(services).where(or(like(services.name, term), like(services.businessName, term))).limit(5),
   ]);

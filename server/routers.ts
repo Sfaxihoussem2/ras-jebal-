@@ -76,6 +76,8 @@ import * as notify from "./notify";
 import * as roles from "./roles";
 import * as booking from "./booking";
 import * as community from "./community";
+import * as businessNames from "./businessNames";
+import { salonRouter } from "./salonRouter";
 import { ROLES } from "@shared/const";
 import { TRPCError } from "@trpc/server";
 
@@ -120,6 +122,7 @@ export const appRouter = router({
     }),
   }),
   catalog: router({
+    names: publicProcedure.query(() => businessNames.publicNames()),
     stats: publicProcedure.query(() => getCatalogStats()),
     categories: publicProcedure.query(() => getCategories()),
     businesses: publicProcedure
@@ -380,6 +383,12 @@ export const appRouter = router({
     addDayOff: protectedProcedure.input(z.object({ entryId: z.number().int().positive(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), reason: z.string().trim().max(160).optional() })).mutation(({ ctx, input }) => booking.addDayOff(ctx.user.id, ctx.user.role, input.entryId, input.date, input.reason)),
     removeDayOff: protectedProcedure.input(z.object({ entryId: z.number().int().positive(), id: z.number().int().positive() })).mutation(({ ctx, input }) => booking.removeDayOff(ctx.user.id, ctx.user.role, input.entryId, input.id)),
   }),
+  names: router({
+    list: adminProcedure.query(() => businessNames.listNames()),
+    save: adminProcedure.input(z.object({ items: z.array(z.object({ id: z.number().int().positive(), fr: z.string().trim().min(1).max(255), ar: z.string().trim().min(1).max(255), en: z.string().trim().min(1).max(255) })).min(1).max(50) })).mutation(({ input }) => businessNames.saveNames(input.items)),
+    reset: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => businessNames.resetNames(input.id)),
+  }),
+  salon: salonRouter,
   reviews: router({
     list: publicProcedure.input(z.object({ entryId: z.number().int().positive() })).query(({ input }) => community.listReviews(input.entryId)),
     mine: protectedProcedure.input(z.object({ entryId: z.number().int().positive() })).query(({ ctx, input }) => community.myReview(ctx.user.id, input.entryId)),

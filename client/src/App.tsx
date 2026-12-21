@@ -33,9 +33,13 @@ import { ProDashboard, ProFiche, ProPremium } from "./pages/pro/Pro";
 import { AdminData, AdminHome } from "./pages/admin/Admin";
 import AdminMerchants from "./pages/admin/Merchants";
 import AdminUsers from "./pages/admin/Users";
+import AdminBusinessNames from "./pages/admin/BusinessNames";
 import { MyAppointments, ProAppointments, TrackAppointment } from "./pages/booking/Booking";
 import ProRequests from "./pages/pro/ProRequests";
 import ProMenu from "./pages/pro/ProMenu";
+import { SalonJoin, SalonTicket } from "./pages/salon/SalonClient";
+import { SalonTv } from "./pages/salon/SalonTv";
+import SalonPro from "./pages/salon/SalonPro";
 import { AlertConfirmPage, AlertUnsubscribePage, NotificationsPage } from "./pages/Notifications";
 import OfferDetail from "./pages/OfferDetail";
 import MerchantRegistration from "./pages/MerchantRegistration";
@@ -134,6 +138,9 @@ function Router() {
         <Route path="/beaute"><HubPage route="/beaute" /></Route>
         <Route path="/beaute/coiffure"><VerticalList vkey="salons" /></Route>
         <Route path="/beaute/barber"><VerticalList vkey="barbers" /></Route>
+        <Route path="/beaute/:slug/file" component={SalonJoin} />
+        <Route path="/beaute/:slug/ecran" component={SalonTv} />
+        <Route path="/ticket/:token" component={SalonTicket} />
         <Route path="/beaute/:slug/reserver"><BookingPage pattern="/beaute/:slug/reserver" /></Route>
         <Route path="/beaute/:slug"><VerticalDetail vkey="salons" pattern="/beaute/:slug" /></Route>
         <Route path="/sante"><HubPage route="/sante" /></Route>
@@ -155,6 +162,7 @@ function Router() {
         <Route path="/pro" component={ProDashboard} />
         <Route path="/pro/fiche" component={ProFiche} />
         <Route path="/pro/demandes" component={ProRequests} />
+        <Route path="/pro/salon/:tab?" component={SalonPro} />
         <Route path="/pro/menu" component={ProMenu} />
         <Route path="/pro/rendez-vous" component={ProAppointments} />
         <Route path="/compte/rendez-vous" component={MyAppointments} />
@@ -171,6 +179,7 @@ function Router() {
         <Route path="/admin/donnees" component={AdminData} />
         <Route path="/admin/commercants" component={AdminMerchants} />
         <Route path="/admin/utilisateurs" component={AdminUsers} />
+        <Route path="/admin/noms-commerces" component={AdminBusinessNames} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

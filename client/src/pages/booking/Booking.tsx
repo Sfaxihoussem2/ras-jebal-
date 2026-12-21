@@ -18,7 +18,7 @@ const badge = (s: string) => ({ pending: "bg-amber-100 text-amber-800", confirme
 type Service = { id?: number; name: string; durationMin: number; priceLabel: string; active: boolean };
 type Hour = { weekday: number; open: string; close: string };
 
-function Setup({ entryId, locale }: { entryId: number; locale: "ar" | "fr" | "en" }) {
+export function SetupForm({ entryId, locale }: { entryId: number; locale: "ar" | "fr" | "en" }) {
   const setup = trpc.booking.setup.useQuery({ entryId });
   const utils = trpc.useUtils();
   const save = trpc.booking.saveSetup.useMutation({ onSuccess: () => { toast.success(tr(["Configuration enregistrée", "تم الحفظ", "Saved"], locale)); utils.booking.setup.invalidate(); utils.booking.config.invalidate(); }, onError: e => toast.error(e.message) });
@@ -121,7 +121,7 @@ export function ProAppointments() {
                   {(entries.data?.length ?? 0) > 1 && <select value={entryId ?? ""} onChange={e => setSelected(Number(e.target.value))} className={`${inputCls} !w-auto`} aria-label="Fiche">{entries.data?.map((e: any) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>}
                   {(["agenda", "setup"] as const).map(k => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#004e89] !text-white" : ""}`}>{k === "agenda" ? tr(["Agenda", "الجدول", "Agenda"], locale) : tr(["Configuration", "الإعداد", "Setup"], locale)}</button>)}
                 </div>
-                {entryId && tab === "setup" && <div className="mt-6"><Setup entryId={entryId} locale={locale} /></div>}
+                {entryId && tab === "setup" && <div className="mt-6"><SetupForm entryId={entryId} locale={locale} /></div>}
                 {tab === "agenda" && (
                   <section className="mt-6 grid gap-5">
                     {Object.entries(byDay).map(([day, list]) => (

@@ -7,10 +7,11 @@ import { registerEmailAuthRoutes } from "./emailAuth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { enforceHttps, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
+import { enforceHttps, isQueueRead, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
 import { startPrayerPushScheduler } from "../prayerPush";
-import { startNotificationScheduler } from "../notify";
+import { fireAndForget, startNotificationScheduler } from "../notify";
 import { registerStorageProxy } from "./storageProxy";
+import { readMedia, sendDailyReports } from "../salonQueue";
 
 async function startServer() {
   const app = express();
@@ -22,7 +23,20 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "100kb", extended: true }));
   app.use(sameOriginForMutations);
   app.use("/api/auth", rateLimit({ limit: 10, windowMs: 15 * 60 * 1000, keyPrefix: "auth" }));
-  app.use("/api/trpc", rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" }));
+  // Dans un salon, la TV, le comptoir et tous les clients partagent la même adresse IP (Wi-Fi) :
+  // la lecture de la file a donc sa propre limite, plus large.
+  const apiLimit = rateLimit({ limit: 120, windowMs: 60 * 1000, keyPrefix: "trpc" });
+  const queueLimit = rateLimit({ limit: 1200, windowMs: 60 * 1000, keyPrefix: "salon" });
+  app.use("/api/trpc", (req, res, next) => (isQueueRead(req) ? queueLimit : apiLimit)(req, res, next));
+  app.get("/api/salon/media/:id", queueLimit, (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) { res.sendStatus(404); return; }
+    readMedia(id).then(media => {
+      if (!media) { res.sendStatus(404); return; }
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      res.type(media.mime).send(media.data);
+    }).catch(next);
+  });
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   registerStorageProxy(app);
   registerEmailAuthRoutes(app);
@@ -57,6 +71,7 @@ async function startServer() {
     console.log(`Server listening on port ${port}`);
     startPrayerPushScheduler();
     startNotificationScheduler();
+    setInterval(() => fireAndForget(sendDailyReports(), "salon reports"), 10 * 60_000).unref();
   });
 }
 

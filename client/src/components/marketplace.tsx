@@ -23,6 +23,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { BusinessName, useBusinessName } from "@/lib/businessName";
 import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -625,21 +626,22 @@ function SearchSuggestions({
   onClose?: () => void;
 }) {
   const [, setLocation] = useLocation();
+  const nameOf = useBusinessName(locale);
   if (!data) return null;
   const rows = [
     ...data.businesses.map((item) => ({
-      label: item.name,
+      label: nameOf(item.name),
       meta: localizeCategory(item.category, locale) || t.navBusinesses,
       path: `/commerces/${item.slug}`,
     })),
     ...data.products.map((item) => ({
       label: item.name,
-      meta: item.storeName || t.localProduct,
+      meta: nameOf(item.storeName) || t.localProduct,
       path: `/produits/${item.slug}`,
     })),
     ...data.services.map((item) => ({
       label: item.name,
-      meta: item.businessName || t.navServices,
+      meta: nameOf(item.businessName) || t.navServices,
       path: "/commerces",
     })),
   ].slice(0, 7);
@@ -770,6 +772,7 @@ export function BusinessCard({
   locale?: Locale;
   compact?: boolean;
 }) {
+  const displayName = useBusinessName(locale)(item.name);
   const verified = item.verification?.toLowerCase().includes("confirm");
   const media = getRestaurantMedia(item.name);
   const categoryLabel = localizeCategory(item.category, locale);
@@ -793,7 +796,7 @@ export function BusinessCard({
             <img
               className="absolute inset-0 size-full object-cover"
               src={media.cover || media.photos[0]}
-              alt={item.name}
+              alt={displayName}
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0c1514]/70 via-transparent to-transparent" />
@@ -801,7 +804,7 @@ export function BusinessCard({
         ) : (
           <div className="absolute inset-0 bg-[#1f3a5f] flex items-center justify-center">
             <span className="font-['Inter',sans-serif] font-black text-2xl text-white/90 tracking-tight px-4 text-center">
-              {item.name}
+              {displayName}
             </span>
           </div>
         )}
@@ -826,7 +829,7 @@ export function BusinessCard({
           {item.logoUrl ? (
             <img
               src={item.logoUrl}
-              alt={`Logo officiel de ${item.name}`}
+              alt={`Logo officiel de ${displayName}`}
               loading="lazy"
               className="size-12 shrink-0 rounded-xl border border-[#dee2d6] bg-white object-contain p-1.5"
               onError={(event) => { event.currentTarget.style.display = "none"; }}
@@ -834,7 +837,7 @@ export function BusinessCard({
           ) : null}
           <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
             <h3 className="font-bold text-[18px] leading-snug text-[#0c1514] line-clamp-2">
-              {item.name}
+              {displayName}
             </h3>
           {verified && (
             <span
@@ -874,7 +877,7 @@ export function BusinessCard({
           <GoogleMapsButton
             lat={parseCoordinates(item.gps)?.lat}
             lng={parseCoordinates(item.gps)?.lng}
-            query={`${item.name}, ${address}`}
+            query={`${displayName}, ${address}`}
             label="Maps"
             variant="outline"
             className="!h-[44px] !px-3"
@@ -942,7 +945,7 @@ export function ProductCard({
       {/* Content */}
       <div className="p-[20px] flex flex-col gap-[6px] flex-1">
         <p className="font-['Inter',sans-serif] font-bold text-[11px] uppercase tracking-[1.4px] text-[#004e89] truncate">
-          {item.storeName}
+          <BusinessName original={item.storeName} locale={locale} />
         </p>
         <Link href={`/produits/${item.slug}`}>
           <h3 className="font-bold text-[17px] leading-snug text-[#0c1514] line-clamp-2 min-h-[46px] hover:text-[#004e89] transition-colors">
@@ -983,7 +986,7 @@ export function ServiceCard({
           {localizeCategory(item.category, locale)}
         </p>
         <h3 className="mt-0.5 line-clamp-1 font-bold text-[#0c1514]">{item.name}</h3>
-        <p className="mt-0.5 line-clamp-1 text-sm text-[#5e6670]">{item.businessName}</p>
+        <p className="mt-0.5 line-clamp-1 text-sm text-[#5e6670]"><BusinessName original={item.businessName} locale={locale} /></p>
       </div>
       <span className="text-right text-xs font-bold text-[#004e89] shrink-0">
         {localizeField(item.price, locale, t.priceMissing)}

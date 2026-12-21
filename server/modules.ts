@@ -533,6 +533,9 @@ export async function unlinkBusinessOwner(userId: number, businessId: number) {
   const db = await getDb();
   if (!db) throw new Error("Base de données indisponible");
   await db.delete(businessOwners).where(and(eq(businessOwners.userId, userId), eq(businessOwners.businessId, businessId)));
+  // Un gérant retiré perd aussi l'espace salon ouvert depuis ce commerce (même slug).
+  const business = (await db.select({ slug: businesses.slug }).from(businesses).where(eq(businesses.id, businessId)).limit(1))[0];
+  if (business) await db.update(directoryEntries).set({ ownerId: null }).where(and(eq(directoryEntries.slug, business.slug), eq(directoryEntries.ownerId, userId)));
   return { ok: true as const };
 }
 

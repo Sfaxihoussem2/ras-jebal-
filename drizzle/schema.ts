@@ -1,4 +1,4 @@
-import { decimal, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, decimal, index, int, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -79,6 +79,15 @@ export const businesses = mysqlTable("businesses", {
   verification: varchar("verification", { length: 80 }),
   verifiedAt: varchar("verifiedAt", { length: 32 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+/** Noms affichés, validés par l'administration. `businesses.name` reste la clé de liaison. */
+export const businessNames = mysqlTable("business_names", {
+  businessId: int("businessId").primaryKey(),
+  fr: varchar("fr", { length: 255 }).notNull(),
+  ar: varchar("ar", { length: 255 }).notNull(),
+  en: varchar("en", { length: 255 }).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
 export const products = mysqlTable("products", {
@@ -644,3 +653,77 @@ export const entryReviews = mysqlTable("entry_reviews", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({ oneReviewPerUser: uniqueIndex("entry_reviews_entry_user").on(table.entryId, table.userId) }));
+
+// ---------------------------------------------------------------------------
+// File d'attente des salons (tickets sans rendez-vous, écran TV). Les services, horaires et
+// congés viennent des tables booking_*. Les dates en *At sont des millisecondes epoch.
+// ---------------------------------------------------------------------------
+
+export const salonSettings = mysqlTable("salon_settings", {
+  entryId: int("entryId").primaryKey(),
+  enabled: int("enabled").default(0).notNull(),
+  paused: int("paused").default(0).notNull(),
+  appointments: int("appointments").default(1).notNull(),
+  accent: varchar("accent", { length: 7 }).default("#004e89").notNull(),
+  theme: mysqlEnum("theme", ["light", "dark"]).default("light").notNull(),
+  welcome: varchar("welcome", { length: 200 }),
+  logoMediaId: int("logoMediaId"),
+  defaultDurationMin: int("defaultDurationMin").default(25).notNull(),
+  reviewUrl: varchar("reviewUrl", { length: 500 }),
+  dailyReport: int("dailyReport").default(0).notNull(),
+  lastReportDate: varchar("lastReportDate", { length: 10 }),
+  tvToken: varchar("tvToken", { length: 64 }).notNull(),
+});
+
+export const salonMedia = mysqlTable("salon_media", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  mime: varchar("mime", { length: 40 }).notNull(),
+  data: mediumtext("data").notNull(), // base64
+});
+
+export const salonBarbers = mysqlTable("salon_barbers", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  photoMediaId: int("photoMediaId"),
+  active: int("active").default(1).notNull(),
+  deleted: int("deleted").default(0).notNull(), // conservé pour les statistiques
+}, table => ({ byEntry: index("salon_barbers_entry").on(table.entryId) }));
+
+export const salonTickets = mysqlTable("salon_tickets", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  day: varchar("day", { length: 10 }).notNull(),
+  number: int("number").notNull(),
+  token: varchar("token", { length: 64 }).notNull(), // partagé par les tickets d'une même famille
+  barberId: int("barberId").notNull(),
+  anyBarber: int("anyBarber").default(0).notNull(),
+  serviceId: int("serviceId"),
+  serviceName: varchar("serviceName", { length: 160 }),
+  durationMin: int("durationMin").notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  phone: varchar("phone", { length: 20 }),
+  child: int("child").default(0).notNull(),
+  userId: int("userId"),
+  status: mysqlEnum("status", ["waiting", "called", "serving", "done", "no_show", "cancelled"]).default("waiting").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+  calledAt: bigint("calledAt", { mode: "number" }),
+  startedAt: bigint("startedAt", { mode: "number" }),
+  finishedAt: bigint("finishedAt", { mode: "number" }),
+}, table => ({ byNumber: uniqueIndex("salon_tickets_number").on(table.entryId, table.day, table.number), byToken: index("salon_tickets_token").on(table.token) }));
+
+export const salonSlides = mysqlTable("salon_slides", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  kind: mysqlEnum("kind", ["offer", "partner", "ticker"]).default("offer").notNull(),
+  title: varchar("title", { length: 160 }).notNull(),
+  body: varchar("body", { length: 500 }),
+  mediaId: int("mediaId"),
+  layout: mysqlEnum("layout", ["split", "full"]).default("split").notNull(),
+  startDate: varchar("startDate", { length: 10 }),
+  endDate: varchar("endDate", { length: 10 }),
+  seconds: int("seconds").default(10).notNull(),
+  active: int("active").default(1).notNull(),
+  position: int("position").default(0).notNull(),
+}, table => ({ byEntry: index("salon_slides_entry").on(table.entryId) }));

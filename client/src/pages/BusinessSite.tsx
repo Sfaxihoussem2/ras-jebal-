@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { GoogleMapsButton } from "@/components/GoogleMapsButton";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
+import { BusinessName } from "@/lib/businessName";
 import AcaciaSite from "./AcaciaSite";
 import { Empty, LoginPrompt, Shell, whatsappUrl } from "./directory/shared";
 import { tr } from "@/lib/verticals";
@@ -81,7 +82,7 @@ function GenericBusinessSite({ slug }: { slug: string }) {
               <div className="px-6 py-8 sm:px-10">
                 <Link href={`/commerces/${business.slug}`} className="text-sm font-bold text-[#fcb07e]">← {tr(["Fiche du commerce", "بطاقة المحل", "Business page"], locale)}</Link>
                 <p className="mt-3 text-sm font-bold uppercase tracking-[.16em] text-[#fcb07e]">{business.category}</p>
-                <h1 dir="auto" className="mt-2 text-3xl font-extrabold sm:text-5xl">{business.name}</h1>
+                <h1 dir="auto" className="mt-2 text-3xl font-extrabold sm:text-5xl"><BusinessName original={business.name} locale={locale} /></h1>
                 {business.description && <p dir="auto" className="mt-4 max-w-3xl text-white/75">{business.description}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   {business.phone && <a href={`tel:${business.phone}`} onClick={() => track.mutate({ businessId: business.id, type: "call" })} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fcb07e] px-5 text-sm font-bold text-[#0c1514]"><Phone size={16} />{tr(["Appeler pour réserver", "اتصل للحجز", "Call to book"], locale)}</a>}

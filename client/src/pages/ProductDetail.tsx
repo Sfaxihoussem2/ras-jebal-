@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { BusinessName } from "@/lib/businessName";
 import { localizeField } from "@/lib/i18n";
 import { Footer, Header, useLocale } from "@/components/marketplace";
 import { useCart } from "@/lib/cart";
@@ -67,7 +68,7 @@ export default function ProductDetail() {
 
             <div className="flex flex-col justify-center">
               <span className="inline-flex w-fit items-center px-[14px] py-[5px] mb-3 rounded-full border border-[#0c1514] text-xs font-bold text-[#0c1514]">
-                {product.storeName}
+                <BusinessName original={product.storeName} locale={locale} />
               </span>
               <h1 className="text-3xl font-extrabold tracking-tight text-[#0c1514] md:text-5xl">
                 {product.name}
@@ -150,7 +151,7 @@ export default function ProductDetail() {
                     key={item.id}
                     className="grid grid-cols-[1.4fr_1fr_1fr] border-b border-[#dee2d6] px-5 py-4 text-sm"
                   >
-                    <span className="font-bold text-[#0c1514]">{item.storeName}</span>
+                    <span className="font-bold text-[#0c1514]"><BusinessName original={item.storeName} locale={locale} /></span>
                     <span className="font-extrabold text-[#004e89]">
                       {localizeField(item.price, locale, t.priceMissing)}
                     </span>

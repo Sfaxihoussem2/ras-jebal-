@@ -120,6 +120,20 @@
       "when": 1797811200000,
       "tag": "0016_business_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797869400000,
+      "tag": "0017_salon_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797880000000,
+      "tag": "0018_business_names",
+      "breakpoints": true
     }
   ]
 }
