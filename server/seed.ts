@@ -42,8 +42,8 @@ async function run() {
     "carrefour market ras jebel": "https://staging.carrefour.tn/carrefour-static/icons/carrefour_maskable_512.png",
   };
   const normalizeBusinessName = (value: string) =>
-    value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+    value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
   const existingBusinesses = await db.select({ id: businesses.id, name: businesses.name }).from(businesses);
   let matchedOfficialLogos = 0;
   for (const business of existingBusinesses) {
