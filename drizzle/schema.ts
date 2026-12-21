@@ -68,6 +68,7 @@ export const businesses = mysqlTable("businesses", {
   instagram: text("instagram"),
   tiktok: text("tiktok"),
   website: text("website"),
+  logoUrl: text("logoUrl"),
   hours: text("hours"),
   services: text("services"),
   products: text("products"),
