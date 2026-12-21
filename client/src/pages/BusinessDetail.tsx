@@ -33,7 +33,7 @@ export default function BusinessDetail() {
   const restaurantMedia = getRestaurantMedia(business.name);
   const verified = business.verification?.toLowerCase().includes("confirm");
   const source = business.source?.split("; ")[0];
-  const logoSrc = params?.slug ? BUSINESS_LOGOS[params.slug] : undefined;
+  const logoSrc = business.logoUrl || (params?.slug ? BUSINESS_LOGOS[params.slug] : undefined);
   const coverSrc = (params?.slug ? BUSINESS_COVERS[params.slug] : undefined) ?? restaurantMedia?.cover;
   const websiteUrl =
     params?.slug === "acacia-cafe-restaurant-67"
