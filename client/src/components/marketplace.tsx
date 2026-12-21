@@ -822,10 +822,20 @@ export function BusinessCard({
 
       {/* Card Body */}
       <div className="p-[20px] flex flex-col flex-1 gap-2">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-bold text-[18px] leading-snug text-[#0c1514] line-clamp-2">
-            {item.name}
-          </h3>
+        <div className="flex items-start gap-3">
+          {item.logoUrl ? (
+            <img
+              src={item.logoUrl}
+              alt={`Logo officiel de ${item.name}`}
+              loading="lazy"
+              className="size-12 shrink-0 rounded-xl border border-[#dee2d6] bg-white object-contain p-1.5"
+              onError={(event) => { event.currentTarget.style.display = "none"; }}
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+            <h3 className="font-bold text-[18px] leading-snug text-[#0c1514] line-clamp-2">
+              {item.name}
+            </h3>
           {verified && (
             <span
               className="shrink-0 size-[22px] rounded-full bg-[#004e89] text-white grid place-items-center"
@@ -834,6 +844,7 @@ export function BusinessCard({
               <Check size={12} />
             </span>
           )}
+          </div>
         </div>
 
         <p className="text-sm leading-relaxed text-[#5e6670] line-clamp-2">{description}</p>
