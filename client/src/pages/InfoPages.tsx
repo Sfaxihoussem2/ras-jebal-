@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
+import { AlertSubscribe } from "@/components/AlertSubscribe";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { Hero, Label, Shell, btnPrimary, card, formatDate, inputCls, Empty } from "./directory/shared";
@@ -95,6 +96,7 @@ export function OffersPage() {
       {({ locale }) => (
         <>
           <Hero title={tr(["Toutes les offres", "كل العروض", "All offers"], locale)} intro={tr(["Promotions datées avec expiration automatique, et catalogues des magasins.", "عروض مؤرخة تنتهي تلقائياً وكتالوجات المحلات.", "Dated promotions that expire automatically, and shop catalogues."], locale)} />
+          <div className="mt-8 max-w-xl"><AlertSubscribe topic="offres" locale={locale} title={tr(["Être alerté des nouvelles offres", "تنبيه بالعروض الجديدة", "Get new offer alerts"], locale)} /></div>
           <h2 className="mt-8 text-2xl font-extrabold">{tr(["Promos de la semaine", "عروض الأسبوع", "This week's promotions"], locale)}</h2>
           <section className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{offers.data?.items.map((o: any) => <Link key={o.id} href={`/offres/${o.slug}`} className={`${card} block hover:border-[#004e89]`}>{o.image && <img src={o.image} alt="" loading="lazy" className="mb-3 h-40 w-full rounded-xl object-cover" />}<span className="text-xs font-bold uppercase text-[#ff6b35]">{o.category}</span><h3 className="mt-1 text-lg font-extrabold">{o.title}</h3><p className="text-sm text-slate-500">{o.merchantName}</p><p className="mt-2 text-sm">{o.discountedPrice && <strong>{o.discountedPrice} </strong>}{o.originalPrice && <s className="text-slate-400">{o.originalPrice}</s>}{o.discountPercentage ? <span className="ms-2 rounded-full bg-[#fee7d4] px-2 py-0.5 text-xs font-bold">-{o.discountPercentage}%</span> : null}</p><p className="mt-2 text-xs text-slate-500">{tr(["Jusqu'au", "حتى", "Until"], locale)} {formatDate(o.expiresAt, locale)}</p></Link>)}</section>
           {offers.data && !offers.data.items.length && <Empty text={tr(["Aucune offre active pour le moment.", "لا توجد عروض نشطة.", "No active offers."], locale)} />}

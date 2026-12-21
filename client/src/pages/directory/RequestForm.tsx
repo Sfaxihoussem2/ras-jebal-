@@ -6,11 +6,11 @@ import type { Locale } from "@/lib/i18n";
 import { Field, RequestConfig, tr } from "@/lib/verticals";
 import { Label, btnPrimary, card, inputCls, whatsappUrl } from "./shared";
 
-export function FieldInput({ field, locale, name }: { field: Field; locale: Locale; name?: string }) {
+export function FieldInput({ field, locale, name, defaultValue }: { field: Field; locale: Locale; name?: string; defaultValue?: string }) {
   const n = name ?? field.key;
-  if (field.type === "textarea") return <textarea name={n} required={field.required} className={`${inputCls} min-h-24 py-2`} />;
-  if (field.type === "select") return <select name={n} required={field.required} className={inputCls} defaultValue=""><option value="">—</option>{field.options?.map(o => <option key={o}>{o}</option>)}</select>;
-  return <input name={n} required={field.required} type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"} min={field.type === "number" ? 0 : undefined} className={inputCls} />;
+  if (field.type === "textarea") return <textarea name={n} required={field.required} defaultValue={defaultValue} className={`${inputCls} min-h-24 py-2`} />;
+  if (field.type === "select") return <select name={n} required={field.required} className={inputCls} defaultValue={defaultValue ?? ""}><option value="">—</option>{field.options?.map(o => <option key={o}>{o}</option>)}</select>;
+  return <input name={n} required={field.required} defaultValue={defaultValue} type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"} min={field.type === "number" ? 0 : undefined} className={inputCls} />;
 }
 
 export function RequestForm({ config, entryId, businessId, targetTitle, targetWhatsapp, locale, defaults }: { config: RequestConfig; entryId?: number; businessId?: number; targetTitle?: string; targetWhatsapp?: string | null; locale: Locale; defaults?: Record<string, string> }) {

@@ -6,6 +6,7 @@ import {
   favorites, louageReports, merchantRegistrations, practicalData, serviceRequests, taxiRides, transportDrivers, users,
 } from "../drizzle/schema";
 import { getDb } from "./db";
+import { fireAndForget, louageTopic, notifyAdmins, notifyAlertSubscribers, notifyUser, notifyUsers } from "./notify";
 
 const unavailable = { available: false as const, items: [] as never[] };
 const ref = (prefix: string) => `${prefix}-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -15,6 +16,12 @@ const parseJson = <T,>(value: string | null | undefined, fallback: T): T => { tr
 
 export function shapeEntry(row: typeof directoryEntries.$inferSelect) {
   return { ...row, images: parseJson<string[]>(row.imageUrls, []), attrs: parseJson<Record<string, string>>(row.attributes, {}) };
+}
+
+/** Forme publique d'une fiche : sans identifiant de compte ni motif de refus internes. */
+export function publicEntry(row: typeof directoryEntries.$inferSelect) {
+  const { ownerId: _ownerId, rejectionReason: _reason, ...rest } = shapeEntry(row);
+  return rest;
 }
 
 /* ------------------------------ Annuaires ------------------------------ */
@@ -41,14 +48,14 @@ export async function listDirectory(input: DirectoryListInput) {
       .limit(input.pageSize).offset((input.page - 1) * input.pageSize),
     db.select({ value: count() }).from(directoryEntries).where(filter),
   ]);
-  return { available: true as const, items: rows.map(shapeEntry), total: total[0]?.value ?? 0 };
+  return { available: true as const, items: rows.map(publicEntry), total: total[0]?.value ?? 0 };
 }
 
 export async function getDirectoryEntry(slug: string) {
   const db = await getDb();
   if (!db) return null;
   const row = (await db.select().from(directoryEntries).where(and(eq(directoryEntries.slug, slug), eq(directoryEntries.status, "approved"))).limit(1))[0];
-  return row ? shapeEntry(row) : null;
+  return row ? publicEntry(row) : null;
 }
 
 export type DirectorySubmit = {
@@ -67,6 +74,7 @@ export async function submitDirectoryEntry(ownerId: number | null, input: Direct
     contactPhone: input.contactPhone, contactWhatsapp: input.contactWhatsapp || null, imageUrls: JSON.stringify(input.images ?? []),
     attributes: JSON.stringify(input.attributes ?? {}), ownerId, expiresAt, status: "pending",
   });
+  fireAndForget(notifyAdmins("Nouvelle fiche à valider", `${input.title} (${input.vertical}) — ${input.contactPhone}`), "admin: new entry");
   return { slug, status: "pending" as const };
 }
 
@@ -74,6 +82,7 @@ export async function reportDirectoryEntry(entryId: number, reporterEmail: strin
   const db = await getDb();
   if (!db) throw new Error("Base de données indisponible");
   await db.insert(directoryReports).values({ entryId, reporterEmail: reporterEmail || null, reason });
+  fireAndForget(notifyAdmins("Fiche signalée", reason.slice(0, 300)), "admin: report");
   return { ok: true };
 }
 
@@ -94,7 +103,18 @@ export async function listDirectoryForModerator(status?: "pending" | "approved" 
 export async function moderateDirectoryEntry(id: number, action: "approved" | "rejected" | "unavailable", reason?: string) {
   const db = await getDb();
   if (!db) throw new Error("Base de données indisponible");
-  await db.update(directoryEntries).set({ status: action, rejectionReason: action === "rejected" ? reason ?? null : null, publishedAt: action === "approved" ? new Date() : null }).where(eq(directoryEntries.id, id));
+  const entry = (await db.select().from(directoryEntries).where(eq(directoryEntries.id, id)).limit(1))[0];
+  if (!entry) throw new TRPCError({ code: "NOT_FOUND", message: "Fiche introuvable" });
+  const firstPublication = action === "approved" && !entry.publishedAt;
+  await db.update(directoryEntries).set({ status: action, rejectionReason: action === "rejected" ? reason ?? null : null, publishedAt: action === "approved" ? entry.publishedAt ?? new Date() : null }).where(eq(directoryEntries.id, id));
+  const link = `/pro`;
+  if (entry.ownerId && action !== entry.status) {
+    const body = action === "approved" ? `Votre fiche « ${entry.title} » est publiée.` : action === "rejected" ? `Votre fiche « ${entry.title} » a été refusée${reason ? ` : ${reason}` : "."}` : `Votre fiche « ${entry.title} » a été retirée.`;
+    fireAndForget(notifyUser(entry.ownerId, { title: action === "approved" ? "Fiche publiée" : action === "rejected" ? "Fiche refusée" : "Fiche retirée", body, url: link, kind: "moderation" }, { email: true }), "owner: moderation");
+  }
+  if (firstPublication && entry.vertical === "jobs") {
+    fireAndForget(notifyAlertSubscribers("emploi", { title: `Nouvelle offre d'emploi : ${entry.title}`, body: [entry.attributes ? parseJson<Record<string, string>>(entry.attributes, {}).company : null, entry.city].filter(Boolean).join(" · ") || "Une offre vient d'être publiée à Ras Jebel.", url: `/emploi/${entry.slug}`, kind: "job" }), "alerts: jobs");
+  }
   return { ok: true };
 }
 
@@ -123,7 +143,10 @@ export async function resolveReport(id: number) {
 export async function expireOldEntries() {
   const db = await getDb();
   if (!db) return;
-  await db.update(directoryEntries).set({ status: "expired" }).where(and(eq(directoryEntries.status, "approved"), sql`${directoryEntries.expiresAt} IS NOT NULL AND ${directoryEntries.expiresAt} < ${new Date()}`));
+  const now = new Date();
+  await db.update(directoryEntries).set({ status: "expired" }).where(and(eq(directoryEntries.status, "approved"), sql`${directoryEntries.expiresAt} IS NOT NULL AND ${directoryEntries.expiresAt} < ${now}`));
+  // La mise en avant premium prend fin automatiquement à sa date d'échéance.
+  await db.update(directoryEntries).set({ featured: 0 }).where(and(eq(directoryEntries.featured, 1), sql`${directoryEntries.premiumUntil} IS NOT NULL AND ${directoryEntries.premiumUntil} < ${now}`));
 }
 
 /* ------------------------------ Demandes ------------------------------ */
@@ -145,7 +168,56 @@ export async function createServiceRequest(userId: number | null, input: Request
     const b = (await db.select().from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
     if (b) target = { phone: b.phone, whatsapp: b.whatsapp, title: b.name };
   }
+  fireAndForget(notifyRequestRecipients({ reference, kind: input.kind, name: input.name, phone: input.phone, preferredDate: input.preferredDate, entryId: input.entryId ?? null, businessId: input.businessId ?? null }), "pro: new request");
   return { reference, target };
+}
+
+const REQUEST_LABELS: Record<string, string> = {
+  application: "candidature", car_rental: "demande de location", visit: "demande de visite", quote: "demande de devis", date_booking: "réservation de date",
+  fitting: "essayage", stay: "demande de séjour", beauty_booking: "réservation", appointment: "demande de rendez-vous", contact_seller: "message d'un acheteur",
+  event_signup: "inscription", cv: "dépôt de CV", premium: "demande premium", contact: "message de contact",
+};
+
+/** Prévient le propriétaire de la fiche ciblée (app + push + e-mail) ; sans propriétaire, prévient l'équipe. */
+async function notifyRequestRecipients(req: { reference: string; kind: string; name: string; phone: string; preferredDate?: string; entryId: number | null; businessId: number | null }) {
+  const db = await getDb();
+  if (!db) return;
+  const label = REQUEST_LABELS[req.kind] ?? req.kind;
+  let title = `Nouvelle ${label}`;
+  const recipients: number[] = [];
+  if (req.entryId) {
+    const entry = (await db.select().from(directoryEntries).where(eq(directoryEntries.id, req.entryId)).limit(1))[0];
+    if (entry) { title = `Nouvelle ${label} — ${entry.title}`; if (entry.ownerId) recipients.push(entry.ownerId); }
+  } else if (req.businessId) {
+    const business = (await db.select({ name: businesses.name }).from(businesses).where(eq(businesses.id, req.businessId)).limit(1))[0];
+    if (business) title = `Nouvelle ${label} — ${business.name}`;
+    (await db.select({ userId: businessOwners.userId }).from(businessOwners).where(eq(businessOwners.businessId, req.businessId))).forEach(o => recipients.push(o.userId));
+  }
+  const body = `${req.name} · ${req.phone}${req.preferredDate ? ` · ${req.preferredDate}` : ""} (réf. ${req.reference})`;
+  if (recipients.length) await notifyUsers(recipients, { title, body, url: "/pro/demandes", kind: "request" }, { email: true });
+  else await notifyAdmins(title, body);
+}
+
+/** Demandes reçues par les fiches et commerces de l'utilisateur. */
+export async function requestsForOwner(userId: number) {
+  const db = await getDb();
+  if (!db) return unavailable;
+  const entries = await db.select({ id: directoryEntries.id, title: directoryEntries.title }).from(directoryEntries).where(eq(directoryEntries.ownerId, userId));
+  const links = await db.select({ businessId: businessOwners.businessId, name: businesses.name }).from(businessOwners).leftJoin(businesses, eq(businesses.id, businessOwners.businessId)).where(eq(businessOwners.userId, userId));
+  const entryIds = entries.map(e => e.id); const businessIds = links.map(l => l.businessId);
+  if (!entryIds.length && !businessIds.length) return { available: true as const, items: [] as never[] };
+  const filters = [entryIds.length ? inArray(serviceRequests.entryId, entryIds) : undefined, businessIds.length ? inArray(serviceRequests.businessId, businessIds) : undefined].filter(Boolean) as any[];
+  const rows = await db.select().from(serviceRequests).where(or(...filters)).orderBy(desc(serviceRequests.createdAt)).limit(200);
+  return { available: true as const, items: rows.map(r => ({ ...r, data: parseJson<Record<string, string>>(r.payload, {}), target: entries.find(e => e.id === r.entryId)?.title ?? links.find(l => l.businessId === r.businessId)?.name ?? "" })) };
+}
+
+export async function setOwnedRequestStatus(userId: number, role: string, id: number, status: "pending" | "contacted" | "confirmed" | "closed") {
+  const db = await getDb();
+  if (!db) throw new Error("Base de données indisponible");
+  const owned = await requestsForOwner(userId);
+  if (role !== "admin" && !owned.items.some((r: any) => r.id === id)) throw new TRPCError({ code: "FORBIDDEN", message: "Cette demande ne concerne aucune de vos fiches" });
+  await db.update(serviceRequests).set({ status }).where(eq(serviceRequests.id, id));
+  return { ok: true as const };
 }
 
 export async function getMyRequests(userId: number) {
@@ -184,14 +256,6 @@ export async function listFavorites(userId: number) {
   const db = await getDb();
   if (!db) return unavailable;
   return { available: true as const, items: await db.select().from(favorites).where(eq(favorites.userId, userId)).orderBy(desc(favorites.createdAt)) };
-}
-
-export async function subscribeAlert(userId: number | null, contact: string, topic: string) {
-  const db = await getDb();
-  if (!db) throw new Error("Base de données indisponible");
-  const dup = (await db.select().from(alertSubscriptions).where(and(eq(alertSubscriptions.contact, contact), eq(alertSubscriptions.topic, topic))).limit(1))[0];
-  if (!dup) await db.insert(alertSubscriptions).values({ userId, contact, topic });
-  return { ok: true };
 }
 
 export async function listAlerts(userId: number) {
@@ -236,6 +300,7 @@ export async function registerDriver(userId: number, input: { kind: "taxi" | "lo
   const existing = (await db.select().from(transportDrivers).where(eq(transportDrivers.userId, userId)).limit(1))[0];
   if (existing) { await db.update(transportDrivers).set({ ...input, plate: input.plate ?? null, line: input.line ?? null }).where(eq(transportDrivers.id, existing.id)); return { status: existing.status }; }
   await db.insert(transportDrivers).values({ userId, ...input, plate: input.plate ?? null, line: input.line ?? null });
+  fireAndForget(notifyAdmins("Nouveau chauffeur à valider", `${input.name} (${input.kind}) — ${input.phone}`), "admin: new driver");
   return { status: "pending" as const };
 }
 
@@ -254,7 +319,9 @@ export async function listDriversForAdmin() {
 export async function setDriverStatus(id: number, status: "approved" | "suspended" | "pending") {
   const db = await getDb();
   if (!db) throw new Error("Base de données indisponible");
+  const driver = (await db.select().from(transportDrivers).where(eq(transportDrivers.id, id)).limit(1))[0];
   await db.update(transportDrivers).set({ status }).where(eq(transportDrivers.id, id));
+  if (driver && driver.status !== status && status !== "pending") fireAndForget(notifyUser(driver.userId, { title: status === "approved" ? "Profil chauffeur validé" : "Profil chauffeur suspendu", body: status === "approved" ? "Vous pouvez maintenant utiliser l'espace chauffeur." : "Contactez l'administration pour plus d'informations.", url: "/transport/chauffeur", kind: "driver" }), "driver: status");
   return { ok: true };
 }
 
@@ -294,7 +361,18 @@ export async function requestTaxi(input: { name: string; phone: string; lat: num
   }
   const reference = ref("TX");
   await db.insert(taxiRides).values({ reference, passengerName: input.name, passengerPhone: input.phone, pickupLabel: input.pickupLabel || null, pickupLat: input.lat.toFixed(7), pickupLng: input.lng.toFixed(7), destination: input.destination || null, estimatedPrice });
+  fireAndForget(alertNearbyTaxis(input.lat, input.lng, input.pickupLabel, input.destination), "taxi: new ride");
   return { reference, estimatedPrice };
+}
+
+/** Prévient (app + push) les 5 taxis libres les plus proches d'une nouvelle course. */
+async function alertNearbyTaxis(lat: number, lng: number, pickup?: string, destination?: string) {
+  const db = await getDb();
+  if (!db) return;
+  const cutoff = new Date(Date.now() - 10 * 60_000);
+  const rows = await db.select().from(transportDrivers).where(and(eq(transportDrivers.kind, "taxi"), eq(transportDrivers.status, "approved"), eq(transportDrivers.available, 1), sql`${transportDrivers.locationUpdatedAt} >= ${cutoff}`));
+  const nearest = rows.filter(r => r.latitude && r.longitude).map(r => ({ r, km: haversineKm(lat, lng, Number(r.latitude), Number(r.longitude)) })).filter(x => x.km <= 10).sort((a, b) => a.km - b.km).slice(0, 5);
+  await notifyUsers(nearest.map(x => x.r.userId), { title: "Nouvelle course taxi", body: `${pickup || "Départ sur la carte"}${destination ? ` → ${destination}` : ""}`, url: "/transport/chauffeur", kind: "ride" });
 }
 
 export async function getRide(reference: string) {
@@ -334,7 +412,11 @@ export async function driverRideAction(userId: number, reference: string, action
 export async function reportLouage(userId: number, event: "arrived" | "departed", seatsFree?: number) {
   const { db, d } = await approvedDriverOf(userId, "louage");
   if (!d.line) throw new Error("Renseignez votre ligne avant de signaler");
+  const recent = event === "arrived" ? (await db.select({ id: louageReports.id }).from(louageReports).where(and(eq(louageReports.driverId, d.id), eq(louageReports.event, "arrived"), sql`${louageReports.createdAt} >= ${new Date(Date.now() - 10 * 60_000)}`)).limit(1))[0] : undefined;
   await db.insert(louageReports).values({ driverId: d.id, line: d.line, event, seatsFree: seatsFree ?? null });
+  if (event === "arrived" && !recent) {
+    fireAndForget(notifyAlertSubscribers(louageTopic(d.line), { title: `Louage arrivé — ${d.line}`, body: `${d.plate ? `${d.plate} est` : "Un louage est"} à la station${seatsFree !== undefined ? ` (${seatsFree} places libres)` : ""}.`, url: "/transport/louages", kind: "louage" }), "alerts: louage");
+  }
   return { ok: true };
 }
 
@@ -496,7 +578,10 @@ export async function approveMerchantRegistration(id: number, options: { userId?
     if (!dup) await tx.insert(businessOwners).values({ userId: user.id, businessId });
     if (user.role === "user") await tx.update(users).set({ role: "pro" }).where(eq(users.id, user.id));
     await tx.update(merchantRegistrations).set({ status: "approved", userId: user.id, businessId, rejectionReason: null }).where(eq(merchantRegistrations.id, reg.id));
-    return { ok: true as const, businessId, userId: user.id };
+    return { ok: true as const, businessId, userId: user.id, name: reg.businessName };
+  }).then(result => {
+    fireAndForget(notifyUser(result.userId, { title: "Inscription approuvée", body: `Votre commerce « ${result.name} » est rattaché à votre compte. Accédez à votre espace pro.`, url: "/pro", kind: "merchant" }, { email: true }), "merchant: approved");
+    return { ok: true as const, businessId: result.businessId, userId: result.userId };
   });
 }
 
@@ -505,6 +590,8 @@ export async function rejectMerchantRegistration(id: number, reason: string) {
   if (!db) throw new Error("Base de données indisponible");
   const res: any = await db.update(merchantRegistrations).set({ status: "rejected", rejectionReason: reason }).where(and(eq(merchantRegistrations.id, id), eq(merchantRegistrations.status, "pending")));
   if (!Number((Array.isArray(res) ? res[0] : res)?.affectedRows ?? 0)) fail("CONFLICT", "Inscription introuvable ou déjà traitée");
+  const reg = (await db.select().from(merchantRegistrations).where(eq(merchantRegistrations.id, id)).limit(1))[0];
+  if (reg?.userId) fireAndForget(notifyUser(reg.userId, { title: "Inscription refusée", body: `Votre inscription « ${reg.businessName} » a été refusée : ${reason}`, url: "/pro", kind: "merchant" }, { email: true }), "merchant: rejected");
   return { ok: true as const };
 }
 

@@ -2,8 +2,10 @@ import { FormEvent, useState } from "react";
 import { Link, useRoute } from "wouter";
 import { CalendarDays } from "lucide-react";
 import { toast } from "sonner";
+import { AlertSubscribe } from "@/components/AlertSubscribe";
 import { trpc } from "@/lib/trpc";
 import { EVENT_SUBPAGES, HUBS, VERTICALS, tr, verticalByKey } from "@/lib/verticals";
+import { BookingOrRequest } from "@/components/BookingWidget";
 import { RequestForm } from "./RequestForm";
 import { VerticalList, EntryCard } from "./VerticalList";
 import { Empty, Hero, Label, Shell, btnGhost, btnPrimary, card, inputCls } from "./shared";
@@ -20,7 +22,7 @@ export function BookingPage({ pattern }: { pattern: string }) {
       {({ locale }) => !e || !v?.request ? (entry.isLoading ? <p>…</p> : <Empty text={tr(["Fiche introuvable.", "غير موجود.", "Not found."], locale)} />) : (
         <>
           <Hero title={tr(v.request.title, locale)} intro={e.title} back={{ href: `${v.detailBase}/${e.slug}`, label: e.title }} />
-          <div className="mx-auto mt-8 max-w-xl"><RequestForm config={v.request} entryId={e.id} targetTitle={e.title} targetWhatsapp={e.contactWhatsapp || e.contactPhone} locale={locale} /></div>
+          <div className="mx-auto mt-8 max-w-3xl"><BookingOrRequest entry={e} locale={locale} fallback={v.request} wide /></div>
         </>
       )}
     </Shell>
@@ -64,7 +66,6 @@ export function QuotePage() {
 export function CandidatePage() {
   const [done, setDone] = useState<string | null>(null);
   const create = trpc.requests.create.useMutation({ onSuccess: r => setDone(r.reference), onError: e => toast.error(e.message) });
-  const alert = trpc.account.subscribeAlert.useMutation({ onSuccess: () => toast.success("✓"), onError: e => toast.error(e.message) });
   const submit = (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
     const f = new FormData(ev.currentTarget);
@@ -89,11 +90,7 @@ export function CandidatePage() {
                 <button disabled={create.isPending} className={btnPrimary}>{tr(["Déposer", "إيداع", "Submit"], locale)}</button>
               </form>
             )}
-            <form className={`${card} grid content-start gap-3`} onSubmit={ev => { ev.preventDefault(); const f = new FormData(ev.currentTarget); alert.mutate({ contact: String(f.get("contact")), topic: "emploi" }); }}>
-              <h2 className="text-xl font-extrabold">{tr(["Alerte nouvelles offres", "تنبيه العروض الجديدة", "New job alerts"], locale)}</h2>
-              <Label text={tr(["E-mail ou téléphone", "البريد أو الهاتف", "Email or phone"], locale)}><input name="contact" required minLength={5} className={inputCls} /></Label>
-              <button className={btnPrimary}>{tr(["Activer l'alerte", "تفعيل التنبيه", "Enable alert"], locale)}</button>
-            </form>
+            <AlertSubscribe topic="emploi" locale={locale} title={tr(["Alerte nouvelles offres", "تنبيه العروض الجديدة", "New job alerts"], locale)} />
           </div>
         </>
       )}

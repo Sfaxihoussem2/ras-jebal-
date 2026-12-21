@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { MapPin, Phone, Navigation } from "lucide-react";
+import { AlertSubscribe } from "@/components/AlertSubscribe";
 import { toast } from "sonner";
 import { MapView } from "@/components/Map";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -110,18 +111,17 @@ export function LouagesPage() {
 
 export function AlertsPage() {
   const lines = trpc.transport.louages.useQuery();
-  const subscribe = trpc.account.subscribeAlert.useMutation({ onSuccess: () => toast.success("✓"), onError: e => toast.error(e.message) });
   return (
     <Shell tone="green">
       {({ locale }) => (
         <>
-          <Hero title={tr(["Alertes louage", "تنبيهات اللواج", "Louage alerts"], locale)} intro={tr(["Abonnez-vous à une ligne : vous serez prévenu quand un louage arrive à la station.", "اشترك في خط لتُعلَم عند وصول لواج.", "Subscribe to a line and get notified when a louage arrives."], locale)} back={back(locale)} />
-          <form className={`${card} mx-auto mt-8 grid max-w-xl gap-3`} onSubmit={ev => { ev.preventDefault(); const f = new FormData(ev.currentTarget); subscribe.mutate({ contact: String(f.get("contact")), topic: `louage:${String(f.get("line")).trim()}` }); }}>
-            <Label text={tr(["Ligne", "الخط", "Line"], locale)}><input name="line" list="lines" required className={inputCls} /><datalist id="lines">{lines.data?.lines.map((l: any) => <option key={l.line} value={l.line} />)}</datalist></Label>
-            <Label text={tr(["E-mail ou téléphone", "البريد أو الهاتف", "Email or phone"], locale)}><input name="contact" required minLength={5} className={inputCls} /></Label>
-            <button className={btnPrimary}>{tr(["S'abonner", "اشتراك", "Subscribe"], locale)}</button>
-            <p className="text-xs text-slate-500">{tr(["Vos abonnements sont gérables dans Mon compte → Alertes.", "يمكنك إدارة اشتراكاتك من حسابك.", "Manage subscriptions in My account → Alerts."], locale)}</p>
-          </form>
+          <Hero title={tr(["Alertes louage", "تنبيهات اللواج", "Louage alerts"], locale)} intro={tr(["Abonnez-vous à une ligne : vous serez prévenu quand un louage signale son arrivée à la station.", "اشترك في خط لتُعلَم عند إعلان وصول لواج إلى المحطة.", "Subscribe to a line and get notified when a louage reports arriving at the station."], locale)} back={back(locale)} />
+          <div className="mx-auto mt-8 max-w-xl">
+            <AlertSubscribe topic="louage:" locale={locale} title={tr(["Prévenez-moi à l'arrivée", "نبّهني عند الوصول", "Notify me on arrival"], locale)}>
+              <Label text={tr(["Ligne", "الخط", "Line"], locale)}><input name="line" list="lines" required placeholder="Ras Jebel → Bizerte" className={inputCls} /><datalist id="lines">{lines.data?.lines.map((l: any) => <option key={l.line} value={l.line} />)}</datalist></Label>
+            </AlertSubscribe>
+            <p className="mt-3 text-xs text-slate-500">{tr(["Gérez ou supprimez vos alertes dans Mon compte → Alertes.", "يمكنك إدارة تنبيهاتك من حسابي.", "Manage or delete your alerts in My account → Alerts."], locale)}</p>
+          </div>
         </>
       )}
     </Shell>

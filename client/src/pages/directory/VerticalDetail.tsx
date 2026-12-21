@@ -6,6 +6,8 @@ import { GoogleMapsButton } from "@/components/GoogleMapsButton";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { tr, verticalByKey } from "@/lib/verticals";
+import { BookingOrRequest } from "@/components/BookingWidget";
+import { Reviews } from "@/components/Reviews";
 import { RequestForm } from "./RequestForm";
 import { Empty, Hero, Shell, btnGhost, btnPrimary, card, formatDate, inputCls, whatsappUrl } from "./shared";
 
@@ -34,8 +36,8 @@ export function VerticalDetail({ vkey, pattern }: { vkey: string; pattern: strin
               <section className="grid gap-5">
                 {e.images.length > 0 && <div className="grid gap-3 sm:grid-cols-2">{e.images.map((src: string) => <img key={src} src={src} alt="" loading="lazy" className="h-56 w-full rounded-2xl object-cover" />)}</div>}
                 <div className={card}>
-                  {e.priceLabel && <p className="text-xl font-extrabold">{tr(v.priceLabel ?? ["Prix", "السعر", "Price"], locale)} : {e.priceLabel}</p>}
-                  {e.description && <p className="mt-3 whitespace-pre-line leading-7 text-slate-700">{e.description}</p>}
+                  {e.priceLabel && <p className="text-xl font-extrabold">{tr(v.priceLabel ?? ["Prix", "السعر", "Price"], locale)} : <bdi>{e.priceLabel}</bdi></p>}
+                  {e.description && <p dir="auto" className="mt-3 whitespace-pre-line leading-7 text-slate-700">{e.description}</p>}
                   <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
                     {v.fields.filter(f => e.attrs[f.key]).map(f => (
                       <div key={f.key} className="rounded-xl bg-[#f3f8f2] p-3"><dt className="text-xs font-bold uppercase text-slate-500">{tr(f.label, locale)}</dt><dd className="mt-1 font-semibold">{f.type === "date" ? formatDate(e.attrs[f.key], locale) : /^https?:\/\//.test(e.attrs[f.key]) ? <a href={e.attrs[f.key]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#004e89]"><ExternalLink size={14} />{e.attrs[f.key]}</a> : e.attrs[f.key]}</dd></div>
@@ -51,12 +53,13 @@ export function VerticalDetail({ vkey, pattern }: { vkey: string; pattern: strin
                   <button className={btnGhost} onClick={() => auth.isAuthenticated ? fav.mutate({ targetType: v.key, targetRef: e.slug, label: e.title }) : toast.error(tr(["Connectez-vous pour utiliser les favoris.", "سجّل الدخول لاستعمال المفضلة.", "Sign in to use favourites."], locale))}><Heart size={16} />{tr(["Favori", "مفضلة", "Favourite"], locale)}</button>
                   <button className={btnGhost} onClick={() => { if (navigator.share) navigator.share({ title: e.title, url: location.href }); else navigator.clipboard?.writeText(location.href).then(() => toast.success("✓")); }}>{tr(["Partager", "مشاركة", "Share"], locale)}</button>
                 </div>
+                <Reviews entryId={e.id} locale={locale} />
                 <div>
                   <button className="inline-flex items-center gap-2 text-sm font-bold text-rose-700" onClick={() => setReportOpen(o => !o)}><ShieldAlert size={16} />{tr(["Signaler", "إبلاغ", "Report"], locale)}</button>
                   {reportOpen && <form className="mt-3 grid gap-2" onSubmit={ev => { ev.preventDefault(); report.mutate({ entryId: e.id, reason }); setReportOpen(false); setReason(""); }}><textarea required minLength={10} value={reason} onChange={x => setReason(x.target.value)} className={`${inputCls} min-h-20 py-2`} placeholder={tr(["Motif du signalement (10 caractères min.)", "سبب الإبلاغ", "Reason (min. 10 characters)"], locale)} /><button className={`${btnPrimary} bg-rose-700`}>{tr(["Envoyer", "إرسال", "Send"], locale)}</button></form>}
                 </div>
               </section>
-              <aside>{v.request && <RequestForm config={v.request} entryId={e.id} targetTitle={e.title} targetWhatsapp={e.contactWhatsapp || e.contactPhone} locale={locale} />}{isEvent && null}</aside>
+              <aside>{v.request && (["salons", "barbers", "doctors"].includes(v.key) ? <BookingOrRequest entry={e} locale={locale} fallback={v.request} /> : <RequestForm config={v.request} entryId={e.id} targetTitle={e.title} targetWhatsapp={e.contactWhatsapp || e.contactPhone} locale={locale} />)}{isEvent && null}</aside>
             </div>
           </>
         );

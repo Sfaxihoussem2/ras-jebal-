@@ -1,4 +1,4 @@
-import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { decimal, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -242,6 +242,7 @@ export const offers = mysqlTable("offers", {
   expiresAt: timestamp("expiresAt").notNull(),
   status: mysqlEnum("status", ["draft", "pending", "approved", "expired", "unavailable"]).default("pending").notNull(),
   detailsUrl: varchar("detailsUrl", { length: 500 }),
+  notifiedAt: timestamp("notifiedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -304,6 +305,8 @@ export const notifications = mysqlTable("notifications", {
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message").notNull(),
   reservationId: int("reservationId"),
+  kind: varchar("kind", { length: 40 }),
+  url: varchar("url", { length: 500 }),
   readAt: timestamp("readAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
@@ -471,6 +474,18 @@ export const alertSubscriptions = mysqlTable("alert_subscriptions", {
   userId: int("userId"),
   contact: varchar("contact", { length: 320 }).notNull(),
   topic: varchar("topic", { length: 120 }).notNull(),
+  token: varchar("token", { length: 64 }).unique(),
+  confirmedAt: timestamp("confirmedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const pushDevices = mysqlTable("push_devices", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  endpointHash: varchar("endpointHash", { length: 64 }).notNull().unique(),
+  endpoint: text("endpoint").notNull(),
+  p256dh: varchar("p256dh", { length: 255 }).notNull(),
+  auth: varchar("auth", { length: 255 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -535,3 +550,96 @@ export const practicalData = mysqlTable("practical_data", {
   updatedBy: int("updatedBy"),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+// ---------------------------------------------------------------------------
+// Prise de rendez-vous (barbiers, salons, médecins) : services, horaires, créneaux.
+// ---------------------------------------------------------------------------
+
+export const bookingSettings = mysqlTable("booking_settings", {
+  entryId: int("entryId").primaryKey(),
+  slotStepMin: int("slotStepMin").default(15).notNull(),
+  minNoticeMin: int("minNoticeMin").default(60).notNull(),
+  maxDaysAhead: int("maxDaysAhead").default(30).notNull(),
+  capacity: int("capacity").default(1).notNull(),
+  autoConfirm: int("autoConfirm").default(0).notNull(),
+});
+
+export const bookingServices = mysqlTable("booking_services", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  durationMin: int("durationMin").notNull(),
+  priceLabel: varchar("priceLabel", { length: 80 }),
+  active: int("active").default(1).notNull(),
+  position: int("position").default(0).notNull(),
+});
+
+export const bookingHours = mysqlTable("booking_hours", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  weekday: int("weekday").notNull(), // 0 = lundi … 6 = dimanche
+  openMin: int("openMin").notNull(),
+  closeMin: int("closeMin").notNull(),
+});
+
+export const bookingDaysOff = mysqlTable("booking_days_off", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  date: varchar("date", { length: 10 }).notNull(),
+  reason: varchar("reason", { length: 160 }),
+});
+
+export const appointments = mysqlTable("appointments", {
+  id: int("id").autoincrement().primaryKey(),
+  reference: varchar("reference", { length: 40 }).notNull().unique(),
+  entryId: int("entryId").notNull(),
+  serviceId: int("serviceId").notNull(),
+  userId: int("userId"),
+  customerName: varchar("customerName", { length: 160 }).notNull(),
+  customerPhone: varchar("customerPhone", { length: 80 }).notNull(),
+  date: varchar("date", { length: 10 }).notNull(),
+  startMin: int("startMin").notNull(),
+  endMin: int("endMin").notNull(),
+  status: mysqlEnum("status", ["pending", "confirmed", "declined", "cancelled", "completed", "no_show"]).default("pending").notNull(),
+  note: text("note"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ byEntryDate: index("appointments_entry_date").on(table.entryId, table.date) }));
+
+// ---------------------------------------------------------------------------
+// Mini-site commerce (carte/catalogue, photos) et avis clients.
+// ---------------------------------------------------------------------------
+
+export const businessItems = mysqlTable("business_items", {
+  id: int("id").autoincrement().primaryKey(),
+  businessId: int("businessId").notNull(),
+  category: varchar("category", { length: 80 }).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  description: text("description"),
+  priceLabel: varchar("priceLabel", { length: 80 }),
+  imageUrl: varchar("imageUrl", { length: 500 }),
+  available: int("available").default(1).notNull(),
+  position: int("position").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ byBusiness: index("business_items_business").on(table.businessId) }));
+
+export const businessPhotos = mysqlTable("business_photos", {
+  id: int("id").autoincrement().primaryKey(),
+  businessId: int("businessId").notNull(),
+  url: varchar("url", { length: 500 }).notNull(),
+  caption: varchar("caption", { length: 160 }),
+  position: int("position").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ byBusiness: index("business_photos_business").on(table.businessId) }));
+
+export const entryReviews = mysqlTable("entry_reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  entryId: int("entryId").notNull(),
+  userId: int("userId").notNull(),
+  authorName: varchar("authorName", { length: 160 }).notNull(),
+  rating: int("rating").notNull(),
+  comment: text("comment"),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ oneReviewPerUser: uniqueIndex("entry_reviews_entry_user").on(table.entryId, table.userId) }));

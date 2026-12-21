@@ -35,3 +35,9 @@ export const decodeOAuthState = (state: string): OAuthState => {
   }
   return { redirectUri: decoded };
 };
+
+/** Rôles de la plateforme. `admin` est le super administrateur (gère aussi les rôles). */
+export const ROLES = ["user", "pro", "moderator", "admin"] as const;
+export type Role = (typeof ROLES)[number];
+export const ROLE_LABELS: Record<Role, string> = { user: "Utilisateur", pro: "Professionnel", moderator: "Modérateur", admin: "Super administrateur" };
+export const isStaffRole = (role: string | null | undefined) => role === "moderator" || role === "admin";

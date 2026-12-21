@@ -10,7 +10,7 @@ import Commerces from "./pages/Commerces";
 import Marketplace from "./pages/Marketplace";
 import BusinessDetail from "./pages/BusinessDetail";
 import ProductDetail from "./pages/ProductDetail";
-import AcaciaSite from "./pages/AcaciaSite";
+import BusinessSiteRouter from "./pages/BusinessSite";
 import Pharmacies from "./pages/Pharmacies";
 import Buses from "./pages/Buses";
 import Prestataires from "./pages/Prestataires";
@@ -32,6 +32,11 @@ import { AlertsPage, DriverPage, LiveMapPage, LouagesPage, TaxiPage } from "./pa
 import { ProDashboard, ProFiche, ProPremium } from "./pages/pro/Pro";
 import { AdminData, AdminHome } from "./pages/admin/Admin";
 import AdminMerchants from "./pages/admin/Merchants";
+import AdminUsers from "./pages/admin/Users";
+import { MyAppointments, ProAppointments, TrackAppointment } from "./pages/booking/Booking";
+import ProRequests from "./pages/pro/ProRequests";
+import ProMenu from "./pages/pro/ProMenu";
+import { AlertConfirmPage, AlertUnsubscribePage, NotificationsPage } from "./pages/Notifications";
 import OfferDetail from "./pages/OfferDetail";
 import MerchantRegistration from "./pages/MerchantRegistration";
 import Cart from "./pages/Cart";
@@ -66,7 +71,7 @@ function Router() {
         <Route path="/inscription"><LoginPage /></Route>
         <Route path="/" component={Home} />
         <Route path="/commerces" component={Commerces} />
-        <Route path="/commerces/:slug/site" component={AcaciaSite} />
+        <Route path="/commerces/:slug/site" component={BusinessSiteRouter} />
         <Route path="/commerces/:slug" component={BusinessDetail} />
         <Route path="/marketplace" component={Marketplace} />
         <Route path="/panier" component={Cart} />
@@ -149,14 +154,23 @@ function Router() {
         <Route path="/transport/chauffeur" component={DriverPage} />
         <Route path="/pro" component={ProDashboard} />
         <Route path="/pro/fiche" component={ProFiche} />
+        <Route path="/pro/demandes" component={ProRequests} />
+        <Route path="/pro/menu" component={ProMenu} />
+        <Route path="/pro/rendez-vous" component={ProAppointments} />
+        <Route path="/compte/rendez-vous" component={MyAppointments} />
+        <Route path="/rendez-vous/suivi" component={TrackAppointment} />
         <Route path="/pro/premium" component={ProPremium} />
         <Route path="/pro/publier"><PublishPage /></Route>
         <Route path="/compte" component={AccountPage} />
         <Route path="/compte/favoris" component={FavoritesPage} />
         <Route path="/compte/alertes" component={MyAlertsPage} />
+        <Route path="/compte/notifications" component={NotificationsPage} />
+        <Route path="/alertes/confirmer" component={AlertConfirmPage} />
+        <Route path="/alertes/desabonnement" component={AlertUnsubscribePage} />
         <Route path="/admin" component={AdminHome} />
         <Route path="/admin/donnees" component={AdminData} />
         <Route path="/admin/commercants" component={AdminMerchants} />
+        <Route path="/admin/utilisateurs" component={AdminUsers} />
         <Route path="/produits/:slug" component={ProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

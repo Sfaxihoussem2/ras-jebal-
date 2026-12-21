@@ -9,6 +9,9 @@ import { Empty, Hero, Label, LoginPrompt, Shell, btnGhost, btnPrimary, card, inp
 const nav = (locale: "ar" | "fr" | "en") => (
   <div className="mt-6 flex flex-wrap gap-3">
     <Link href="/pro" className={btnGhost}>{tr(["Tableau de bord", "لوحة القيادة", "Dashboard"], locale)}</Link>
+    <Link href="/pro/rendez-vous" className={btnGhost}>{tr(["Rendez-vous", "المواعيد", "Appointments"], locale)}</Link>
+    <Link href="/pro/demandes" className={btnGhost}>{tr(["Demandes reçues", "الطلبات الواردة", "Requests received"], locale)}</Link>
+    <Link href="/pro/menu" className={btnGhost}>{tr(["Carte et photos", "القائمة والصور", "Menu and photos"], locale)}</Link>
     <Link href="/pro/fiche" className={btnGhost}>{tr(["Gérer la fiche", "إدارة البطاقة", "Manage listing"], locale)}</Link>
     <Link href="/pro/publier" className={btnGhost}>{tr(["Publier une fiche", "نشر إعلان", "Publish a listing"], locale)}</Link>
     <Link href="/pro/premium" className={btnGhost}>Premium</Link>

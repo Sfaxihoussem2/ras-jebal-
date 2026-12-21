@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { enforceHttps, rateLimit, sameOriginForMutations, securityHeaders } from "./security";
 import { startPrayerPushScheduler } from "../prayerPush";
+import { startNotificationScheduler } from "../notify";
 import { registerStorageProxy } from "./storageProxy";
 
 async function startServer() {
@@ -55,6 +56,7 @@ async function startServer() {
   server.listen(port, "0.0.0.0", () => {
     console.log(`Server listening on port ${port}`);
     startPrayerPushScheduler();
+    startNotificationScheduler();
   });
 }
 

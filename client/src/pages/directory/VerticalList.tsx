@@ -11,10 +11,10 @@ export function EntryCard({ entry, v, locale }: { entry: any; v: Vertical; local
     <Link href={`${v.detailBase}/${entry.slug}`} className={`${card} block transition hover:border-[#004e89]`}>
       {entry.images?.[0] && <img src={entry.images[0]} alt="" loading="lazy" className="mb-3 h-40 w-full rounded-xl object-cover" />}
       {key && entry.attrs[key] && <span className="text-xs font-bold uppercase text-[#ff6b35]">{entry.attrs[key]}</span>}
-      <h2 className="mt-1 text-lg font-extrabold">{entry.title}</h2>
-      {entry.summary && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{entry.summary}</p>}
+      <h2 dir="auto" className="mt-1 text-lg font-extrabold">{entry.title}</h2>
+      {entry.summary && <p dir="auto" className="mt-2 line-clamp-2 text-sm text-slate-600">{entry.summary}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-        {entry.priceLabel && <strong className="text-[#0c1514]">{entry.priceLabel}</strong>}
+        {entry.priceLabel && <strong className="text-[#0c1514]"><bdi>{entry.priceLabel}</bdi></strong>}
         {(entry.city || entry.address) && <span className="inline-flex items-center gap-1"><MapPin size={14} />{entry.city || entry.address}</span>}
         {entry.contactPhone && <span className="inline-flex items-center gap-1"><Phone size={14} />{entry.contactPhone}</span>}
       </div>
