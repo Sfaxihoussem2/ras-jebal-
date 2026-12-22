@@ -35,6 +35,7 @@ export function SetupForm({ entryId, locale }: { entryId: number; locale: "ar" |
   const num = (value: string, fallback: number) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? Math.round(n) : fallback; };
   const submit = (ev: FormEvent) => { ev.preventDefault(); save.mutate({ entryId, settings, services: services.filter(s => s.name.trim()).map(s => ({ ...s, name: s.name.trim(), priceLabel: s.priceLabel || undefined })), hours }); };
   return (
+    <div className="grid gap-6">
     <form onSubmit={submit} className="grid gap-6">
       <section className={card}>
         <div className="flex items-center justify-between"><h2 className="text-lg font-extrabold">{tr(["Services", "الخدمات", "Services"], locale)}</h2><button type="button" className={btnGhost} onClick={() => setServices(s => [...s, { name: "", durationMin: 30, priceLabel: "", active: true }])}><Plus size={14} />{tr(["Ajouter", "إضافة", "Add"], locale)}</button></div>
@@ -60,14 +61,14 @@ export function SetupForm({ entryId, locale }: { entryId: number; locale: "ar" |
               <strong className="pt-2 text-sm">{tr(label, locale)}</strong>
               <div className="flex flex-wrap items-center gap-2">
                 {hours.map((h, i) => h.weekday !== weekday ? null : (
-                  <span key={i} className="inline-flex items-center gap-1 rounded-lg border bg-[#f8fafc] p-1">
+                  <span key={i} className="inline-flex items-center gap-1 rounded-lg border border-[var(--nd-line)] bg-[#f5f6f7] p-1">
                     <input type="time" aria-label="Ouverture" value={h.open} onChange={e => setHours(l => l.map((x, j) => j === i ? { ...x, open: e.target.value } : x))} className="h-9 rounded border px-2" />–
                     <input type="time" aria-label="Fermeture" value={h.close} onChange={e => setHours(l => l.map((x, j) => j === i ? { ...x, close: e.target.value } : x))} className="h-9 rounded border px-2" />
                     <button type="button" aria-label="Retirer" className="px-1 text-rose-700" onClick={() => setHours(l => l.filter((_, j) => j !== i))}>✕</button>
                   </span>
                 ))}
                 {!hours.some(h => h.weekday === weekday) && <span className="text-sm text-slate-400">{tr(["Fermé", "مغلق", "Closed"], locale)}</span>}
-                <button type="button" className="text-sm font-bold text-[#004e89]" onClick={() => setHours(l => [...l, { weekday, open: "09:00", close: "13:00" }])}>+ {tr(["plage", "فترة", "slot"], locale)}</button>
+                <button type="button" className="text-sm font-bold text-[#0e5e6f]" onClick={() => setHours(l => [...l, { weekday, open: "09:00", close: "13:00" }])}>+ {tr(["plage", "فترة", "slot"], locale)}</button>
               </div>
             </div>
           ))}
@@ -85,6 +86,7 @@ export function SetupForm({ entryId, locale }: { entryId: number; locale: "ar" |
         <label className="mt-4 flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={settings.autoConfirm} onChange={e => setSettings(s => ({ ...s, autoConfirm: e.target.checked }))} />{tr(["Confirmer automatiquement les rendez-vous", "تأكيد المواعيد تلقائياً", "Auto-confirm appointments"], locale)}</label>
       </section>
       <button disabled={save.isPending} className={btnPrimary}>{tr(["Enregistrer la configuration", "حفظ الإعدادات", "Save configuration"], locale)}</button>
+    </form>
 
       <section className={card}>
         <h2 className="text-lg font-extrabold">{tr(["Jours de congé", "أيام العطلة", "Days off"], locale)}</h2>
@@ -93,7 +95,7 @@ export function SetupForm({ entryId, locale }: { entryId: number; locale: "ar" |
         </form>
         <ul className="mt-3 flex flex-wrap gap-2">{setup.data?.daysOff.map((d: any) => <li key={d.id} className="inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-sm">{d.date}{d.reason ? ` · ${d.reason}` : ""}<button type="button" aria-label="Retirer" className="text-rose-700" onClick={() => removeOff.mutate({ entryId, id: d.id })}>✕</button></li>)}</ul>
       </section>
-    </form>
+    </div>
   );
 }
 
@@ -119,7 +121,7 @@ export function ProAppointments() {
               <>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   {(entries.data?.length ?? 0) > 1 && <select value={entryId ?? ""} onChange={e => setSelected(Number(e.target.value))} className={`${inputCls} !w-auto`} aria-label="Fiche">{entries.data?.map((e: any) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>}
-                  {(["agenda", "setup"] as const).map(k => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#004e89] !text-white" : ""}`}>{k === "agenda" ? tr(["Agenda", "الجدول", "Agenda"], locale) : tr(["Configuration", "الإعداد", "Setup"], locale)}</button>)}
+                  {(["agenda", "setup"] as const).map(k => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#0e5e6f] !text-white" : ""}`}>{k === "agenda" ? tr(["Agenda", "الجدول", "Agenda"], locale) : tr(["Configuration", "الإعداد", "Setup"], locale)}</button>)}
                 </div>
                 {entryId && tab === "setup" && <div className="mt-6"><SetupForm entryId={entryId} locale={locale} /></div>}
                 {tab === "agenda" && (
@@ -131,7 +133,7 @@ export function ProAppointments() {
                           {list.map((a: any) => (
                             <article key={a.id} className={`${card} !p-4`}>
                               <div className="flex flex-wrap items-center justify-between gap-2"><strong>{a.time}–{a.endTime} · {a.serviceName}</strong><span className={`rounded-full px-3 py-1 text-xs font-bold ${badge(a.status)}`}>{tr(STATUS[a.status], locale)}</span></div>
-                              <p className="mt-1 text-sm">{a.customerName} · <a href={`tel:${a.customerPhone}`} className="font-bold text-[#004e89]">{a.customerPhone}</a>{a.note ? ` — ${a.note}` : ""}</p>
+                              <p className="mt-1 text-sm">{a.customerName} · <a href={`tel:${a.customerPhone}`} className="font-bold text-[#0e5e6f]">{a.customerPhone}</a>{a.note ? ` — ${a.note}` : ""}</p>
                               <div className="mt-2 flex flex-wrap gap-2">
                                 {a.status === "pending" && <><button className={btnPrimary} onClick={() => setStatus.mutate({ id: a.id, status: "confirmed" })}>{tr(["Confirmer", "تأكيد", "Confirm"], locale)}</button><button className={btnGhost} onClick={() => setStatus.mutate({ id: a.id, status: "declined" })}>{tr(["Refuser", "رفض", "Decline"], locale)}</button></>}
                                 {a.status === "confirmed" && <><button className={btnGhost} onClick={() => setStatus.mutate({ id: a.id, status: "completed" })}>{tr(["Terminé", "منتهٍ", "Done"], locale)}</button><button className={btnGhost} onClick={() => setStatus.mutate({ id: a.id, status: "no_show" })}>{tr(["Absent", "غائب", "No-show"], locale)}</button><button className={btnGhost} onClick={() => { if (confirm(tr(["Annuler ce rendez-vous ?", "إلغاء الموعد؟", "Cancel this appointment?"], locale))) setStatus.mutate({ id: a.id, status: "cancelled" }); }}>{tr(["Annuler", "إلغاء", "Cancel"], locale)}</button></>}

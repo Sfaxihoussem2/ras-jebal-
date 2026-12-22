@@ -35,7 +35,7 @@ export function ProDashboard() {
                 {mine.data?.items.map((i: any) => (
                   <div key={i.business.id} className={card}>
                     <h2 className="text-xl font-extrabold">{i.business.name}</h2>
-                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">{[[tr(["Vues", "مشاهدات", "Views"], locale), i.views], [tr(["Appels", "اتصالات", "Calls"], locale), i.calls], ["WhatsApp", i.whatsapp]].map(([l, n]) => <div key={String(l)} className="rounded-xl bg-[#f3f8f2] p-3"><div className="text-2xl font-black">{n}</div><div className="text-xs font-bold uppercase text-slate-500">{l}</div></div>)}</div>
+                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">{[[tr(["Vues", "مشاهدات", "Views"], locale), i.views], [tr(["Appels", "اتصالات", "Calls"], locale), i.calls], ["WhatsApp", i.whatsapp]].map(([l, n]) => <div key={String(l)} className="rounded-xl bg-[#f0f2f4] p-3"><div className="text-2xl font-black">{n}</div><div className="text-xs font-bold uppercase text-slate-500">{l}</div></div>)}</div>
                   </div>
                 ))}
               </section>
@@ -97,7 +97,6 @@ export function ProPremium() {
       {({ locale }) => (
         <>
           <Hero title={tr(["Offres premium pros", "العروض المميزة للمحترفين", "Pro premium"], locale)} intro={tr(["Fiche gratuite, option premium : mise en avant dans les listes. La demande est étudiée par l'administration ; les tarifs vous sont communiqués directement.", "بطاقة مجانية وخيار مميز للظهور في أعلى القوائم.", "Free listing, premium option: featured at the top of lists. The admin reviews the request and quotes the price."], locale)} />
-          {nav(locale)}
           {!auth.isAuthenticated && !auth.loading ? <LoginPrompt locale={locale} /> : (
             <>
               <section className="mt-8 grid gap-4 md:grid-cols-2">{mine.data?.items.filter((e: any) => e.status === "approved").map((e: any) => <div key={e.id} className={card}><h2 className="font-extrabold">{e.title}</h2><p className="text-sm text-slate-500">{e.featured ? tr(["Déjà mise en avant", "مميّزة بالفعل", "Already featured"], locale) : tr(["Fiche gratuite", "بطاقة مجانية", "Free listing"], locale)}</p>{!e.featured && <button className={`${btnPrimary} mt-3`} disabled={request.isPending} onClick={() => request.mutate({ kind: "premium", entryId: e.id, name: auth.user?.name || "Pro", phone: "—", message: `Mise en avant : ${e.title}` })}>{tr(["Demander la mise en avant", "طلب التمييز", "Request featuring"], locale)}</button>}</div>)}</section>

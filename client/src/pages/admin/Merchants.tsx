@@ -1,3 +1,4 @@
+import { registrationDetails } from "@shared/registration";
 import { useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -22,10 +23,25 @@ function Picker({ kind, value, onChange, placeholder }: { kind: "users" | "busin
       <input value={q} onChange={e => setQ(e.target.value)} placeholder={placeholder} className={inputCls} aria-label={placeholder} />
       {term.length >= 2 && (
         <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-lg border bg-white text-sm shadow-lg">
-          {results.map(r => <li key={r.id}><button type="button" className="block w-full px-3 py-2 text-start hover:bg-[#f3f8f2]" onClick={() => { onChange(r); setQ(""); }}>{r.label}</button></li>)}
+          {results.map(r => <li key={r.id}><button type="button" className="block w-full px-3 py-2 text-start hover:bg-[#f0f2f4]" onClick={() => { onChange(r); setQ(""); }}>{r.label}</button></li>)}
           {!results.length && <li className="px-3 py-2 text-slate-500">Aucun résultat</li>}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Ce que le professionnel a rempli en plus à l'inscription ; repris dans la page si une nouvelle fiche est créée. */
+function RegistrationExtras({ json }: { json: string | null }) {
+  let raw: unknown = null; try { raw = JSON.parse(json ?? "null"); } catch { /* ancienne inscription */ }
+  const d = raw ? registrationDetails.safeParse(raw).data : undefined;
+  if (!d) return null;
+  const rows: [string, string][] = [["Activité", d.subcategory], ["WhatsApp", d.whatsapp], ["Facebook", d.facebook], ["Instagram", d.instagram], ["Site", d.website], ["Horaires", d.hours], ["Prix", d.prices]];
+  return (
+    <div className="mt-3 grid gap-2 rounded-xl bg-[#f5f6f7] p-3 text-sm">
+      {rows.filter(([, v]) => v).map(([l, v]) => <p key={l} className="whitespace-pre-line"><strong>{l} :</strong> <bdi>{v}</bdi></p>)}
+      {d.gps && <a href={`https://www.openstreetmap.org/?mlat=${d.gps.split(",")[0]}&mlon=${d.gps.split(",")[1]}#map=17/${d.gps.replace(",", "/")}`} target="_blank" rel="noreferrer" className="font-bold text-[#0e5e6f]">Voir la position sur la carte</a>}
+      {d.photos.length > 0 && <div className="flex gap-2 overflow-x-auto">{d.photos.map(src => <img key={src} src={src} alt="" loading="lazy" className="h-20 w-28 shrink-0 rounded-lg object-cover" />)}</div>}
     </div>
   );
 }
@@ -58,7 +74,7 @@ export default function AdminMerchants() {
           {!auth.user ? <LoginPrompt locale={locale} /> : !isAdmin ? <div className="mt-8"><Empty text="Accès réservé aux administrateurs." /></div> : (
             <>
               <div className="mt-6 flex flex-wrap gap-3">
-                {([["pending", "Inscriptions à traiter"], ["owners", "Rattachements"], ["done", "Historique"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#004e89] !text-white" : ""}`}>{l}</button>)}
+                {([["pending", "Inscriptions à traiter"], ["owners", "Rattachements"], ["done", "Historique"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`${btnGhost} ${tab === k ? "!bg-[#0e5e6f] !text-white" : ""}`}>{l}</button>)}
               </div>
 
               {tab === "pending" && (
@@ -70,11 +86,12 @@ export default function AdminMerchants() {
                       <article key={reg.id} className={card}>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
-                            <span className="text-xs font-bold uppercase text-[#ff6b35]">{reg.category}</span>
+                            <span className="text-xs font-bold uppercase text-[#c2410c]">{reg.category}</span>
                             <h2 className="text-xl font-extrabold">{reg.businessName}</h2>
-                            <p className="text-sm text-slate-600">{reg.contactName} · <a href={`tel:${reg.phone}`} className="text-[#004e89]">{reg.phone}</a>{reg.email ? ` · ${reg.email}` : ""}</p>
+                            <p className="text-sm text-slate-600">{reg.contactName} · <a href={`tel:${reg.phone}`} className="text-[#0e5e6f]">{reg.phone}</a>{reg.email ? ` · ${reg.email}` : ""}</p>
                             <p className="text-sm text-slate-600">{reg.address}</p>
                             {reg.description && <p className="mt-2 text-sm">{reg.description}</p>}
+                            <RegistrationExtras json={reg.details} />
                             <p className="mt-1 text-xs text-slate-500">Reçue le {formatDate(reg.createdAt, locale)}</p>
                           </div>
                         </div>
@@ -107,7 +124,7 @@ export default function AdminMerchants() {
                     <ul className="mt-3 divide-y text-sm">
                       {owners.data?.items.map((o: any) => (
                         <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                          <span><Link href={`/commerces/${o.businessSlug}`} className="font-bold text-[#004e89]">{o.businessName ?? `#${o.businessId}`}</Link> ← {o.userName || "(sans nom)"} · {o.userEmail ?? "—"} <em className="text-xs text-slate-500">({o.userRole})</em></span>
+                          <span><Link href={`/commerces/${o.businessSlug}`} className="font-bold text-[#0e5e6f]">{o.businessName ?? `#${o.businessId}`}</Link> ← {o.userName || "(sans nom)"} · {o.userEmail ?? "—"} <em className="text-xs text-slate-500">({o.userRole})</em></span>
                           <button className={btnGhost} onClick={() => { if (confirm("Supprimer ce rattachement ? Le rôle du compte n'est pas modifié.")) unlink.mutate({ userId: o.userId, businessId: o.businessId }); }}>Détacher</button>
                         </li>
                       ))}

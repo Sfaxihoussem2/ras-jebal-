@@ -2,6 +2,12 @@ import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { startSession } from "./_core/emailAuth";
+import { registrationDetails } from "../shared/registration";
+import * as team from "./proTeam";
+import { adminRouter } from "./adminRouter";
+import { imageRef } from "./imageRef";
+import { publicSettings } from "./siteSettings";
 import { adminProcedure, moderatorProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import {
   getBusinessBySlug,
@@ -27,7 +33,6 @@ import {
   removeCartItem,
   syncCart,
   updateCartItem,
-  updateOrderStatus,
   getPropertyListings,
   getPropertyDetail,
   createProperty,
@@ -77,6 +82,12 @@ import * as roles from "./roles";
 import * as booking from "./booking";
 import * as community from "./community";
 import * as businessNames from "./businessNames";
+import * as accountSelf from "./accountSelf";
+import * as landing from "./catalogLanding";
+import * as proStats from "./proStats";
+import { announceOrder, listOrders, setOrderStatus } from "./orderAdmin";
+import { ORDER_STATUSES } from "../shared/orders";
+import { moderateProperty, openPropertyReports, pendingProperties, resolvePropertyReport, withdrawProperty } from "./propertyModeration";
 import { salonRouter } from "./salonRouter";
 import { ROLES } from "@shared/const";
 import { TRPCError } from "@trpc/server";
@@ -87,8 +98,9 @@ const pageInput = z.object({
   pageSize: z.number().int().min(1).max(50).default(12),
 });
 
+
 const projectInput = z.object({
-  title: z.string().trim().min(3).max(255), shortDescription: z.string().trim().min(10).max(500), description: z.string().trim().min(20).max(20_000), category: z.string().trim().min(2).max(120), location: z.string().trim().min(2).max(180), images: z.array(z.string().url()).max(12), objectives: z.string().trim().max(5000).optional(), requirements: z.string().trim().max(5000).optional(), contactName: z.string().trim().max(160).optional(), contactPhone: z.string().trim().regex(/^\+?[0-9 ()-]{8,20}$/).optional().or(z.literal("")), contactEmail: z.string().trim().email().max(320).optional().or(z.literal("")), status: z.enum(["planned", "active", "completed", "archived"]),
+  title: z.string().trim().min(3).max(255), shortDescription: z.string().trim().min(10).max(500), description: z.string().trim().min(20).max(20_000), category: z.string().trim().min(2).max(120), location: z.string().trim().min(2).max(180), images: z.array(imageRef).max(12), objectives: z.string().trim().max(5000).optional(), requirements: z.string().trim().max(5000).optional(), contactName: z.string().trim().max(160).optional(), contactPhone: z.string().trim().regex(/^\+?[0-9 ()-]{8,20}$/).optional().or(z.literal("")), contactEmail: z.string().trim().email().max(320).optional().or(z.literal("")), status: z.enum(["planned", "active", "completed", "archived"]),
 });
 
 
@@ -105,10 +117,11 @@ const directoryInput = z.object({
   contactName: z.string().trim().max(160).optional(),
   contactPhone: phone,
   contactWhatsapp: z.string().trim().max(80).optional(),
-  images: z.array(z.string().url().max(1000)).max(10).optional(),
+  images: z.array(imageRef).max(10).optional(),
   attributes: z.record(z.string().max(60), z.string().max(500)).optional(),
   expiresInDays: z.number().int().min(1).max(365).optional(),
 });
+const inviteToken = z.string().regex(/^[a-f0-9]{48}$/);
 const PRACTICAL_KEYS = ["pharmacy_guards", "bus_notices", "taxi_tariff"] as const;
 
 export const appRouter = router({
@@ -122,7 +135,12 @@ export const appRouter = router({
     }),
   }),
   catalog: router({
+    settings: publicProcedure.query(() => publicSettings()),
+    suggest: publicProcedure.input(z.object({ q: z.string().trim().min(2).max(60) })).query(({ input }) => landing.suggest(input.q)),
+    pins: publicProcedure.input(z.object({ q: searchText, category: z.string().trim().max(255).optional(), verified: z.boolean().optional() })).query(({ input }) => landing.businessPins(input)),
     names: publicProcedure.query(() => businessNames.publicNames()),
+    landing: publicProcedure.input(z.object({ slug: z.string().trim().min(1).max(160) })).query(({ input }) => landing.categoryLanding(input.slug)),
+    searchAll: publicProcedure.input(z.object({ q: z.string().trim().min(1).max(100) })).query(({ input }) => landing.searchAll(input.q)),
     stats: publicProcedure.query(() => getCatalogStats()),
     categories: publicProcedure.query(() => getCategories()),
     businesses: publicProcedure
@@ -227,6 +245,7 @@ export const appRouter = router({
         email: z.string().trim().email().max(320).optional().or(z.literal("")),
         address: z.string().trim().min(3).max(1000),
         description: z.string().trim().max(2000).optional(),
+        details: registrationDetails.extend({ photos: z.array(imageRef.pipe(z.string().max(500))).max(8).default([]) }).optional(),
       }))
       .mutation(async ({ ctx, input }) => { const result = await createMerchantRegistration({ ...input, userId: ctx.user?.id }); if (result.saved) notify.fireAndForget(notify.notifyAdmins("Nouvelle inscription commerçant", `${input.businessName} (${input.category}) — ${input.contactName} ${input.phone}`), "admin: merchant registration"); return result; }),
     subscribeNewsletter: publicProcedure
@@ -239,10 +258,11 @@ export const appRouter = router({
     updateCartItem: protectedProcedure.input(z.object({ productId: z.number().int().positive(), quantity: z.number().int().min(1).max(100) })).mutation(({ ctx, input }) => updateCartItem(ctx.user.id, input.productId, input.quantity)),
     removeCartItem: protectedProcedure.input(z.object({ productId: z.number().int().positive() })).mutation(({ ctx, input }) => removeCartItem(ctx.user.id, input.productId)),
     clearCart: protectedProcedure.mutation(({ ctx }) => clearCart(ctx.user.id)),
-    createOrder: protectedProcedure.input(z.object({ customerName: z.string().trim().min(2).max(160), phone: z.string().trim().min(6).max(80), deliveryAddress: z.string().trim().min(5).max(2000), deliveryInstructions: z.string().trim().max(1000).optional(), paymentMethod: z.literal("cash_on_delivery") })).mutation(({ ctx, input }) => createOrder(ctx.user.id, input)),
+    createOrder: protectedProcedure.input(z.object({ customerName: z.string().trim().min(2).max(160), phone: z.string().trim().min(6).max(80), deliveryAddress: z.string().trim().min(5).max(2000), deliveryInstructions: z.string().trim().max(1000).optional(), paymentMethod: z.literal("cash_on_delivery") })).mutation(async ({ ctx, input }) => { const order = await createOrder(ctx.user.id, input); notify.fireAndForget(announceOrder(order.reference), "admin: new order"); return order; }),
     orders: protectedProcedure.query(({ ctx }) => getOrders(ctx.user.id)),
     orderByReference: protectedProcedure.input(z.object({ reference: z.string().trim().min(5).max(40) })).query(({ ctx, input }) => getOrderByReference(ctx.user.id, input.reference)),
-    updateOrderStatus: adminProcedure.input(z.object({ reference: z.string().trim().min(5).max(40), status: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]) })).mutation(({ input }) => updateOrderStatus(input.reference, input.status)),
+    updateOrderStatus: adminProcedure.input(z.object({ reference: z.string().trim().min(5).max(40), status: z.enum(ORDER_STATUSES), reason: z.string().trim().max(500).optional() })).mutation(({ input }) => setOrderStatus(input.reference, input.status, input.reason)),
+    adminOrders: adminProcedure.input(pageInput.extend({ status: z.enum(ORDER_STATUSES).optional(), q: searchText })).query(({ input }) => listOrders(input)),
   }),
   reservations: router({
     create: protectedProcedure.input(z.object({
@@ -275,6 +295,11 @@ export const appRouter = router({
     moderate: moderatorProcedure.input(z.object({ id: z.number().int().positive(), action: z.enum(["approved", "rejected", "removed"]), reason: z.string().trim().max(2000).optional() })).mutation(({ ctx, input }) => moderateProject(input.id, ctx.user.id, input.action, input.reason)),
   }),
   immobilier: router({
+    pending: moderatorProcedure.query(() => pendingProperties()),
+    reports: moderatorProcedure.query(() => openPropertyReports()),
+    resolveReport: moderatorProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => resolvePropertyReport(input.id)),
+    withdraw: moderatorProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => withdrawProperty(input.id)),
+    moderate: moderatorProcedure.input(z.object({ id: z.number().int().positive(), action: z.enum(["approved", "rejected"]), reason: z.string().trim().max(2000).optional() }).refine(v => v.action === "approved" || Boolean(v.reason), "Motif du refus obligatoire")).mutation(({ input }) => moderateProperty(input.id, input.action, input.reason)),
     listings: publicProcedure.input(z.object({
       q: searchText, transactionType: z.enum(["sale", "rent"]).optional(), propertyType: searchText, city: searchText,
       minPrice: z.number().nonnegative().optional(), maxPrice: z.number().nonnegative().optional(), minSurface: z.number().nonnegative().optional(), maxSurface: z.number().nonnegative().optional(), bedrooms: z.number().int().min(0).max(50).optional(), sellerType: z.enum(["individual", "agency"]).optional(), featured: z.boolean().optional(), sort: z.enum(["newest", "priceAsc", "priceDesc", "surfaceDesc"]).default("newest"), page: z.number().int().min(1).max(10000).default(1), pageSize: z.number().int().min(1).max(24).default(12),
@@ -287,7 +312,7 @@ export const appRouter = router({
       return { url: uploaded.url };
     }),
     create: protectedProcedure.input(z.object({
-      title: z.string().trim().min(5).max(255), description: z.string().trim().min(20).max(10000), category: z.literal("immobilier"), address: z.string().trim().min(3).max(1000), price: z.string().regex(/^\d+(\.\d{1,3})?$/).optional().or(z.literal("")), currency: z.literal("TND"), city: z.string().trim().min(2).max(120), neighborhood: z.string().trim().min(2).max(160), surfaceArea: z.string().regex(/^\d+(\.\d{1,2})?$/).optional().or(z.literal("")), landArea: z.string().regex(/^\d+(\.\d{1,2})?$/).optional().or(z.literal("")), bedrooms: z.number().int().min(0).max(50).optional(), bathrooms: z.number().int().min(0).max(50).optional(), propertyType: z.enum(["Appartement", "Maison", "Villa", "Terrain", "Studio", "Local commercial", "Bureau"]), transactionType: z.enum(["sale", "rent"]), sellerType: z.enum(["individual", "agency"]), contactName: z.string().trim().min(2).max(160), contactPhone: z.string().trim().min(6).max(80), contactWhatsapp: z.string().trim().max(80).optional().or(z.literal("")), images: z.array(z.string().url()).max(12), mainImageIndex: z.number().int().min(0).max(11),
+      title: z.string().trim().min(5).max(255), description: z.string().trim().min(20).max(10000), category: z.literal("immobilier"), address: z.string().trim().min(3).max(1000), price: z.string().regex(/^\d+(\.\d{1,3})?$/).optional().or(z.literal("")), currency: z.literal("TND"), city: z.string().trim().min(2).max(120), neighborhood: z.string().trim().min(2).max(160), surfaceArea: z.string().regex(/^\d+(\.\d{1,2})?$/).optional().or(z.literal("")), landArea: z.string().regex(/^\d+(\.\d{1,2})?$/).optional().or(z.literal("")), bedrooms: z.number().int().min(0).max(50).optional(), bathrooms: z.number().int().min(0).max(50).optional(), propertyType: z.enum(["Appartement", "Maison", "Villa", "Terrain", "Studio", "Local commercial", "Bureau"]), transactionType: z.enum(["sale", "rent"]), sellerType: z.enum(["individual", "agency"]), contactName: z.string().trim().min(2).max(160), contactPhone: z.string().trim().min(6).max(80), contactWhatsapp: z.string().trim().max(80).optional().or(z.literal("")), images: z.array(imageRef).max(12), mainImageIndex: z.number().int().min(0).max(11),
     })).mutation(({ ctx, input }) => createProperty(ctx.user.id, input)),
     update: protectedProcedure.input(z.object({ id: z.number().int().positive(), title: z.string().trim().min(5).max(255), description: z.string().trim().min(20).max(10000), price: z.string().regex(/^\d+(\.\d{1,3})?$/).optional().or(z.literal("")), contactPhone: z.string().trim().min(6).max(80), contactWhatsapp: z.string().trim().max(80).optional().or(z.literal("")) })).mutation(({ ctx, input }) => updateProperty(ctx.user.id, input.id, input)),
     delete: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => deleteProperty(ctx.user.id, input.id)),
@@ -314,6 +339,13 @@ export const appRouter = router({
     setStatus: moderatorProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "contacted", "confirmed", "closed"]) })).mutation(({ input }) => mod.setRequestStatus(input.id, input.status)),
   }),
   account: router({
+    updateProfile: protectedProcedure.input(z.object({ name: z.string().trim().min(2).max(160) })).mutation(({ ctx, input }) => accountSelf.updateProfile(ctx.user.id, input.name)),
+    changePassword: protectedProcedure.input(z.object({ current: z.string().min(1).max(128), next: z.string().min(10).max(128) })).mutation(async ({ ctx, input }) => {
+      const result = await accountSelf.changePassword(ctx.user.id, input.current, input.next);
+      await startSession(ctx.req, ctx.res, ctx.user.id); // les autres appareils sont déconnectés, pas celui-ci
+      return result;
+    }),
+    exportData: protectedProcedure.query(({ ctx }) => accountSelf.exportMyData(ctx.user.id)),
     favorites: protectedProcedure.query(({ ctx }) => mod.listFavorites(ctx.user.id)),
     toggleFavorite: protectedProcedure.input(z.object({ targetType: z.string().trim().min(2).max(40), targetRef: z.string().trim().min(1).max(240), label: z.string().trim().max(255).optional() })).mutation(({ ctx, input }) => mod.toggleFavorite(ctx.user.id, input.targetType, input.targetRef, input.label)),
     alerts: protectedProcedure.query(({ ctx }) => mod.listAlerts(ctx.user.id)),
@@ -349,15 +381,28 @@ export const appRouter = router({
     adminDrivers: moderatorProcedure.query(() => mod.listDriversForAdmin()),
     setDriverStatus: moderatorProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "suspended", "pending"]) })).mutation(({ input }) => mod.setDriverStatus(input.id, input.status)),
   }),
+  team: router({
+    get: protectedProcedure.input(z.object({ businessId: z.number().int().positive() })).query(({ ctx, input }) => team.teamOf(ctx.user, input.businessId)),
+    invite: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), email: z.string().trim().toLowerCase().email().max(320) })).mutation(({ ctx, input }) => team.inviteMember(ctx.user, input.businessId, input.email)),
+    cancelInvite: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), id: z.number().int().positive() })).mutation(({ ctx, input }) => team.cancelInvite(ctx.user, input.businessId, input.id)),
+    remove: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), userId: z.number().int().positive() })).mutation(({ ctx, input }) => team.removeMember(ctx.user, input.businessId, input.userId)),
+    pause: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), paused: z.boolean() })).mutation(({ ctx, input }) => team.pausePage(ctx.user, input.businessId, input.paused)),
+    invitation: publicProcedure.input(z.object({ token: inviteToken })).query(({ input }) => team.readInvite(input.token)),
+    accept: protectedProcedure.input(z.object({ token: inviteToken })).mutation(({ ctx, input }) => team.acceptInvite(ctx.user, input.token)),
+    prefs: protectedProcedure.query(({ ctx }) => team.getPrefs(ctx.user.id)),
+    setPrefs: protectedProcedure.input(z.object({ requests: z.boolean(), moderation: z.boolean(), offerEnding: z.boolean() })).mutation(({ ctx, input }) => team.setPrefs(ctx.user.id, input)),
+    requestDeletion: protectedProcedure.mutation(({ ctx }) => team.requestDeletion(ctx.user)),
+  }),
   pro: router({
     mine: protectedProcedure.query(({ ctx }) => mod.myBusinesses(ctx.user.id)),
+    stats: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), days: z.union([z.literal(7), z.literal(30), z.literal(90), z.literal(365)]) })).query(({ ctx, input }) => proStats.businessStats(ctx.user, input.businessId, input.days)),
     track: publicProcedure.input(z.object({ businessId: z.number().int().positive(), type: z.enum(["view", "call", "whatsapp"]) })).mutation(({ input }) => mod.trackBusinessEvent(input.businessId, input.type)),
     updateProfile: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), hours: z.string().trim().max(2000).optional(), description: z.string().trim().max(5000).optional(), prices: z.string().trim().max(3000).optional(), products: z.string().trim().max(3000).optional(), cataloguesPromotions: z.string().trim().max(3000).optional(), phone: z.string().trim().max(80).optional(), whatsapp: z.string().trim().max(80).optional() })).mutation(async ({ ctx, input }) => { const { businessId, ...data } = input; await mod.assertBusinessOwner(ctx.user.id, ctx.user.role, businessId); return mod.updateBusinessProfile(businessId, data); }),
     registrations: protectedProcedure.query(({ ctx }) => mod.myMerchantRegistrations(ctx.user.id)),
     menu: publicProcedure.input(z.object({ businessId: z.number().int().positive(), includeHidden: z.boolean().optional() })).query(({ ctx, input }) => community.getBusinessMenu(input.businessId, Boolean(input.includeHidden && ctx.user))),
-    saveItem: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), item: z.object({ id: z.number().int().positive().optional(), category: z.string().trim().min(2).max(80), name: z.string().trim().min(2).max(160), description: z.string().trim().max(1000).optional(), priceLabel: z.string().trim().max(80).optional(), imageUrl: z.string().url().max(500).optional().or(z.literal("")), available: z.boolean(), position: z.number().int().min(0).max(10000).optional() }) })).mutation(({ ctx, input }) => community.upsertBusinessItem(ctx.user.id, ctx.user.role, input.businessId, input.item)),
+    saveItem: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), item: z.object({ id: z.number().int().positive().optional(), category: z.string().trim().min(2).max(80), name: z.string().trim().min(2).max(160), description: z.string().trim().max(1000).optional(), priceLabel: z.string().trim().max(80).optional(), imageUrl: imageRef.pipe(z.string().max(500)).optional().or(z.literal("")), available: z.boolean(), position: z.number().int().min(0).max(10000).optional() }) })).mutation(({ ctx, input }) => community.upsertBusinessItem(ctx.user.id, ctx.user.role, input.businessId, input.item)),
     deleteItem: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => community.deleteBusinessItem(ctx.user.id, ctx.user.role, input.id)),
-    addPhoto: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), url: z.string().url().max(500), caption: z.string().trim().max(160).optional() })).mutation(({ ctx, input }) => community.addBusinessPhoto(ctx.user.id, ctx.user.role, input.businessId, input.url, input.caption)),
+    addPhoto: protectedProcedure.input(z.object({ businessId: z.number().int().positive(), url: imageRef.pipe(z.string().max(500)), caption: z.string().trim().max(160).optional() })).mutation(({ ctx, input }) => community.addBusinessPhoto(ctx.user.id, ctx.user.role, input.businessId, input.url, input.caption)),
     deletePhoto: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => community.deleteBusinessPhoto(ctx.user.id, ctx.user.role, input.id)),
     requests: protectedProcedure.query(({ ctx }) => mod.requestsForOwner(ctx.user.id)),
     setRequestStatus: protectedProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "contacted", "confirmed", "closed"]) })).mutation(({ ctx, input }) => mod.setOwnedRequestStatus(ctx.user.id, ctx.user.role, input.id, input.status)),
@@ -396,6 +441,7 @@ export const appRouter = router({
     pending: moderatorProcedure.query(() => community.pendingReviews()),
     moderate: moderatorProcedure.input(z.object({ id: z.number().int().positive(), action: z.enum(["approved", "rejected"]) })).mutation(({ input }) => community.moderateReview(input.id, input.action)),
   }),
+  admin: adminRouter,
   users: router({
     list: adminProcedure.input(z.object({ q: searchText, role: z.enum(ROLES).optional() }).merge(pageInput)).query(({ input }) => roles.listUsers(input)),
     setRole: adminProcedure.input(z.object({ userId: z.number().int().positive(), role: z.enum(ROLES) })).mutation(({ ctx, input }) => roles.setUserRole(ctx.user.id, input.userId, input.role)),

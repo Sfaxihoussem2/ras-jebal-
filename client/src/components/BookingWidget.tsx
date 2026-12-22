@@ -8,7 +8,7 @@ import { RequestConfig, tr } from "@/lib/verticals";
 import { RequestForm } from "@/pages/directory/RequestForm";
 import { whatsappUrl } from "@/pages/directory/shared";
 
-const field = "h-11 w-full rounded-lg border border-[#dee2d6] bg-white px-3 outline-none focus:border-[#004e89]";
+const field = "h-11 w-full rounded-lg border border-[#e1e4e8] bg-white px-3 outline-none focus:border-[#0e5e6f]";
 const pad = (n: number) => String(n).padStart(2, "0");
 const localeTag = (l: Locale) => (l === "ar" ? "ar-TN" : l === "fr" ? "fr-FR" : "en-GB");
 
@@ -85,7 +85,7 @@ function BookingFlow({ entry, locale, services, wide }: { entry: BookingEntry; l
   }
 
   return (
-    <div className="rounded-2xl border border-[#dee2d6] bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl border border-[#e1e4e8] bg-white p-4 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <select aria-label={tr(["Service", "الخدمة", "Service"], locale)} value={serviceId} onChange={e => { setServiceId(Number(e.target.value)); setDate(null); setTime(null); }} className={`${field} !h-10 !w-auto min-w-[200px] font-semibold`}>
           {services.map(s => <option key={s.id} value={s.id}>{s.name}{s.priceLabel ? ` — ${s.priceLabel}` : ""}</option>)}
@@ -104,7 +104,7 @@ function BookingFlow({ entry, locale, services, wide }: { entry: BookingEntry; l
           <div className="mt-1.5 grid grid-cols-7 gap-1.5" role="grid" aria-label={monthLabel}>
             {grid.map((d, i) => d === null ? <span key={`b${i}`} /> : (
               <button key={d} type="button" disabled={!available.has(d)} aria-pressed={d === date} aria-label={d} onClick={() => { setDate(d); setTime(null); }}
-                className={`aspect-square rounded-full text-sm font-semibold transition ${d === date ? "bg-[#004e89] text-white" : available.has(d) ? "bg-[#e6eef8] text-[#004e89] hover:bg-[#cfe0f3]" : "text-slate-300"}`}>{Number(d.slice(8))}</button>
+                className={`aspect-square rounded-full text-sm font-semibold transition ${d === date ? "bg-[#0e5e6f] text-white" : available.has(d) ? "bg-[#e6eef8] text-[#0e5e6f] hover:bg-[#cfe0f3]" : "text-slate-300"}`}>{Number(d.slice(8))}</button>
             ))}
           </div>
           {days.data && !days.data.days.length && <p className="mt-3 text-sm text-slate-500">{tr(["Aucun créneau libre ce mois-ci.", "لا توجد مواعيد شاغرة هذا الشهر.", "No free slots this month."], locale)}</p>}
@@ -113,7 +113,7 @@ function BookingFlow({ entry, locale, services, wide }: { entry: BookingEntry; l
         <div>
           <h3 className="font-extrabold capitalize">{date ? dayLabel : tr(["Choisissez un jour", "اختر يوماً", "Pick a day"], locale)}</h3>
           <div className="mt-3 grid max-h-72 grid-cols-2 gap-2 overflow-auto pe-1">
-            {slots.data?.slots.map(s => <button key={s} type="button" aria-pressed={s === time} onClick={() => setTime(s)} className={`h-11 rounded-lg border text-sm font-bold ${s === time ? "border-[#004e89] bg-[#e6eef8] text-[#004e89]" : "hover:border-[#004e89]"}`}>{s}</button>)}
+            {slots.data?.slots.map(s => <button key={s} type="button" aria-pressed={s === time} onClick={() => setTime(s)} className={`h-11 rounded-lg border text-sm font-bold ${s === time ? "border-[#0e5e6f] bg-[#e6eef8] text-[#0e5e6f]" : "hover:border-[#0e5e6f]"}`}>{s}</button>)}
           </div>
           {date && slots.data && !slots.data.slots.length && <p className="mt-3 text-sm text-slate-500">{tr(["Plus de créneau ce jour-là.", "لا توجد مواعيد في هذا اليوم.", "No slots left that day."], locale)}</p>}
         </div>
@@ -128,7 +128,7 @@ function BookingFlow({ entry, locale, services, wide }: { entry: BookingEntry; l
           </div>
           <label className="grid gap-1.5 text-sm font-bold">{tr(["Message (facultatif)", "رسالة (اختياري)", "Note (optional)"], locale)}<textarea name="note" maxLength={500} className={`${field} min-h-16 py-2`} /></label>
           {error && <p role="alert" className="text-sm font-semibold text-rose-700">{error}</p>}
-          <button disabled={create.isPending} className="inline-flex h-11 items-center justify-center rounded-full bg-[#004e89] px-5 text-sm font-bold text-white disabled:opacity-60">{create.isPending ? "…" : tr(["Confirmer le rendez-vous", "تأكيد الموعد", "Confirm appointment"], locale)}</button>
+          <button disabled={create.isPending} className="inline-flex h-11 items-center justify-center rounded-full bg-[#0e5e6f] px-5 text-sm font-bold text-white disabled:opacity-60">{create.isPending ? "…" : tr(["Confirmer le rendez-vous", "تأكيد الموعد", "Confirm appointment"], locale)}</button>
         </form>
       )}
     </div>

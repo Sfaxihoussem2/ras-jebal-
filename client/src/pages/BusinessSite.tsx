@@ -10,7 +10,7 @@ import AcaciaSite from "./AcaciaSite";
 import { Empty, LoginPrompt, Shell, whatsappUrl } from "./directory/shared";
 import { tr } from "@/lib/verticals";
 
-const field = "h-11 w-full rounded-lg border border-[#dee2d6] bg-white px-3 outline-none focus:border-[#004e89]";
+const field = "h-11 w-full rounded-lg border border-[#e1e4e8] bg-white px-3 outline-none focus:border-[#0e5e6f]";
 const parseGps = (value?: string | null) => { const m = /(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)/.exec(value ?? ""); return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null; };
 const isUrl = (value?: string | null) => Boolean(value && /^https?:\/\//.test(value));
 
@@ -41,7 +41,7 @@ function TableReservation({ business, locale }: { business: { id: number; name: 
     );
   }
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-[#dee2d6] bg-white p-5 shadow-sm">
+    <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-[#e1e4e8] bg-white p-5 shadow-sm">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1.5 text-sm font-bold">{tr(["Date", "التاريخ", "Date"], locale)}<input name="date" type="date" min={today} required className={field} /></label>
         <label className="grid gap-1.5 text-sm font-bold">{tr(["Heure", "الساعة", "Time"], locale)}<input name="time" type="time" required className={field} /></label>
@@ -52,7 +52,7 @@ function TableReservation({ business, locale }: { business: { id: number; name: 
         <label className="grid gap-1.5 text-sm font-bold">{tr(["Téléphone", "الهاتف", "Phone"], locale)}<input name="phone" required inputMode="tel" pattern="\+?[0-9 ()\-]{8,20}" className={field} /></label>
       </div>
       <label className="grid gap-1.5 text-sm font-bold">{tr(["Remarques (facultatif)", "ملاحظات (اختياري)", "Notes (optional)"], locale)}<textarea name="notes" maxLength={2000} className={`${field} min-h-16 py-2`} /></label>
-      <button disabled={create.isPending} className="inline-flex h-11 items-center justify-center rounded-full bg-[#004e89] px-5 text-sm font-bold text-white disabled:opacity-60">{create.isPending ? "…" : tr(["Réserver une table", "احجز طاولة", "Book a table"], locale)}</button>
+      <button disabled={create.isPending} className="inline-flex h-11 items-center justify-center rounded-full bg-[#0e5e6f] px-5 text-sm font-bold text-white disabled:opacity-60">{create.isPending ? "…" : tr(["Réserver une table", "احجز طاولة", "Book a table"], locale)}</button>
     </form>
   );
 }
@@ -77,15 +77,15 @@ function GenericBusinessSite({ slug }: { slug: string }) {
         const photos = menu.data?.photos ?? [];
         return (
           <div className="grid gap-10">
-            <section className="overflow-hidden rounded-[28px] bg-[#0c1514] text-white">
+            <section className="overflow-hidden rounded-[28px] bg-[#1c2228] text-white">
               {photos[0] && <img src={photos[0].url} alt={photos[0].caption ?? business.name} className="h-56 w-full object-cover opacity-80 sm:h-72" />}
               <div className="px-6 py-8 sm:px-10">
-                <Link href={`/commerces/${business.slug}`} className="text-sm font-bold text-[#fcb07e]">← {tr(["Fiche du commerce", "بطاقة المحل", "Business page"], locale)}</Link>
-                <p className="mt-3 text-sm font-bold uppercase tracking-[.16em] text-[#fcb07e]">{business.category}</p>
+                <Link href={`/commerces/${business.slug}`} className="text-sm font-bold text-[#f5b78f]">← {tr(["Fiche du commerce", "بطاقة المحل", "Business page"], locale)}</Link>
+                <p className="mt-3 text-sm font-bold uppercase tracking-[.16em] text-[#f5b78f]">{business.category}</p>
                 <h1 dir="auto" className="mt-2 text-3xl font-extrabold sm:text-5xl"><BusinessName original={business.name} locale={locale} /></h1>
                 {business.description && <p dir="auto" className="mt-4 max-w-3xl text-white/75">{business.description}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
-                  {business.phone && <a href={`tel:${business.phone}`} onClick={() => track.mutate({ businessId: business.id, type: "call" })} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fcb07e] px-5 text-sm font-bold text-[#0c1514]"><Phone size={16} />{tr(["Appeler pour réserver", "اتصل للحجز", "Call to book"], locale)}</a>}
+                  {business.phone && <a href={`tel:${business.phone}`} onClick={() => track.mutate({ businessId: business.id, type: "call" })} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f5b78f] px-5 text-sm font-bold text-[#1c2228]"><Phone size={16} />{tr(["Appeler pour réserver", "اتصل للحجز", "Call to book"], locale)}</a>}
                   {wa && <a href={wa} target="_blank" rel="noreferrer" onClick={() => track.mutate({ businessId: business.id, type: "whatsapp" })} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1f9d55] px-5 text-sm font-bold text-white"><MessageCircle size={16} />WhatsApp</a>}
                   <a href="#reservation" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-bold"><UtensilsCrossed size={16} />{tr(["Réserver une table", "احجز طاولة", "Book a table"], locale)}</a>
                 </div>
@@ -94,12 +94,12 @@ function GenericBusinessSite({ slug }: { slug: string }) {
 
             <section aria-labelledby="menu-title">
               <h2 id="menu-title" className="text-2xl font-extrabold">{tr(["Carte et catalogue", "القائمة والكتالوج", "Menu and catalogue"], locale)}</h2>
-              {categories.length > 1 && <div className="mt-4 flex flex-wrap gap-2">{["", ...categories].map(c => <button key={c || "all"} onClick={() => setCategory(c)} className={`rounded-full border px-4 py-1.5 text-sm font-bold ${category === c ? "border-[#004e89] bg-[#004e89] text-white" : "bg-white"}`}>{c || tr(["Tout", "الكل", "All"], locale)}</button>)}</div>}
+              {categories.length > 1 && <div className="mt-4 flex flex-wrap gap-2">{["", ...categories].map(c => <button key={c || "all"} onClick={() => setCategory(c)} className={`rounded-full border px-4 py-1.5 text-sm font-bold ${category === c ? "border-[#0e5e6f] bg-[#0e5e6f] text-white" : "bg-white"}`}>{c || tr(["Tout", "الكل", "All"], locale)}</button>)}</div>}
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {shown.map(item => (
-                  <article key={item.id} className="overflow-hidden rounded-2xl border border-[#dee2d6] bg-white shadow-sm">
+                  <article key={item.id} className="overflow-hidden rounded-2xl border border-[#e1e4e8] bg-white shadow-sm">
                     {item.imageUrl && <img src={item.imageUrl} alt="" loading="lazy" className="h-36 w-full object-cover" />}
-                    <div className="p-4"><span className="text-xs font-bold uppercase text-[#ff6b35]">{item.category}</span><div className="mt-1 flex items-start justify-between gap-3"><h3 dir="auto" className="font-extrabold">{item.name}</h3>{item.priceLabel && <strong className="whitespace-nowrap"><bdi>{item.priceLabel}</bdi></strong>}</div>{item.description && <p dir="auto" className="mt-1 text-sm text-slate-600">{item.description}</p>}</div>
+                    <div className="p-4"><span className="text-xs font-bold uppercase text-[#c2410c]">{item.category}</span><div className="mt-1 flex items-start justify-between gap-3"><h3 dir="auto" className="font-extrabold">{item.name}</h3>{item.priceLabel && <strong className="whitespace-nowrap"><bdi>{item.priceLabel}</bdi></strong>}</div>{item.description && <p dir="auto" className="mt-1 text-sm text-slate-600">{item.description}</p>}</div>
                   </article>
                 ))}
               </div>
@@ -111,7 +111,7 @@ function GenericBusinessSite({ slug }: { slug: string }) {
             )}
 
             <section aria-labelledby="access-title" className="grid gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl border border-[#dee2d6] bg-white p-6">
+              <div className="rounded-2xl border border-[#e1e4e8] bg-white p-6">
                 <h2 id="access-title" className="text-2xl font-extrabold">{tr(["Espace et accès", "المكان والوصول", "Location and access"], locale)}</h2>
                 {business.address && <p dir="auto" className="mt-4 flex items-start gap-2"><MapPin size={18} className="mt-0.5 shrink-0" />{business.address}</p>}
                 {business.hours && <p dir="auto" className="mt-3 flex items-start gap-2 whitespace-pre-line"><Clock size={18} className="mt-0.5 shrink-0" />{business.hours}</p>}

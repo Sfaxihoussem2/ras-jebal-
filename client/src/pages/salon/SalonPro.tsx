@@ -36,9 +36,9 @@ export default function SalonPro() {
             <><Empty text={tr(["Aucun salon n'est rattaché à votre compte. Publiez une fiche « Salon de coiffure » ou « Barber shop ».", "لا يوجد صالون مرتبط بحسابك. انشر بطاقة صالون.", "No salon is linked to your account. Publish a salon or barber shop listing."], locale)} /><div className="mt-4 text-center"><Link href="/pro/publier" className={btnPrimary}>{tr(["Publier une fiche", "نشر بطاقة", "Publish a listing"], locale)}</Link></div></>
           ) : (
             <>
-              <nav aria-label={tr(["Espace salon", "فضاء الصالون", "Salon space"], locale)} className="mt-6 flex flex-wrap items-center gap-2">
-                {(entries.data?.length ?? 0) > 1 && <select aria-label={tr(["Salon", "الصالون", "Salon"], locale)} value={entryId} onChange={e => { setChosen(Number(e.target.value)); localStorage.setItem("rj-salon-entry", e.target.value); }} className={`${inputCls} !w-auto max-w-full font-bold`}>{entries.data!.map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select>}
-                {TABS.map(([key, label]) => <Link key={key} href={key ? `/pro/salon/${key}` : "/pro/salon"} aria-current={tab === key ? "page" : undefined} className={tab === key ? `${btnPrimary} !h-10` : btnGhost}>{tr(label, locale)}</Link>)}
+              <nav aria-label={tr(["Espace salon", "فضاء الصالون", "Salon space"], locale)} className="flex items-center gap-5 overflow-x-auto overflow-y-hidden border-b border-[var(--nd-line)]">
+                {(entries.data?.length ?? 0) > 1 && <select aria-label={tr(["Salon", "الصالون", "Salon"], locale)} value={entryId} onChange={e => { setChosen(Number(e.target.value)); localStorage.setItem("rj-salon-entry", e.target.value); }} className={`${inputCls} mb-2 !w-auto max-w-60 shrink-0 font-bold`}>{entries.data!.map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select>}
+                {TABS.map(([key, label]) => <Link key={key} href={key ? `/pro/salon/${key}` : "/pro/salon"} aria-current={tab === key ? "page" : undefined} className={`shrink-0 border-b-[3px] px-1 pb-2.5 pt-2 text-[15px] font-semibold ${tab === key ? "border-[var(--nd-brand)] text-[var(--nd-brand)]" : "border-transparent text-[var(--nd-ink-2)] hover:text-[var(--nd-brand)]"}`}>{tr(label, locale)}</Link>)}
               </nav>
               {queue.error && <p role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 font-bold text-rose-800">{queue.data ? tr(["Connexion perdue : la file affichée peut être ancienne.", "انقطع الاتصال: قد يكون الطابور المعروض قديماً.", "Connection lost: the queue shown may be out of date."], locale) : queue.error.message}</p>}
               {!queue.data ? !queue.error && <div role="status" aria-label={tr(["Chargement", "تحميل", "Loading"], locale)} className="mt-6 h-64 animate-pulse rounded-2xl bg-slate-200" /> : <div key={entryId} className="mt-6"><Panel tab={tab} entryId={entryId} locale={locale} data={queue.data} refresh={() => void queue.refetch()} /></div>}
@@ -72,7 +72,7 @@ function Onboarding({ data, locale }: PanelProps) {
   return (
     <section className={`${card} mb-6`}>
       <h2 className="text-lg font-extrabold">{tr(["Mise en route", "الانطلاق", "Getting started"], locale)} — {steps.filter(s => s.done).length}/{steps.length}</h2>
-      <ol className="mt-3 grid gap-2">{steps.map((s, i) => <li key={s.href}>{s.done ? <span className="text-slate-500 line-through">✓ {tr(s.label, locale)}</span> : <Link href={s.href} className="font-bold text-[#004e89] underline">{i + 1}. {tr(s.label, locale)}</Link>}</li>)}</ol>
+      <ol className="mt-3 grid gap-2">{steps.map((s, i) => <li key={s.href}>{s.done ? <span className="text-slate-500 line-through">✓ {tr(s.label, locale)}</span> : <Link href={s.href} className="font-bold text-[#0e5e6f] underline">{i + 1}. {tr(s.label, locale)}</Link>}</li>)}</ol>
     </section>
   );
 }
@@ -94,7 +94,7 @@ function QueuePanel(props: PanelProps) {
     <>
       <Onboarding {...props} />
       <div className="flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-[#0c1514] px-4 py-2 text-sm font-bold text-white">{tr(STATE_LABEL[data.state], locale)}</span>
+        <span className="rounded-full bg-[#1c2228] px-4 py-2 text-sm font-bold text-white">{tr(STATE_LABEL[data.state], locale)}</span>
         <span className="text-sm font-bold">{count("serving")} {tr(["en cours", "جارٍ", "serving"], locale)} · {count("called")} {tr(["appelés", "تم نداؤهم", "called"], locale)} · {count("waiting")} {tr(["en attente", "في الانتظار", "waiting"], locale)} · {count("done")} {tr(["terminés", "انتهوا", "done"], locale)}</span>
         <span className="flex-1" />
         <button type="button" className={btnGhost} disabled={!visible.length} onClick={() => setAdding(v => !v)} aria-expanded={adding}><UserPlus size={16} />{tr(["Ajouter un client", "إضافة حريف", "Add a client"], locale)}</button>
@@ -106,7 +106,7 @@ function QueuePanel(props: PanelProps) {
         <section className="mt-6">
           <h2 className="text-xl font-extrabold">{tr(["Quel est votre fauteuil ?", "ما هو كرسيك؟", "Which chair is yours?"], locale)}</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {visible.map(b => <button key={b.id} type="button" className={`${card} grid justify-items-center gap-2 text-center hover:border-[#004e89]`} onClick={() => setChair(String(b.id))}><Avatar name={b.name} photo={b.photo} className="h-16 w-16 text-2xl" /><strong><bdi>{b.name}</bdi></strong><span className="text-sm text-slate-600">{data.tickets.filter(t => t.barberId === b.id && t.status === "waiting").length} {tr(["en attente", "في الانتظار", "waiting"], locale)}</span></button>)}
+            {visible.map(b => <button key={b.id} type="button" className={`${card} grid justify-items-center gap-2 text-center hover:border-[#0e5e6f]`} onClick={() => setChair(String(b.id))}><Avatar name={b.name} photo={b.photo} className="h-16 w-16 text-2xl" /><strong><bdi>{b.name}</bdi></strong><span className="text-sm text-slate-600">{data.tickets.filter(t => t.barberId === b.id && t.status === "waiting").length} {tr(["en attente", "في الانتظار", "waiting"], locale)}</span></button>)}
           </div>
           {visible.length > 0 && <button type="button" className={`${btnPrimary} mt-5`} onClick={() => setChair("all")}>{tr(["Vue globale de tous les fauteuils", "عرض كل الكراسي", "View all chairs"], locale)}</button>}
         </section>
@@ -158,7 +158,7 @@ function Chair({ barber, ...props }: PanelProps & { barber: QueueData["barbers"]
 }
 
 function Details({ ticket, locale }: { ticket: Ticket; locale: Locale }) {
-  return <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate-600">{Boolean(ticket.child) && <span className="inline-flex items-center gap-1"><Baby size={14} />{tr(["Enfant", "طفل", "Child"], locale)}</span>}{ticket.serviceName && <bdi>{ticket.serviceName}</bdi>}{Boolean(ticket.anyBarber) && <span>{tr(["Sans préférence", "بدون تفضيل", "No preference"], locale)}</span>}{ticket.phone && <a href={`tel:${ticket.phone}`} dir="ltr" className="inline-flex items-center gap-1 font-bold text-[#004e89]"><Phone size={13} />{ticket.phone}</a>}</p>;
+  return <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate-600">{Boolean(ticket.child) && <span className="inline-flex items-center gap-1"><Baby size={14} />{tr(["Enfant", "طفل", "Child"], locale)}</span>}{ticket.serviceName && <bdi>{ticket.serviceName}</bdi>}{Boolean(ticket.anyBarber) && <span>{tr(["Sans préférence", "بدون تفضيل", "No preference"], locale)}</span>}{ticket.phone && <a href={`tel:${ticket.phone}`} dir="ltr" className="inline-flex items-center gap-1 font-bold text-[#0e5e6f]"><Phone size={13} />{ticket.phone}</a>}</p>;
 }
 
 function Row({ ticket: t, blocked, ...props }: PanelProps & { ticket: Ticket; blocked?: boolean }) {
@@ -166,7 +166,7 @@ function Row({ ticket: t, blocked, ...props }: PanelProps & { ticket: Ticket; bl
   const { busy, act, transfer } = useTicketActions(props);
   const others = data.barbers.filter(b => b.active && b.id !== t.barberId);
   return (
-    <div className="rounded-xl border border-[#dee2d6] p-3">
+    <div className="rounded-xl border border-[#e1e4e8] p-3">
       <p className="font-bold"><span dir="ltr">N°{ticketLabel(t.number)}</span> <bdi>{t.name}</bdi></p><Details ticket={t} locale={locale} />
       <div className="mt-2 flex flex-wrap gap-2">
         {t.status === "no_show" ? <button type="button" className={btnGhost} disabled={busy} onClick={() => act(t.id, "requeue")}>{tr(["Remettre en file", "إرجاع إلى الطابور", "Back to queue"], locale)}</button> : <>

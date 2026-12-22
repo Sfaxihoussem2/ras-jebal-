@@ -2,7 +2,9 @@ import { FormEvent, useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { AlertSubscribe } from "@/components/AlertSubscribe";
+import { useSiteSettings } from "@/lib/siteSettings";
 import { trpc } from "@/lib/trpc";
+import { whatsappLink } from "@/nd/listing";
 import { T3, tr } from "@/lib/verticals";
 import { Hero, Label, Shell, btnPrimary, card, formatDate, inputCls, Empty } from "./directory/shared";
 
@@ -29,9 +31,9 @@ export function AboutPage() {
           <Section title={tr(["Porteur du projet", "صاحب المشروع", "Project owner"], locale)}><p>{tr(["Projet porté par l'équipe RAS JEBEL DIGITAL. Contactez-nous pour toute collaboration.", "مشروع يقوده فريق رأس الجبل الرقمي.", "Project led by the RAS JEBEL DIGITAL team."], locale)}</p></Section>
           <Section title={tr(["Sources des données", "مصادر البيانات", "Data sources"], locale)}><ul className="list-disc ps-5"><li>Med.tn — pharmacies</li><li>Bizerte Connect — immobilier, transport</li><li>SRTB / SNTRI — bus</li><li>JCI Ras Jebel — patrimoine</li><li>{tr(["Contributions des commerçants, validées par l'administration", "مساهمات التجار بعد مراجعة الإدارة", "Merchant contributions reviewed by the admin"], locale)}</li></ul></Section>
           <Section title={tr(["Chiffres clés", "أرقام", "Key figures"], locale)}>
-            {stats.data?.available ? <div className="grid gap-3 sm:grid-cols-4">{([["businesses", ["Commerces", "محلات", "Businesses"]], ["products", ["Produits", "منتجات", "Products"]], ["services", ["Services", "خدمات", "Services"]], ["catalogues", ["Catalogues", "كتالوجات", "Catalogues"]]] as [keyof typeof stats.data, T3][]).map(([k, l]) => <div key={k} className="rounded-xl bg-[#f3f8f2] p-4 text-center"><div className="text-3xl font-black">{String(stats.data![k])}</div><div className="text-xs font-bold uppercase text-slate-500">{tr(l, locale)}</div></div>)}</div> : <p>{tr(["Chiffres indisponibles.", "الأرقام غير متاحة.", "Figures unavailable."], locale)}</p>}
+            {stats.data?.available ? <div className="grid gap-3 sm:grid-cols-4">{([["businesses", ["Commerces", "محلات", "Businesses"]], ["products", ["Produits", "منتجات", "Products"]], ["services", ["Services", "خدمات", "Services"]], ["catalogues", ["Catalogues", "كتالوجات", "Catalogues"]]] as [keyof typeof stats.data, T3][]).map(([k, l]) => <div key={k} className="rounded-xl bg-[#f0f2f4] p-4 text-center"><div className="text-3xl font-black">{String(stats.data![k])}</div><div className="text-xs font-bold uppercase text-slate-500">{tr(l, locale)}</div></div>)}</div> : <p>{tr(["Chiffres indisponibles.", "الأرقام غير متاحة.", "Figures unavailable."], locale)}</p>}
           </Section>
-          <Section title={tr(["Partenaires", "الشركاء", "Partners"], locale)}><p>{tr(["Les enseignes partenaires sont listées sur la page d'accueil.", "الشركاء مذكورون في الصفحة الرئيسية.", "Partner brands are listed on the home page."], locale)} <Link href="/#partners" className="font-bold text-[#004e89]">→</Link></p></Section>
+          <Section title={tr(["Partenaires", "الشركاء", "Partners"], locale)}><p>{tr(["Les enseignes partenaires sont listées sur la page d'accueil.", "الشركاء مذكورون في الصفحة الرئيسية.", "Partner brands are listed on the home page."], locale)} <Link href="/#partners" className="font-bold text-[#0e5e6f]">→</Link></p></Section>
           <Section title={tr(["Nous contacter", "اتصل بنا", "Contact us"], locale)}><Link href="/contact" className={btnPrimary}>{tr(["Page contact", "صفحة الاتصال", "Contact page"], locale)}</Link></Section>
         </>
       )}
@@ -40,7 +42,8 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null); const { settings } = useSiteSettings();
+  const ways = [settings?.contactPhone && [`tel:${settings.contactPhone.replace(/\s+/g, "")}`, settings.contactPhone], settings?.contactWhatsapp && [whatsappLink(settings.contactWhatsapp) ?? "", `WhatsApp ${settings.contactWhatsapp}`], settings?.contactEmail && [`mailto:${settings.contactEmail}`, settings.contactEmail]].filter((x): x is string[] => !!x && !!x[0]);
   const create = trpc.requests.create.useMutation({ onSuccess: r => setDone(r.reference), onError: e => toast.error(e.message) });
   const submit = (ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); const f = new FormData(ev.currentTarget); create.mutate({ kind: "contact", name: String(f.get("name")), phone: String(f.get("phone")), email: String(f.get("email") ?? ""), message: String(f.get("message")), payload: { subject: String(f.get("subject")) } }); };
   return (
@@ -48,6 +51,7 @@ export function ContactPage() {
       {({ locale }) => (
         <>
           <Hero title={tr(["Contact", "اتصل بنا", "Contact"], locale)} intro={tr(["Une question, une suggestion, une erreur à signaler ? Écrivez-nous.", "سؤال أو اقتراح أو خطأ؟ راسلنا.", "A question, suggestion or error to report? Write to us."], locale)} />
+          {ways.length > 0 && <ul className="mx-auto mt-6 flex max-w-2xl flex-wrap gap-3">{ways.map(([href, text]) => <li key={href}><a href={href} className="nd-btn nd-btn--m nd-btn--outline"><bdi dir="ltr">{text}</bdi></a></li>)}</ul>}
           {done ? <div className={`${card} mt-8 bg-emerald-50`} role="status"><p className="font-bold text-emerald-900">{tr(["Message envoyé", "تم إرسال الرسالة", "Message sent"], locale)} · <span className="font-mono">{done}</span></p></div> : (
             <form onSubmit={submit} className={`${card} mx-auto mt-8 grid max-w-2xl gap-3`}>
               <Label text={tr(["Nom", "الاسم", "Name"], locale)}><input name="name" required minLength={2} className={inputCls} /></Label>
@@ -69,7 +73,7 @@ export function LegalPage() {
       {({ locale }) => (
         <>
           <Hero title={tr(["Mentions légales", "المعلومات القانونية", "Legal notice"], locale)} intro={tr(["Conditions générales d'utilisation et données personnelles — version de travail à valider juridiquement avant publication.", "الشروط وحماية المعطيات — نسخة عمل تحتاج مراجعة قانونية.", "Terms of use and personal data — working draft to be legally reviewed before publication."], locale)} />
-          <Section title={tr(["Éditeur", "الناشر", "Publisher"], locale)}><p>RAS JEBEL DIGITAL — Ras Jebel, Bizerte, Tunisie. <Link href="/contact" className="font-bold text-[#004e89]">{tr(["Nous contacter", "اتصل بنا", "Contact us"], locale)}</Link></p></Section>
+          <Section title={tr(["Éditeur", "الناشر", "Publisher"], locale)}><p>RAS JEBEL DIGITAL — Ras Jebel, Bizerte, Tunisie. <Link href="/contact" className="font-bold text-[#0e5e6f]">{tr(["Nous contacter", "اتصل بنا", "Contact us"], locale)}</Link></p></Section>
           <Section title="CGU">
             <ol className="list-decimal ps-5">
               <li>{tr(["Le site fournit des informations locales à titre indicatif ; vérifiez horaires et disponibilités auprès du professionnel.", "المعلومات للإرشاد فقط، تحقق من الأوقات لدى المهني.", "Information is indicative; check hours and availability with the professional."], locale)}</li>
@@ -98,10 +102,10 @@ export function OffersPage() {
           <Hero title={tr(["Toutes les offres", "كل العروض", "All offers"], locale)} intro={tr(["Promotions datées avec expiration automatique, et catalogues des magasins.", "عروض مؤرخة تنتهي تلقائياً وكتالوجات المحلات.", "Dated promotions that expire automatically, and shop catalogues."], locale)} />
           <div className="mt-8 max-w-xl"><AlertSubscribe topic="offres" locale={locale} title={tr(["Être alerté des nouvelles offres", "تنبيه بالعروض الجديدة", "Get new offer alerts"], locale)} /></div>
           <h2 className="mt-8 text-2xl font-extrabold">{tr(["Promos de la semaine", "عروض الأسبوع", "This week's promotions"], locale)}</h2>
-          <section className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{offers.data?.items.map((o: any) => <Link key={o.id} href={`/offres/${o.slug}`} className={`${card} block hover:border-[#004e89]`}>{o.image && <img src={o.image} alt="" loading="lazy" className="mb-3 h-40 w-full rounded-xl object-cover" />}<span className="text-xs font-bold uppercase text-[#ff6b35]">{o.category}</span><h3 className="mt-1 text-lg font-extrabold">{o.title}</h3><p className="text-sm text-slate-500">{o.merchantName}</p><p className="mt-2 text-sm">{o.discountedPrice && <strong>{o.discountedPrice} </strong>}{o.originalPrice && <s className="text-slate-400">{o.originalPrice}</s>}{o.discountPercentage ? <span className="ms-2 rounded-full bg-[#fee7d4] px-2 py-0.5 text-xs font-bold">-{o.discountPercentage}%</span> : null}</p><p className="mt-2 text-xs text-slate-500">{tr(["Jusqu'au", "حتى", "Until"], locale)} {formatDate(o.expiresAt, locale)}</p></Link>)}</section>
+          <section className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{offers.data?.items.map((o: any) => <Link key={o.id} href={`/offres/${o.slug}`} className={`${card} block hover:border-[#0e5e6f]`}>{o.image && <img src={o.image} alt="" loading="lazy" className="mb-3 h-40 w-full rounded-xl object-cover" />}<span className="text-xs font-bold uppercase text-[#c2410c]">{o.category}</span><h3 className="mt-1 text-lg font-extrabold">{o.title}</h3><p className="text-sm text-slate-500">{o.merchantName}</p><p className="mt-2 text-sm">{o.discountedPrice && <strong>{o.discountedPrice} </strong>}{o.originalPrice && <s className="text-slate-400">{o.originalPrice}</s>}{o.discountPercentage ? <span className="ms-2 rounded-full bg-[#fff1e6] px-2 py-0.5 text-xs font-bold">-{o.discountPercentage}%</span> : null}</p><p className="mt-2 text-xs text-slate-500">{tr(["Jusqu'au", "حتى", "Until"], locale)} {formatDate(o.expiresAt, locale)}</p></Link>)}</section>
           {offers.data && !offers.data.items.length && <Empty text={tr(["Aucune offre active pour le moment.", "لا توجد عروض نشطة.", "No active offers."], locale)} />}
           <h2 className="mt-12 text-2xl font-extrabold">{tr(["Catalogue du magasin", "كتالوجات المحلات", "Store catalogues"], locale)}</h2>
-          <section className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{catalogues.data?.items.map((c: any) => <div key={c.id} className={card}><span className="text-xs font-bold uppercase text-[#ff6b35]">{c.category}</span><h3 className="mt-1 font-extrabold">{c.businessName}</h3><p className="mt-2 text-sm text-slate-600">{c.description}</p>{c.source && /^https?:/.test(c.source) && <a href={c.source} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-bold text-[#004e89]">{tr(["Voir le catalogue", "عرض الكتالوج", "View catalogue"], locale)} ↗</a>}</div>)}</section>
+          <section className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{catalogues.data?.items.map((c: any) => <div key={c.id} className={card}><span className="text-xs font-bold uppercase text-[#c2410c]">{c.category}</span><h3 className="mt-1 font-extrabold">{c.businessName}</h3><p className="mt-2 text-sm text-slate-600">{c.description}</p>{c.source && /^https?:/.test(c.source) && <a href={c.source} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-bold text-[#0e5e6f]">{tr(["Voir le catalogue", "عرض الكتالوج", "View catalogue"], locale)} ↗</a>}</div>)}</section>
           {catalogues.data && !catalogues.data.items.length && <Empty text={tr(["Aucun catalogue publié.", "لا توجد كتالوجات.", "No catalogues."], locale)} />}
         </>
       )}

@@ -1,0 +1,43 @@
+@layer theme, base, components, utilities;
+/* Nouveau design (maquette Figma « Page 3 ») : pages internes uniquement. L'accueil garde son style. */
+.nd {
+  --nd-white: #ffffff; --nd-bg: #f5f6f7; --nd-line: #e1e4e8; --nd-line-soft: #f0f2f4; --nd-field: #c9ced4; --nd-placeholder: #8a939c;
+  --nd-muted: #5b636b; --nd-ink-2: #3a4249; --nd-ink: #1c2228; --nd-brand: #0e5e6f; --nd-brand-dark: #0b4a57; --nd-brand-soft: #e3f0f2;
+  --nd-promo: #c2410c; --nd-danger: #b42318; --nd-footer-text: #b6bdc4;
+  min-height: 100vh; display: flex; flex-direction: column; background: var(--nd-bg); color: var(--nd-ink);
+  font-family: "Cairo", "Noto Sans Arabic", "Inter", sans-serif; line-height: 1.4;
+}
+.nd main { flex: 1; }
+/* Couche « components » : les classes utilitaires (lg:hidden…) passent devant. */
+@layer components {
+.nd-container { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 1024px) { .nd-container { padding-inline: 80px; } }
+
+.nd-card { border: 1px solid var(--nd-line); border-radius: 16px; background: var(--nd-white); }
+.nd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding-inline: 24px; border: 1.5px solid var(--nd-brand); border-radius: 8px; background: var(--nd-brand); color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; transition: background .15s; }
+.nd-btn:hover:not(:disabled) { background: var(--nd-brand-dark); border-color: var(--nd-brand-dark); }
+.nd-btn--m { height: 40px; padding-inline: 18px; font-size: 15px; }
+.nd-btn--outline { background: var(--nd-white); color: var(--nd-brand); }
+.nd-btn--outline:hover:not(:disabled) { background: var(--nd-brand-soft); color: var(--nd-brand); }
+.nd-btn--soft { background: var(--nd-brand-soft); border-color: var(--nd-brand-soft); color: var(--nd-brand); }
+.nd-btn:disabled { opacity: .55; cursor: not-allowed; }
+.nd-label { font-size: 14px; font-weight: 600; color: var(--nd-ink); }
+.nd-input { width: 100%; height: 48px; padding-inline: 14px; border: 1.5px solid var(--nd-field); border-radius: 10px; background: var(--nd-white); color: var(--nd-ink); font-size: 15px; outline: none; }
+.nd-input::placeholder { color: var(--nd-placeholder); }
+.nd-input:focus { border-color: var(--nd-brand); box-shadow: 0 0 0 3px rgb(14 94 111 / .15); }
+.nd-map { position: relative; display: flex; height: 220px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; overflow: hidden; border-radius: 12px; text-align: center; background: linear-gradient(#ffffff80 1px, transparent 1px), linear-gradient(90deg, #ffffff80 1px, transparent 1px), #dfe7ea; background-size: 48px 48px; }
+.nd-link { color: var(--nd-brand); font-weight: 600; }
+.nd-link:hover { text-decoration: underline; }
+.nd-chip { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; background: var(--nd-bg); color: var(--nd-ink-2); font-size: 14px; font-weight: 600; }
+.nd-chip[aria-pressed="true"] { background: var(--nd-brand); color: #fff; }
+.nd-check { appearance: none; display: inline-grid; place-content: center; width: 20px; height: 20px; flex-shrink: 0; border: 1.5px solid var(--nd-field); border-radius: 5px; background: #fff; }
+.nd-check:checked { border-color: var(--nd-brand); background: var(--nd-brand) url("/nd/icons/check.svg") center / 14px no-repeat; }
+.nd-switch { appearance: none; position: relative; width: 40px; height: 22px; flex-shrink: 0; border-radius: 999px; background: var(--nd-field); transition: background .15s; }
+.nd-switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: inset-inline-start .15s; }
+.nd-switch:checked { background: var(--nd-brand); }
+.nd-switch:checked::after { inset-inline-start: 21px; }
+.nd-switch:disabled { opacity: .5; }
+.nd :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--nd-brand); outline-offset: 2px; }
+.nd-nav-item { display: flex; height: 40px; align-items: center; gap: 6px; padding-inline: 16px; border-radius: 8px; font-size: 16px; font-weight: 600; color: var(--nd-ink); white-space: nowrap; }
+.nd-nav-item:hover, .nd-nav-item[aria-current="page"] { background: var(--nd-brand-soft); color: var(--nd-brand); }
+}

@@ -22,7 +22,7 @@ export default function MyProjects() {
               <section className="mt-6 grid gap-4 md:grid-cols-2">
                 {mine.data?.items.map((p: any) => (
                   <div key={p.id} className={card}>
-                    <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-extrabold">{p.title}</h2><span className="rounded-full bg-[#f1f7f2] px-3 py-1 text-xs font-bold">{p.moderationStatus}</span></div>
+                    <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-extrabold">{p.title}</h2><span className="rounded-full bg-[#f0f2f4] px-3 py-1 text-xs font-bold">{p.moderationStatus}</span></div>
                     <p className="mt-2 line-clamp-2 text-sm text-slate-600">{p.shortDescription}</p>
                     {p.rejectionReason && <p className="mt-2 text-sm text-rose-700">{p.rejectionReason}</p>}
                     <div className="mt-4 flex gap-2"><Link href={`/projets/${p.slug}`} className={btnGhost}>{tr(["Voir", "عرض", "View"], locale)}</Link><Link href={`/projets/ajouter?edit=${p.id}`} className={btnGhost}>{tr(["Modifier", "تعديل", "Edit"], locale)}</Link><button className={btnGhost} onClick={() => { if (confirm(tr(["Supprimer ce projet ?", "حذف المشروع؟", "Delete this project?"], locale))) del.mutate({ id: p.id }); }}>{tr(["Supprimer", "حذف", "Delete"], locale)}</button></div>

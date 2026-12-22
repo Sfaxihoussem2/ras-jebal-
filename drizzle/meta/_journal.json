@@ -134,6 +134,27 @@
       "when": 1797880000000,
       "tag": "0018_business_names",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797940000000,
+      "tag": "0019_password_resets",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797941000000,
+      "tag": "0020_admin_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797966000000,
+      "tag": "0021_pro_team",
+      "breakpoints": true
     }
   ]
 }

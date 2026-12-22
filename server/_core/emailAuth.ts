@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { COOKIE_NAME, SESSION_TTL_MS } from "@shared/const";
@@ -7,7 +7,7 @@ import { users, emailCredentials } from "../../drizzle/schema";
 import { getDb } from "../db";
 
 const COOKIE_MAX_AGE = SESSION_TTL_MS;
-const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 10;
 
 function authSecret() {
   const value = process.env.AUTH_SECRET;
@@ -34,7 +34,7 @@ export async function hashPassword(password: string) {
   return `scrypt:16384:8:1:${salt.toString("hex")}:${derived.toString("hex")}`;
 }
 
-async function verifyPassword(password: string, stored: string) {
+export async function verifyPassword(password: string, stored: string) {
   const [scheme, n, r, p, saltHex, hashHex] = stored.split(":");
   if (scheme !== "scrypt" || n !== "16384" || r !== "8" || p !== "1" || !saltHex || !hashHex) return false;
   const expected = Buffer.from(hashHex, "hex");
@@ -42,13 +42,28 @@ async function verifyPassword(password: string, stored: string) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+/** Empreinte du mot de passe, placée dans la session : changer le mot de passe ferme les sessions ouvertes. */
+const passwordMark = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
+
+async function readPasswordHash(userId: number) {
+  const database = await getDb();
+  return (await database?.select({ hash: emailCredentials.passwordHash }).from(emailCredentials).where(eq(emailCredentials.userId, userId)).limit(1))?.[0]?.hash ?? null;
+}
+
 async function issueSession(userId: number) {
-  return new SignJWT({ purpose: "ras-jebel-email-session" })
+  const hash = await readPasswordHash(userId);
+  if (!hash) throw new Error("Account has no password");
+  return new SignJWT({ purpose: "ras-jebel-email-session", pw: passwordMark(hash) })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(String(userId))
     .setIssuedAt()
     .setExpirationTime("8h")
     .sign(authSecret());
+}
+
+/** Ouvre la session du compte sur cet appareil. */
+export async function startSession(req: Request, res: Response, userId: number) {
+  res.cookie(COOKIE_NAME, await issueSession(userId), cookieOptions(req));
 }
 
 export async function authenticateEmailSession(token: string | undefined) {
@@ -58,14 +73,14 @@ export async function authenticateEmailSession(token: string | undefined) {
     if (payload.purpose !== "ras-jebel-email-session" || !payload.sub || !/^\d+$/.test(payload.sub)) return null;
     const database = await getDb();
     if (!database) return null;
-    const result = await database.select().from(users).where(eq(users.id, Number(payload.sub))).limit(1);
-    return result[0] ?? null;
+    const result = await database.select({ user: users, hash: emailCredentials.passwordHash }).from(users).innerJoin(emailCredentials, eq(emailCredentials.userId, users.id)).where(eq(users.id, Number(payload.sub))).limit(1);
+    return result[0] && payload.pw === passwordMark(result[0].hash) ? result[0].user : null;
   } catch {
     return null;
   }
 }
 
-function normalizeEmail(value: unknown) {
+export function normalizeEmail(value: unknown) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
@@ -100,7 +115,7 @@ export function registerEmailAuthRoutes(app: Express) {
         await tx.insert(emailCredentials).values({ userId: user.id, email, passwordHash });
         return user;
       });
-      res.cookie(COOKIE_NAME, await issueSession(created.id), cookieOptions(req));
+      await startSession(req, res, created.id);
       res.status(201).json({ success: true, user: { id: created.id, name: created.name, email: created.email, role: created.role } });
     } catch (error) {
       console.error("[Auth] Registration failed", error instanceof Error ? error.message : "unknown error");
@@ -132,7 +147,7 @@ export function registerEmailAuthRoutes(app: Express) {
       const user = userRows[0];
       if (!user) { res.status(401).json({ error: "Email or password is incorrect." }); return; }
       await database.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, user.id));
-      res.cookie(COOKIE_NAME, await issueSession(user.id), cookieOptions(req));
+      await startSession(req, res, user.id);
       res.json({ success: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
     } catch (error) {
       console.error("[Auth] Login failed", error instanceof Error ? error.message : "unknown error");

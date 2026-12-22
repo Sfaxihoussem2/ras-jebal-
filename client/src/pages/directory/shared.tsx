@@ -1,43 +1,45 @@
 import { ReactNode } from "react";
-import { Link } from "wouter";
-import { Footer, Header, useLocale } from "@/components/marketplace";
+import { Link, useLocation } from "wouter";
+import { useLocale } from "@/components/marketplace";
+import { AdminShell } from "@/nd/admin/AdminShell";
+import { NdShell } from "@/nd/Layout";
+import { ProSpace } from "@/nd/pro/ProShell";
+import "@/nd/nd.css";
 import type { Locale } from "@/lib/i18n";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 
-export function Shell({ children, tone = "light" }: { children: (ctx: { locale: Locale }) => ReactNode; tone?: "light" | "green" }) {
-  const { locale, setLocale, t } = useLocale();
+/** Cadre des pages du nouveau design : espace pro, administration ou site public selon l'adresse. */
+export function Shell({ children }: { children: (ctx: { locale: Locale }) => ReactNode; tone?: "light" | "green" }) {
+  const [path] = useLocation();
+  if (path.startsWith("/pro/")) return <ProSpace>{({ locale }) => children({ locale })}</ProSpace>;
+  if (path.startsWith("/admin")) return <AdminShell>{locale => children({ locale })}</AdminShell>;
+  return <NdShell>{({ locale }) => <div className="nd-container py-6 lg:py-8">{children({ locale })}</div>}</NdShell>;
+}
+
+export function Hero({ eyebrow, title, intro, back }: { eyebrow?: string; title: string; intro?: string; back?: { href: string; label: string } }) {
+  const [path] = useLocation(); const inside = path.startsWith("/pro/") || path.startsWith("/admin"); // le menu latéral suffit
   return (
-    <div className={`min-h-screen text-[#0c1514] ${tone === "green" ? "bg-[#f7faf7]" : "bg-[#f8fafc]"}`} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <Header locale={locale} setLocale={setLocale} t={t} />
-      <main className="container py-10 lg:py-14">{children({ locale })}</main>
-      <Footer t={t} locale={locale} />
+    <div className="mb-6">
+      {back && !inside && <Link href={back.href} className="nd-link mb-2 inline-flex items-center gap-1.5 text-[14px]"><span aria-hidden className="rtl:rotate-180">←</span>{back.label}</Link>}
+      {eyebrow && eyebrow !== title && <p className="text-[13px] font-semibold text-[var(--nd-muted)]">{eyebrow}</p>}
+      <h1 className="text-[28px] font-extrabold leading-tight sm:text-[32px]"><bdi>{title}</bdi></h1>
+      {intro && <p className="mt-1 max-w-3xl text-[14.5px] text-[var(--nd-muted)]">{intro}</p>}
     </div>
   );
 }
 
-export function Hero({ eyebrow, title, intro, back }: { eyebrow?: string; title: string; intro?: string; back?: { href: string; label: string } }) {
-  return (
-    <section className="rounded-[28px] bg-[#0c1514] px-6 py-10 text-white sm:px-10">
-      {back && <Link href={back.href} className="mb-4 inline-block text-sm font-bold text-[#fcb07e]">← {back.label}</Link>}
-      <p className="text-sm font-bold uppercase tracking-[.16em] text-[#fcb07e]">{eyebrow ?? "RAS JEBEL DIGITAL"}</p>
-      <h1 className="mt-3 text-3xl font-extrabold sm:text-5xl">{title}</h1>
-      {intro && <p className="mt-4 max-w-3xl text-white/70">{intro}</p>}
-    </section>
-  );
-}
-
-export const inputCls = "h-11 w-full rounded-lg border border-[#dee2d6] bg-white px-3 font-normal outline-none focus:border-[#004e89]";
-export const btnPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#004e89] px-5 text-sm font-bold text-white disabled:opacity-60";
-export const btnGhost = "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#dee2d6] bg-white px-4 text-sm font-bold";
-export const card = "rounded-2xl border border-[#dee2d6] bg-white p-5 shadow-sm";
+export const inputCls = "nd-input h-11 font-normal";
+export const btnPrimary = "nd-btn nd-btn--m border-transparent";
+export const btnGhost = "nd-btn nd-btn--m border-[var(--nd-line)] bg-white text-[var(--nd-ink)] hover:text-[var(--nd-brand)]";
+export const card = "nd-card p-5";
 
 export function Label({ text, children }: { text: string; children: ReactNode }) {
-  return <label className="grid gap-1.5 text-sm font-bold">{text}{children}</label>;
+  return <label className="flex flex-col gap-1.5"><span className="nd-label">{text}</span>{children}</label>;
 }
 
 export function Empty({ text }: { text: string }) {
-  return <div className="mt-8 rounded-2xl border border-dashed border-[#c9d0c1] bg-white p-10 text-center text-slate-500">{text}</div>;
+  return <div className="nd-card mt-6 p-10 text-center text-[var(--nd-muted)]">{text}</div>;
 }
 
 export function LoginPrompt({ locale, why }: { locale: Locale; why?: string }) {
@@ -45,7 +47,7 @@ export function LoginPrompt({ locale, why }: { locale: Locale; why?: string }) {
   return (
     <div className={`${card} mt-8 text-center`}>
       <p className="font-bold">{why ?? msg}</p>
-      <Link href="/connexion" className={`${btnPrimary} mt-4`}>
+      <Link href={`/connexion?next=${encodeURIComponent(window.location.pathname + window.location.search)}`} className={`${btnPrimary} mt-4`}>
         {tr(["Se connecter", "تسجيل الدخول", "Sign in"], locale)}
       </Link>
     </div>

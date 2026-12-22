@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 export type T3 = [string, string, string];
 export const tr = (value: T3, locale: Locale) => value[locale === "fr" ? 0 : locale === "ar" ? 1 : 2];
 
-export type Field = { key: string; label: T3; type?: "text" | "number" | "date" | "select" | "textarea"; options?: string[]; filter?: boolean; required?: boolean };
+export type Field = { key: string; label: T3; type?: "text" | "number" | "date" | "time" | "url" | "select" | "textarea"; options?: string[]; filter?: boolean; required?: boolean };
 export type RequestConfig = { kind: string; cta: T3; title: T3; dateLabel?: T3; fields: Field[] };
 export type Vertical = {
   key: string;
@@ -158,12 +158,17 @@ export const VERTICALS: Vertical[] = [
     intro: ["Calendrier du mois, filtre par sport, ateliers et culture. Les événements proposés sont validés par l'administration.", "تقويم الشهر وتصفية حسب الرياضة والورشات والثقافة. الأحداث المقترحة تُراجع من الإدارة.", "Monthly calendar with sport, workshop and culture filters. Proposed events are reviewed by the admin."],
     empty: ["Aucun événement publié pour le moment.", "لا توجد أحداث منشورة حالياً.", "No events published yet."],
     fields: [
-      { key: "date", label: ["Date", "التاريخ", "Date"], type: "date", required: true },
+      { key: "date", label: ["Date de début", "تاريخ البداية", "Start date"], type: "date", required: true },
+      { key: "endDate", label: ["Date de fin (facultatif)", "تاريخ النهاية (اختياري)", "End date (optional)"], type: "date" },
+      { key: "time", label: ["Heure de début", "ساعة البداية", "Start time"], type: "time" },
+      { key: "endTime", label: ["Heure de fin", "ساعة النهاية", "End time"], type: "time" },
+      { key: "entry", label: ["Entrée", "الدخول", "Entry"], type: "select", options: ["Gratuit", "Payant"] },
       { key: "category", label: ["Catégorie", "الصنف", "Category"], type: "select", filter: true, options: ["Sport", "Ateliers", "Culture"], required: true },
       { key: "subtype", label: ["Type", "النوع", "Type"], type: "select", options: ["Marathon, courses", "Tournoi", "Atelier DIY", "Exposition", "Concert, festival", "Spectacle", "Autre"] },
       { key: "place", label: ["Lieu", "المكان", "Place"], required: true },
       { key: "program", label: ["Programme", "البرنامج", "Programme"], type: "textarea" },
       { key: "organizer", label: ["Organisateur", "المنظّم", "Organizer"] },
+      { key: "tickets", label: ["Lien des billets (facultatif)", "رابط التذاكر (اختياري)", "Ticket link (optional)"], type: "url" },
     ],
     request: { kind: "event_signup", cta: ["Participer", "شارك", "Take part"], title: ["Inscription", "التسجيل", "Sign up"], fields: [] },
   },

@@ -10,7 +10,7 @@ export function FieldInput({ field, locale, name, defaultValue }: { field: Field
   const n = name ?? field.key;
   if (field.type === "textarea") return <textarea name={n} required={field.required} defaultValue={defaultValue} className={`${inputCls} min-h-24 py-2`} />;
   if (field.type === "select") return <select name={n} required={field.required} className={inputCls} defaultValue={defaultValue ?? ""}><option value="">—</option>{field.options?.map(o => <option key={o}>{o}</option>)}</select>;
-  return <input name={n} required={field.required} defaultValue={defaultValue} type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"} min={field.type === "number" ? 0 : undefined} className={inputCls} />;
+  return <input name={n} required={field.required} defaultValue={defaultValue} type={field.type === "number" ? "number" : field.type === "date" || field.type === "time" || field.type === "url" ? field.type : "text"} min={field.type === "number" ? 0 : undefined} className={inputCls} />;
 }
 
 export function RequestForm({ config, entryId, businessId, targetTitle, targetWhatsapp, locale, defaults }: { config: RequestConfig; entryId?: number; businessId?: number; targetTitle?: string; targetWhatsapp?: string | null; locale: Locale; defaults?: Record<string, string> }) {

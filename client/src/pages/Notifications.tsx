@@ -65,7 +65,7 @@ export function NotificationsPage() {
               <section className="mt-4 grid gap-3">
                 {inbox.data?.items.map((n: any) => {
                   const body = <><strong>{n.title}</strong><span className="block text-sm text-slate-600">{n.message}</span><span className="text-xs text-slate-400">{formatDate(n.createdAt, locale)}</span></>;
-                  return <div key={n.id} className={`${card} ${n.readAt ? "opacity-70" : "border-[#004e89]"}`}>{n.url ? <Link href={n.url} onClick={() => !n.readAt && markRead.mutate({ ids: [n.id] })} className="block">{body}</Link> : <div onClick={() => !n.readAt && markRead.mutate({ ids: [n.id] })}>{body}</div>}</div>;
+                  return <div key={n.id} className={`${card} ${n.readAt ? "opacity-70" : "border-[#0e5e6f]"}`}>{n.url ? <Link href={n.url} onClick={() => !n.readAt && markRead.mutate({ ids: [n.id] })} className="block">{body}</Link> : <div onClick={() => !n.readAt && markRead.mutate({ ids: [n.id] })}>{body}</div>}</div>;
                 })}
               </section>
               {inbox.data?.available && !inbox.data.items.length && <Empty text={tr(["Aucune notification pour le moment.", "لا توجد إشعارات.", "No notifications yet."], locale)} />}

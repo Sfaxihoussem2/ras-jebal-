@@ -151,7 +151,7 @@ function SlideForm({ entryId, locale, slide, close }: { entryId: number; locale:
 /* ---------------------------------- Statistiques ---------------------------------- */
 function Bars({ title, items }: { title: string; items: { label: string; n: number }[] }) {
   const max = Math.max(1, ...items.map(i => i.n));
-  return <section className={card}><h2 className={h2}>{title}</h2><ul className="mt-3 grid gap-1.5">{items.map(i => <li key={i.label} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-sm"><span className="truncate"><bdi>{i.label}</bdi></span><span className="h-4 rounded bg-slate-100"><span className="block h-full rounded bg-[#004e89]" style={{ width: `${(i.n / max) * 100}%` }} /></span><strong className="text-end">{i.n}</strong></li>)}</ul></section>;
+  return <section className={card}><h2 className={h2}>{title}</h2><ul className="mt-3 grid gap-1.5">{items.map(i => <li key={i.label} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-sm"><span className="truncate"><bdi>{i.label}</bdi></span><span className="h-4 rounded bg-slate-100"><span className="block h-full rounded bg-[#0e5e6f]" style={{ width: `${(i.n / max) * 100}%` }} /></span><strong className="text-end">{i.n}</strong></li>)}</ul></section>;
 }
 
 export function StatsPanel({ entryId, locale }: PanelProps) {
@@ -183,7 +183,7 @@ export function StatsPanel({ entryId, locale }: PanelProps) {
           <table className="mt-3 w-full text-sm">
             <thead><tr>{[tr(["Date", "التاريخ", "Date"], locale), ...s.services, "Total"].map((label, i) => <th key={i} scope="col" className="border-b p-2 text-start"><bdi>{label}</bdi></th>)}</tr></thead>
             <tbody>{s.table.filter(r => r.total).flatMap(r => [
-              <tr key={r.day}><th scope="row" className="border-b p-2 text-start"><button type="button" aria-expanded={open === r.day} className="font-bold text-[#004e89] underline" onClick={() => setOpen(open === r.day ? null : r.day)}>{shortDay(r.day)}</button></th>{r.byService.map((n, i) => <td key={i} className="border-b p-2">{n}</td>)}<td className="border-b p-2 font-black">{r.total}</td></tr>,
+              <tr key={r.day}><th scope="row" className="border-b p-2 text-start"><button type="button" aria-expanded={open === r.day} className="font-bold text-[#0e5e6f] underline" onClick={() => setOpen(open === r.day ? null : r.day)}>{shortDay(r.day)}</button></th>{r.byService.map((n, i) => <td key={i} className="border-b p-2">{n}</td>)}<td className="border-b p-2 font-black">{r.total}</td></tr>,
               open === r.day && <tr key={`${r.day}-d`}><td colSpan={s.services.length + 2} className="border-b bg-slate-50 p-2">{r.byBarber.map(b => `${b.name} : ${b.n}`).join(" · ")}</td></tr>,
             ])}</tbody>
           </table>

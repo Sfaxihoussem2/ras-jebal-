@@ -4,6 +4,8 @@ import type { NextFunction, Request, Response } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerEmailAuthRoutes } from "./emailAuth";
+import { remindEndingOffers } from "../proTeam";
+import { registerPasswordResetRoutes } from "../passwordReset";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -40,6 +42,7 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   registerStorageProxy(app);
   registerEmailAuthRoutes(app);
+  registerPasswordResetRoutes(app);
   // tRPC API
   app.use(
     "/api/trpc",
@@ -72,6 +75,7 @@ async function startServer() {
     startPrayerPushScheduler();
     startNotificationScheduler();
     setInterval(() => fireAndForget(sendDailyReports(), "salon reports"), 10 * 60_000).unref();
+    setInterval(() => fireAndForget(remindEndingOffers(), "offer reminders"), 30 * 60_000).unref();
   });
 }
 

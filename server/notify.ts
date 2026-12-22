@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, inArray, isNull, isNotNull, sql } from "drizzle-orm";
 import * as webpush from "web-push";
-import { alertSubscriptions, notifications, offers, pushDevices, users } from "../drizzle/schema";
+import { alertSubscriptions, notificationPrefs, notifications, offers, pushDevices, users } from "../drizzle/schema";
 import { notifyOwner } from "./_core/notification";
 import { getDb } from "./db";
+import { visibleMerchant } from "./visibility";
 import { getConfiguredVapidDetails, shouldRemoveExpiredSubscription } from "./prayerPush";
 
 export type Notice = { title: string; body: string; url?: string; kind?: string };
@@ -112,13 +113,21 @@ async function pushToUser(userId: number, notice: Notice) {
 }
 
 /* ----------------------------- Notifier un compte ----------------------------- */
+const PREF: Record<string, "requests" | "moderation" | "offerEnding"> = { request: "requests", moderation: "moderation", offer_ending: "offerEnding" };
+async function wantsEmail(userId: number, kind?: string) {
+  const pref = kind ? PREF[kind] : undefined;
+  if (!pref) return true;
+  const row = (await (await getDb())?.select().from(notificationPrefs).where(eq(notificationPrefs.userId, userId)).limit(1))?.[0];
+  return row?.[pref] !== 0;
+}
+
 /** Boîte in-app (toujours) + Web Push sur les appareils enregistrés + e-mail optionnel. */
 export async function notifyUser(userId: number, notice: Notice, options: { email?: boolean } = {}) {
   const db = await getDb();
   if (!db) return;
   await db.insert(notifications).values({ userId, title: notice.title, message: notice.body, kind: notice.kind ?? null, url: notice.url ?? null });
   await pushToUser(userId, notice).catch(error => console.warn("[Notify] push", error));
-  if (options.email) {
+  if (options.email && (await wantsEmail(userId, notice.kind))) {
     const user = (await db.select({ email: users.email }).from(users).where(eq(users.id, userId)).limit(1))[0];
     if (user?.email && isEmail(user.email)) await sendEmail(user.email, notice.title, `${notice.body}\n\n${baseUrl()}${notice.url ?? "/compte/notifications"}`).catch(error => console.warn("[Notify] email", error));
   }
@@ -248,7 +257,7 @@ export async function announceNewOffers() {
   const db = await getDb();
   if (!db) return 0;
   const now = new Date();
-  const fresh = await db.select().from(offers).where(and(eq(offers.status, "approved"), isNull(offers.notifiedAt), sql`${offers.startsAt} <= ${now}`, sql`${offers.expiresAt} >= ${now}`)).orderBy(offers.createdAt).limit(20);
+  const fresh = await db.select().from(offers).where(and(eq(offers.status, "approved"), isNull(offers.notifiedAt), visibleMerchant(offers.merchantName), sql`${offers.startsAt} <= ${now}`, sql`${offers.expiresAt} >= ${now}`)).orderBy(offers.createdAt).limit(20);
   if (!fresh.length) return 0;
   const shown = fresh.slice(0, 3);
   for (const offer of shown) {

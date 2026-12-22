@@ -1,18 +1,28 @@
-import { and, asc, count, desc, eq, inArray, like, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, businesses, cartItems, carts, catalogues, categories, listings, merchantRegistrations, newsSubmissions, newsletterSubscriptions, notifications, offers, orderItems, orders, prayerNotificationClaims, prayerSubscriptions, products, projectFavorites, projectReports, projects, reports, reservationActions, reservations, services, users } from "../drizzle/schema";
 import { createHash, randomUUID } from "node:crypto";
 import { ENV } from "./_core/env";
 import { idsMatchingNames } from "./businessNames";
+import type { RegistrationDetails } from "../shared/registration";
+import { visibleBusiness, visibleMerchant, visibleProduct } from "./visibility";
 import type { LocalNewsItem } from "@shared/rasJebelTypes";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 let _dbChecked = false;
 
 /** Nombre de lignes touchées par une requête mysql2/drizzle (le typage drizzle ne l'expose pas). */
-function affected(result: unknown): number {
+export function affected(result: unknown): number {
   const header = Array.isArray(result) ? result[0] : result;
   return Number((header as { affectedRows?: number } | undefined)?.affectedRows ?? 0);
+}
+
+/** Identifiant créé par un INSERT (même piège que ci-dessus : mysql2 renvoie un tableau [en-tête, champs]). */
+function insertedId(result: unknown): number {
+  const header = Array.isArray(result) ? result[0] : result;
+  const id = Number((header as { insertId?: number } | undefined)?.insertId);
+  if (!Number.isInteger(id) || id <= 0) throw new Error("Identifiant non renvoyé par la base");
+  return id;
 }
 
 export async function getDb() {
@@ -122,19 +132,19 @@ export async function getCatalogStats() {
   const db = await getDb();
   if (!db) return { available: false, businesses: 0, products: 0, services: 0, catalogues: 0, categories: 0 };
   const [businessCount, productCount, serviceCount, catalogueCount, categoryCount] = await Promise.all([
-    db.select({ value: count() }).from(businesses), db.select({ value: count() }).from(products), db.select({ value: count() }).from(services), db.select({ value: count() }).from(catalogues), db.select({ value: count() }).from(categories),
+    db.select({ value: count() }).from(businesses).where(visibleBusiness()), db.select({ value: count() }).from(products).where(visibleProduct()), db.select({ value: count() }).from(services), db.select({ value: count() }).from(catalogues), db.select({ value: count() }).from(categories),
   ]);
   return { available: true, businesses: Number(businessCount[0]?.value ?? 0), products: Number(productCount[0]?.value ?? 0), services: Number(serviceCount[0]?.value ?? 0), catalogues: Number(catalogueCount[0]?.value ?? 0), categories: Number(categoryCount[0]?.value ?? 0) };
 }
 
 export async function getCategories() {
   const db = await getDb(); if (!db) return { available: false, items: [] };
-  return { available: true, items: await db.select().from(categories).orderBy(desc(categories.count), asc(categories.name)) };
+  return { available: true, items: await db.select().from(categories).where(isNull(categories.hiddenAt)).orderBy(asc(categories.position), desc(categories.count), asc(categories.name)) };
 }
 
 export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
-  const filters = [];
+  const filters: (SQL | undefined)[] = [visibleBusiness()];
   if (input.q) {
     const q = `%${input.q}%`;
     filters.push(or(inArray(businesses.id, await idsMatchingNames(q)), like(businesses.name, q), like(businesses.category, q), like(businesses.subcategory, q), like(businesses.address, q), like(businesses.description, q)));
@@ -164,11 +174,11 @@ export async function getBusinesses(input: { q?: string; category?: string; veri
 
 export async function getBusinessBySlug(slug: string) {
   const db = await getDb(); if (!db) return undefined;
-  const result = await db.select().from(businesses).where(eq(businesses.slug, slug)).limit(1);
+  const result = await db.select().from(businesses).where(and(eq(businesses.slug, slug), visibleBusiness())).limit(1);
   if (!result[0]) return undefined;
   const business = result[0];
   const [businessProducts, businessServices, businessCatalogues] = await Promise.all([
-    db.select().from(products).where(eq(products.storeName, business.name)).orderBy(asc(products.name)),
+    db.select().from(products).where(and(eq(products.storeName, business.name), isNull(products.hiddenAt))).orderBy(asc(products.name)),
     db.select().from(services).where(eq(services.businessName, business.name)).orderBy(asc(services.name)),
     db.select().from(catalogues).where(eq(catalogues.businessName, business.name)).orderBy(desc(catalogues.checkedAt)),
   ]);
@@ -195,7 +205,7 @@ export async function createNewsSubmission(input: NewsSubmissionInput) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   const result = await db.insert(newsSubmissions).values({ ...input, network: input.network === "CommunautÃ©" ? "Communauté" : input.network as "Facebook" | "Instagram" | "Web" | "Communauté", submitterId: input.submitterId ?? null, submitterName: input.submitterName || null, submitterContact: input.submitterContact || null, category: input.category || null, location: input.location || null, mediaUrl: input.mediaUrl || null });
-  return { id: Number((result as { insertId?: number }).insertId), status: "pending" as const };
+  return { id: insertedId(result), status: "pending" as const };
 }
 
 function newsSubmissionToItem(row: typeof newsSubmissions.$inferSelect): LocalNewsItem {
@@ -249,12 +259,12 @@ export async function createReservation(input: CreateReservationInput) {
     eq(reservations.reservationTime, input.reservationTime),
     eq(reservations.status, "pending"),
   )).limit(1))[0];
-  if (duplicate) throw new Error("A reservation request for this time is already pending.");
+  if (duplicate) throw new Error("Une demande est déjà en attente pour cette heure.");
   const reservationReference = `RJ-RES-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
   const result = await db.insert(reservations).values({ ...input, customerId: input.customerId ?? null, customerNotes: input.customerNotes || null, reservationReference });
-  const id = Number((result as { insertId?: number }).insertId);
+  const id = insertedId(result);
   if (input.customerId) {
-    await db.insert(notifications).values({ userId: input.customerId, reservationId: id, title: "Reservation request received", message: `Your reservation request ${reservationReference} is awaiting moderator approval.` });
+    await db.insert(notifications).values({ userId: input.customerId, reservationId: id, title: "Demande de réservation reçue", message: `Votre demande ${reservationReference} est en attente de confirmation.` });
   }
   return { id, reservationReference, status: "pending" as const };
 }
@@ -270,7 +280,7 @@ export async function cancelCustomerReservation(userId: number, id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   const result = await db.update(reservations).set({ status: "cancelled" }).where(and(eq(reservations.id, id), eq(reservations.customerId, userId), eq(reservations.status, "pending")));
-  if (!(result as { affectedRows?: number }).affectedRows) throw new Error("Only pending reservations can be cancelled.");
+  if (!affected(result)) throw new Error("Seule une demande en attente peut être annulée.");
   return { cancelled: true };
 }
 
@@ -316,8 +326,8 @@ export async function moderateReservation(id: number, moderatorId: number, actio
     await tx.update(reservations).set({ status, moderatorId, moderatorNotes: moderatorNotes?.trim() || null, rejectionReason: action === "rejected" ? reason!.trim() : null, reviewedAt: new Date() }).where(eq(reservations.id, id));
     await tx.insert(reservationActions).values({ reservationId: id, moderatorId, action, reason: reason?.trim() || null });
     if (reservation.customerId) {
-      const message = action === "approved" ? `Reservation ${reservation.reservationReference} has been confirmed.` : action === "rejected" ? `Reservation ${reservation.reservationReference} was rejected: ${reason!.trim()}` : `Reservation ${reservation.reservationReference} was cancelled${reason ? `: ${reason.trim()}` : "."}`;
-      await tx.insert(notifications).values({ userId: reservation.customerId, reservationId: id, title: `Reservation ${status}`, message });
+      const message = action === "approved" ? `Votre réservation ${reservation.reservationReference} est confirmée.` : action === "rejected" ? `Votre réservation ${reservation.reservationReference} a été refusée : ${reason!.trim()}` : `Votre réservation ${reservation.reservationReference} a été annulée${reason ? ` : ${reason.trim()}` : "."}`;
+      await tx.insert(notifications).values({ userId: reservation.customerId, reservationId: id, title: action === "approved" ? "Réservation confirmée" : action === "rejected" ? "Réservation refusée" : "Réservation annulée", message });
     }
   });
   return { updated: true, status };
@@ -330,7 +340,7 @@ export async function getNotifications(userId: number) {
 
 export async function getProducts(input: { q?: string; category?: string; store?: string; minPrice?: number; maxPrice?: number; sort?: "relevance" | "name" | "store" | "priceAsc" | "priceDesc" | "newest"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
-  const filters = [];
+  const filters: (SQL | undefined)[] = [visibleProduct()];
   if (input.q) { const q = `%${input.q}%`; filters.push(or(like(products.name, q), like(products.brand, q), like(products.category, q), like(products.storeName, q))); }
   if (input.category && input.category !== "all") {
     const catTerm = `%${input.category.trim()}%`;
@@ -366,6 +376,12 @@ function parseJsonUrls(value: string | null) {
   catch { return []; }
 }
 
+/** Annonce côté public : l'adresse exacte et le propriétaire ne sortent pas de l'API. */
+function publicListing(row: typeof listings.$inferSelect) {
+  const { address: _address, ownerId: _ownerId, ...rest } = row;
+  return { ...rest, images: parseJsonUrls(row.imageUrls) };
+}
+
 export async function getPropertyListings(input: PropertyFilters) {
   const db = await getDb();
   if (!db) return { available: false as const, items: [], total: 0, page: input.page, pageSize: input.pageSize };
@@ -389,7 +405,7 @@ export async function getPropertyListings(input: PropertyFilters) {
     db.select().from(listings).where(where).orderBy(...orderBy).limit(input.pageSize).offset((input.page - 1) * input.pageSize),
     db.select({ value: count() }).from(listings).where(where),
   ]);
-  return { available: true as const, items: items.map(item => ({ ...item, images: parseJsonUrls(item.imageUrls) })), total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };
+  return { available: true as const, items: items.map(publicListing), total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };
   } catch (error) {
     console.warn("[Immobilier] New schema unavailable; reading legacy listings:", error instanceof Error ? error.message : "unknown error");
     try {
@@ -409,9 +425,9 @@ export async function getPropertyDetail(id: number) {
   const db = await getDb(); if (!db) return { available: false as const, item: null };
   try {
   const item = (await db.select().from(listings).where(eq(listings.id, id)).limit(1))[0];
-  if (!item || ["pending", "rejected"].includes(item.status)) return { available: true as const, item: null };
+  if (!item || !["approved", "sold", "rented"].includes(item.status)) return { available: true as const, item: null };
   const related = await db.select().from(listings).where(and(eq(listings.status, "approved"), eq(listings.propertyType, item.propertyType ?? ""))).orderBy(desc(listings.createdAt)).limit(5);
-  return { available: true as const, item: { ...item, images: parseJsonUrls(item.imageUrls) }, related: related.filter(row => row.id !== id).map(row => ({ ...row, images: parseJsonUrls(row.imageUrls) })) };
+  return { available: true as const, item: publicListing(item), related: related.filter(row => row.id !== id).map(publicListing) };
   } catch (error) {
     console.warn("[Immobilier] New detail schema unavailable; reading legacy listing:", error instanceof Error ? error.message : "unknown error");
     try {
@@ -494,7 +510,7 @@ export async function getProjectBySlug(slug: string, ownerId?: number) {
 export async function createProject(ownerId: number, input: ProjectInput) {
   const db = await getDb(); if (!db) throw new Error("Database is not available");
   const result = await db.insert(projects).values({ ...input, ownerId, slug: projectSlug(input.title), images: JSON.stringify(input.images.slice(0, 12)), objectives: input.objectives || null, requirements: input.requirements || null, contactName: input.contactName || null, contactPhone: input.contactPhone || null, contactEmail: input.contactEmail || null, moderationStatus: "pending", publishedAt: null });
-  return { id: Number((result as { insertId?: number }).insertId), status: "pending" as const };
+  return { id: insertedId(result), status: "pending" as const };
 }
 
 export async function getMyProjects(ownerId: number) {
@@ -577,9 +593,9 @@ export async function syncCart(userId: number, input: CartLineInput[]) {
   const result = await getOrCreateCart(userId);
   if (!result) throw new Error("Database is not available");
   for (const line of input) {
-    const product = (await result.db.select().from(products).where(eq(products.id, line.productId)).limit(1))[0];
+    const product = (await result.db.select().from(products).where(and(eq(products.id, line.productId), visibleProduct())).limit(1))[0];
     if (!product || product.stock === null || product.stock < line.quantity || !parsePrice(product.price)) {
-      throw new Error(`Product ${line.productId} is unavailable`);
+      throw new Error(`« ${product?.name ?? line.productId} » n'est plus disponible dans cette quantité.`);
     }
     const existing = (await result.db.select().from(cartItems).where(and(eq(cartItems.cartId, result.cart.id), eq(cartItems.productId, line.productId))).limit(1))[0];
     if (existing) await result.db.update(cartItems).set({ quantity: line.quantity }).where(eq(cartItems.id, existing.id));
@@ -591,7 +607,7 @@ export async function syncCart(userId: number, input: CartLineInput[]) {
 export async function updateCartItem(userId: number, productId: number, quantity: number) {
   const result = await getOrCreateCart(userId);
   if (!result) throw new Error("Database is not available");
-  const product = (await result.db.select().from(products).where(eq(products.id, productId)).limit(1))[0];
+  const product = (await result.db.select().from(products).where(and(eq(products.id, productId), visibleProduct())).limit(1))[0];
   if (!product || product.stock === null || product.stock < quantity || !parsePrice(product.price)) throw new Error("Insufficient stock or unavailable product");
   await result.db.update(cartItems).set({ quantity }).where(and(eq(cartItems.cartId, result.cart.id), eq(cartItems.productId, productId)));
   return getCart(userId);
@@ -623,20 +639,20 @@ export async function createOrder(userId: number, input: CreateOrderInput) {
     if (!lines.length) throw new Error("Cart is empty");
     const verified: Array<{ line: typeof lines[number]; product: typeof products.$inferSelect; price: number }> = [];
     for (const line of lines) {
-      const product = (await tx.select().from(products).where(eq(products.id, line.productId)).limit(1))[0];
+      const product = (await tx.select().from(products).where(and(eq(products.id, line.productId), visibleProduct())).limit(1))[0];
       const price = parsePrice(product?.price);
-      if (!product || product.stock === null || line.quantity < 1 || line.quantity > product.stock || price === null) throw new Error(`Product ${line.productId} is unavailable or out of stock`);
+      if (!product || product.stock === null || line.quantity < 1 || line.quantity > product.stock || price === null) throw new Error(`« ${product?.name ?? line.productId} » n'est plus disponible dans cette quantité.`);
       verified.push({ line, product, price });
     }
     for (const item of verified) {
       const updated = await tx.update(products).set({ stock: sql`${products.stock} - ${item.line.quantity}` })
         .where(and(eq(products.id, item.product.id), sql`${products.stock} >= ${item.line.quantity}`));
-      if (!(updated as { affectedRows?: number }).affectedRows) throw new Error(`${item.product.name} is no longer available in the requested quantity`);
+      if (!affected(updated)) throw new Error(`« ${item.product.name} » n'est plus disponible dans cette quantité.`);
     }
     const subtotal = Number(verified.reduce((sum, item) => sum + item.price * item.line.quantity, 0).toFixed(3));
     const reference = `RJ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
     const orderResult = await tx.insert(orders).values({ userId, reference, customerName: input.customerName, phone: input.phone, deliveryAddress: input.deliveryAddress, deliveryInstructions: input.deliveryInstructions || null, paymentMethod: input.paymentMethod, subtotal: subtotal.toFixed(3), deliveryFee: "0.000", total: subtotal.toFixed(3) });
-    const orderId = Number((orderResult as { insertId?: number }).insertId);
+    const orderId = insertedId(orderResult);
     await tx.insert(orderItems).values(verified.map(({ line, product, price }) => ({ orderId, productId: product.id, productName: product.name, productSlug: product.slug, productImage: product.image, unitPrice: price.toFixed(3), quantity: line.quantity, lineTotal: (price * line.quantity).toFixed(3) })));
     await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
     return { reference };
@@ -659,18 +675,11 @@ export async function getOrderByReference(userId: number, reference: string) {
   return { order, items };
 }
 
-export async function updateOrderStatus(reference: string, status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled") {
-  const db = await getDb();
-  if (!db) throw new Error("Database is not available");
-  await db.update(orders).set({ status }).where(eq(orders.reference, reference));
-  return { updated: true };
-}
-
 export async function getProductBySlug(slug: string) {
   const db = await getDb(); if (!db) return undefined;
-  const item = (await db.select().from(products).where(eq(products.slug, slug)).limit(1))[0];
+  const item = (await db.select().from(products).where(and(eq(products.slug, slug), visibleProduct())).limit(1))[0];
   if (!item) return undefined;
-  const comparison = await db.select().from(products).where(eq(products.name, item.name)).orderBy(asc(products.storeName));
+  const comparison = await db.select().from(products).where(and(eq(products.name, item.name), visibleProduct())).orderBy(asc(products.storeName));
   return { product: item, comparison };
 }
 
@@ -682,6 +691,7 @@ export async function getActiveOffers(category?: string) {
     eq(offers.status, "approved"),
     sql`${offers.startsAt} <= ${now}`,
     sql`${offers.expiresAt} >= ${now}`,
+    visibleMerchant(offers.merchantName),
   ];
   if (category && category !== "all") filters.push(eq(offers.category, category));
   const items = await db.select().from(offers).where(and(...filters)).orderBy(asc(offers.expiresAt), desc(offers.createdAt));
@@ -691,7 +701,7 @@ export async function getActiveOffers(category?: string) {
 export async function getOfferBySlug(slug: string) {
   const db = await getDb();
   if (!db) return undefined;
-  const item = (await db.select().from(offers).where(eq(offers.slug, slug)).limit(1))[0];
+  const item = (await db.select().from(offers).where(and(eq(offers.slug, slug), inArray(offers.status, ["approved", "expired"]), visibleMerchant(offers.merchantName))).limit(1))[0];
   return item;
 }
 
@@ -703,6 +713,7 @@ export type MerchantRegistrationInput = {
   email?: string;
   address: string;
   description?: string;
+  details?: RegistrationDetails;
   /** Compte connecté qui envoie l'inscription (permet le rattachement automatique à l'approbation). */
   userId?: number;
 };
@@ -714,6 +725,7 @@ export async function createMerchantRegistration(input: MerchantRegistrationInpu
     ...input,
     email: input.email || null,
     description: input.description || null,
+    details: input.details ? JSON.stringify(input.details) : null,
     userId: input.userId ?? null,
   });
   return { saved: true as const };
@@ -735,7 +747,7 @@ export async function subscribeNewsletter(email: string) {
 
 export async function getServices(input: { q?: string; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
-  const where = input.q ? or(like(services.name, `%${input.q}%`), like(services.businessName, `%${input.q}%`), like(services.category, `%${input.q}%`)) : undefined;
+  const where = and(input.q ? or(like(services.name, `%${input.q}%`), like(services.businessName, `%${input.q}%`), like(services.category, `%${input.q}%`)) : undefined, visibleMerchant(services.businessName));
   const offset = (input.page - 1) * input.pageSize;
   const [items, totalRows] = await Promise.all([db.select().from(services).where(where).orderBy(asc(services.businessName)).limit(input.pageSize).offset(offset), db.select({ value: count() }).from(services).where(where)]);
   return { available: true, items, total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };
@@ -743,7 +755,7 @@ export async function getServices(input: { q?: string; page: number; pageSize: n
 
 export async function getCatalogues(input: { q?: string; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
-  const where = input.q ? or(like(catalogues.businessName, `%${input.q}%`), like(catalogues.description, `%${input.q}%`), like(catalogues.category, `%${input.q}%`)) : undefined;
+  const where = and(input.q ? or(like(catalogues.businessName, `%${input.q}%`), like(catalogues.description, `%${input.q}%`), like(catalogues.category, `%${input.q}%`)) : undefined, visibleMerchant(catalogues.businessName));
   const offset = (input.page - 1) * input.pageSize;
   const [items, totalRows] = await Promise.all([db.select().from(catalogues).where(where).orderBy(desc(catalogues.checkedAt)).limit(input.pageSize).offset(offset), db.select({ value: count() }).from(catalogues).where(where)]);
   return { available: true, items, total: Number(totalRows[0]?.value ?? 0), page: input.page, pageSize: input.pageSize };
@@ -754,9 +766,9 @@ export async function globalSearch(q: string) {
   const term = `%${q.trim()}%`;
   const nameIds = await idsMatchingNames(term);
   const [businessResults, productResults, serviceResults] = await Promise.all([
-    db.select().from(businesses).where(or(inArray(businesses.id, nameIds), like(businesses.name, term), like(businesses.category, term), like(businesses.address, term))).limit(5),
-    db.select().from(products).where(or(like(products.name, term), like(products.brand, term), like(products.storeName, term))).limit(5),
-    db.select().from(services).where(or(like(services.name, term), like(services.businessName, term))).limit(5),
+    db.select().from(businesses).where(and(visibleBusiness(), or(inArray(businesses.id, nameIds), like(businesses.name, term), like(businesses.category, term), like(businesses.address, term)))).limit(5),
+    db.select().from(products).where(and(visibleProduct(), or(like(products.name, term), like(products.brand, term), like(products.storeName, term)))).limit(5),
+    db.select().from(services).where(and(visibleMerchant(services.businessName), or(like(services.name, term), like(services.businessName, term)))).limit(5),
   ]);
   return { available: true, businesses: businessResults, products: productResults, services: serviceResults };
 }

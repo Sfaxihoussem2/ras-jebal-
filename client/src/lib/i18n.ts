@@ -697,8 +697,13 @@ const CATEGORY_AR_MAP: Array<[string, string]> = [
   ["Événementiel", "المناسبات والأفراح"],
 ];
 
+/** Noms de catégories choisis dans l'administration (remplis par useSiteSettings). */
+export const categoryLabels = new Map<string, Record<Locale, string | null>>();
+
 export function localizeCategory(raw: string | null | undefined, locale: Locale): string {
   if (!raw) return "";
+  const chosen = categoryLabels.get(raw)?.[locale];
+  if (chosen) return chosen;
   if (locale !== "ar") return raw;
   const lower = raw.toLowerCase();
   for (const [frPrefix, arLabel] of CATEGORY_AR_MAP) {

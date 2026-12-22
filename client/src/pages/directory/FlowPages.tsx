@@ -51,7 +51,7 @@ export function QuotePage() {
               <Label text={tr(["Nom", "الاسم", "Name"], locale)}><input name="name" required minLength={2} className={inputCls} /></Label>
               <Label text={tr(["Téléphone", "الهاتف", "Phone"], locale)}><input name="phone" required minLength={6} className={inputCls} /></Label>
               <div className="grid gap-3 sm:grid-cols-2"><Label text={tr(["Date de l'événement", "تاريخ المناسبة", "Event date"], locale)}><input name="date" type="date" required className={inputCls} /></Label><Label text={tr(["Nombre d'invités", "عدد المدعوين", "Guests"], locale)}><input name="guests" type="number" min={1} required className={inputCls} /></Label></div>
-              <fieldset><legend className="mb-2 text-sm font-bold">{tr(["Services souhaités", "الخدمات المطلوبة", "Services wanted"], locale)}</legend><div className="flex flex-wrap gap-2">{options.map(o => <label key={o} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-bold ${services.includes(o) ? "border-[#004e89] bg-[#004e89] text-white" : "bg-white"}`}><input type="checkbox" className="sr-only" checked={services.includes(o)} onChange={() => setServices(s => s.includes(o) ? s.filter(x => x !== o) : [...s, o])} />{o}</label>)}</div></fieldset>
+              <fieldset><legend className="mb-2 text-sm font-bold">{tr(["Services souhaités", "الخدمات المطلوبة", "Services wanted"], locale)}</legend><div className="flex flex-wrap gap-2">{options.map(o => <label key={o} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-bold ${services.includes(o) ? "border-[#0e5e6f] bg-[#0e5e6f] text-white" : "bg-white"}`}><input type="checkbox" className="sr-only" checked={services.includes(o)} onChange={() => setServices(s => s.includes(o) ? s.filter(x => x !== o) : [...s, o])} />{o}</label>)}</div></fieldset>
               <Label text={tr(["Détails", "تفاصيل", "Details"], locale)}><textarea name="message" className={`${inputCls} min-h-24 py-2`} /></Label>
               <button disabled={create.isPending} className={btnPrimary}>{tr(["Envoyer aux prestataires", "إرسال للمزودين", "Send to providers"], locale)}</button>
             </form>
@@ -114,7 +114,7 @@ export function HubPage({ route }: { route: string }) {
       {({ locale }) => (
         <>
           <Hero title={tr(hub.title, locale)} intro={tr(hub.intro, locale)} />
-          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{hub.links.map(l => <Link key={l.href} href={l.href} className={`${card} text-lg font-extrabold transition hover:border-[#004e89]`}>{tr(l.label, locale)} →</Link>)}</section>
+          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{hub.links.map(l => <Link key={l.href} href={l.href} className={`${card} text-lg font-extrabold transition hover:border-[#0e5e6f]`}>{tr(l.label, locale)} →</Link>)}</section>
         </>
       )}
     </Shell>
@@ -138,14 +138,14 @@ export function EventsPage({ category }: { category?: string }) {
         <>
           <Hero title={sub ? tr(sub.title, locale) : tr(v.title, locale)} intro={tr(v.intro, locale)} back={sub ? { href: "/evenements", label: tr(v.title, locale) } : undefined} />
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            {!sub && ["", ...EVENT_SUBPAGES.map(s => s.category)].map(c => <button key={c} onClick={() => setCat(c)} className={`${btnGhost} ${cat === c ? "!bg-[#004e89] !text-white" : ""}`}>{c || tr(["Tout", "الكل", "All"], locale)}</button>)}
+            {!sub && ["", ...EVENT_SUBPAGES.map(s => s.category)].map(c => <button key={c} onClick={() => setCat(c)} className={`${btnGhost} ${cat === c ? "!bg-[#0e5e6f] !text-white" : ""}`}>{c || tr(["Tout", "الكل", "All"], locale)}</button>)}
             <Link href="/evenements/proposer" className={`${btnPrimary} ms-auto`}>{tr(["Proposer un événement", "اقتراح حدث", "Propose an event"], locale)}</Link>
           </div>
           <section className={`${card} mt-6`}>
             <div className="flex items-center justify-between"><button className={btnGhost} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>←</button><h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarDays size={18} />{month.toLocaleDateString(locale === "ar" ? "ar-TN" : locale === "fr" ? "fr-FR" : "en-GB", { month: "long", year: "numeric" })}</h2><button className={btnGhost} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>→</button></div>
             <div className="mt-4 grid grid-cols-7 gap-1 text-center text-sm">
               {Array.from({ length: offset }).map((_, i) => <span key={`b${i}`} />)}
-              {Array.from({ length: days }).map((_, i) => { const day = i + 1; const has = inMonth.filter(e => new Date(e.attrs.date).getDate() === day); return <div key={day} className={`min-h-12 rounded-lg border p-1 ${has.length ? "border-[#004e89] bg-[#eaf2fb] font-bold" : "border-[#eef0ea]"}`}>{day}{has.length > 0 && <span className="block text-[10px] text-[#004e89]">{has.length} ●</span>}</div>; })}
+              {Array.from({ length: days }).map((_, i) => { const day = i + 1; const has = inMonth.filter(e => new Date(e.attrs.date).getDate() === day); return <div key={day} className={`min-h-12 rounded-lg border p-1 ${has.length ? "border-[#0e5e6f] bg-[#e3f0f2] font-bold" : "border-[#eef0ea]"}`}>{day}{has.length > 0 && <span className="block text-[10px] text-[#0e5e6f]">{has.length} ●</span>}</div>; })}
             </div>
           </section>
           <section className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{(sub ? items : inMonth.length ? inMonth : items).map(e => <EntryCard key={e.id} entry={e} v={v} locale={locale} />)}</section>

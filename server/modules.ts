@@ -2,15 +2,16 @@ import { and, count, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { randomBytes } from "node:crypto";
 import {
-  alertSubscriptions, businessEvents, businessOwners, businesses, directoryEntries, directoryReports,
+  alertSubscriptions, businessEvents, businessPhotos, businessOwners, businesses, directoryEntries, directoryReports,
   favorites, louageReports, merchantRegistrations, practicalData, serviceRequests, taxiRides, transportDrivers, users,
 } from "../drizzle/schema";
+import { registrationDetails } from "../shared/registration";
 import { getDb } from "./db";
 import { fireAndForget, louageTopic, notifyAdmins, notifyAlertSubscribers, notifyUser, notifyUsers } from "./notify";
 
 const unavailable = { available: false as const, items: [] as never[] };
 const ref = (prefix: string) => `${prefix}-${randomBytes(4).toString("hex").toUpperCase()}`;
-const slugify = (value: string) =>
+export const slugify = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 150) || "entree";
 const parseJson = <T,>(value: string | null | undefined, fallback: T): T => { try { return value ? (JSON.parse(value) as T) : fallback; } catch { return fallback; } };
 
@@ -98,6 +99,17 @@ export async function listDirectoryForModerator(status?: "pending" | "approved" 
   if (!db) return unavailable;
   const rows = await db.select().from(directoryEntries).where(status ? eq(directoryEntries.status, status) : undefined).orderBy(desc(directoryEntries.createdAt)).limit(200);
   return { available: true as const, items: rows.map(shapeEntry) };
+}
+
+/** Tous les événements proposés (08.08), quel que soit leur état. */
+export async function eventsForModerator() {
+  const db = await getDb();
+  if (!db) return [];
+  return (await db.select().from(directoryEntries).where(eq(directoryEntries.vertical, "events")).orderBy(desc(directoryEntries.createdAt)).limit(1000)).map(shapeEntry);
+}
+export async function entryForAdmin(id: number) {
+  const row = (await (await getDb())?.select().from(directoryEntries).where(eq(directoryEntries.id, id)).limit(1))?.[0];
+  return row ? shapeEntry(row) : null;
 }
 
 export async function moderateDirectoryEntry(id: number, action: "approved" | "rejected" | "unavailable", reason?: string) {
@@ -463,7 +475,7 @@ export async function myBusinesses(userId: number) {
   const rows = await db.select().from(businesses).where(inArray(businesses.id, ids));
   const since = new Date(Date.now() - 30 * 86_400_000);
   const stats = await db.select({ businessId: businessEvents.businessId, type: businessEvents.type, n: count() }).from(businessEvents).where(and(inArray(businessEvents.businessId, ids), sql`${businessEvents.createdAt} >= ${since}`)).groupBy(businessEvents.businessId, businessEvents.type);
-  return { available: true as const, items: rows.map(b => ({ business: b, views: stats.find(s => s.businessId === b.id && s.type === "view")?.n ?? 0, calls: stats.find(s => s.businessId === b.id && s.type === "call")?.n ?? 0, whatsapp: stats.find(s => s.businessId === b.id && s.type === "whatsapp")?.n ?? 0 })) };
+  return { available: true as const, items: rows.map(b => ({ role: links.find(l => l.businessId === b.id)!.role, business: b, views: stats.find(s => s.businessId === b.id && s.type === "view")?.n ?? 0, calls: stats.find(s => s.businessId === b.id && s.type === "call")?.n ?? 0, whatsapp: stats.find(s => s.businessId === b.id && s.type === "whatsapp")?.n ?? 0 })) };
 }
 
 export async function assertBusinessOwner(userId: number, role: string, businessId: number) {
@@ -567,14 +579,17 @@ export async function approveMerchantRegistration(id: number, options: { userId?
     const user = (await tx.select().from(users).where(eq(users.id, userId)).limit(1))[0] ?? fail("NOT_FOUND", "Compte utilisateur introuvable");
 
     let businessId = options.businessId;
+    const more = registrationDetails.safeParse(parseJson(reg.details, {})).data;
     if (businessId) {
       (await tx.select({ id: businesses.id }).from(businesses).where(eq(businesses.id, businessId)).limit(1))[0] ?? fail("NOT_FOUND", "Fiche commerce introuvable");
     } else {
       const [created] = await tx.insert(businesses).values({
         externalId: `reg-${reg.id}`, slug: `${slugify(reg.businessName)}-${reg.id}`, name: reg.businessName, category: reg.category,
         description: reg.description, address: reg.address, phone: reg.phone, source: "Inscription commerçant", verification: "Non vérifié",
+        subcategory: more?.subcategory || null, whatsapp: more?.whatsapp || null, facebook: more?.facebook || null, instagram: more?.instagram || null, website: more?.website || null, gps: more?.gps || null, hours: more?.hours || null, prices: more?.prices || null,
       });
       businessId = Number((created as unknown as { insertId: number }).insertId);
+      if (more?.photos.length) await tx.insert(businessPhotos).values(more.photos.map((url, position) => ({ businessId: businessId!, url, position })));
     }
 
     const dup = (await tx.select().from(businessOwners).where(and(eq(businessOwners.userId, user.id), eq(businessOwners.businessId, businessId))).limit(1))[0];

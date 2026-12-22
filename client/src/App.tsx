@@ -2,61 +2,54 @@ import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import Commerces from "./pages/Commerces";
-import Marketplace from "./pages/Marketplace";
-import BusinessDetail from "./pages/BusinessDetail";
-import ProductDetail from "./pages/ProductDetail";
 import BusinessSiteRouter from "./pages/BusinessSite";
-import Pharmacies from "./pages/Pharmacies";
-import Buses from "./pages/Buses";
-import Prestataires from "./pages/Prestataires";
-import Immobilier from "./pages/Immobilier";
-import ImmobilierListings from "./pages/ImmobilierListings";
-import ImmobilierAdd from "./pages/ImmobilierAdd";
-import ImmobilierDetail from "./pages/ImmobilierDetail";
-import Patrimoine from "./pages/Patrimoine";
-import NatureTourisme from "./pages/NatureTourisme";
-import Prieres from "./pages/Prieres";
-import ServicesPublics from "./pages/ServicesPublics";
-import { AccountPage, FavoritesPage, MyAlertsPage } from "./pages/Account";
-import { AboutPage, ContactPage, LegalPage, OffersPage } from "./pages/InfoPages";
+import { MyAlertsPage } from "./pages/Account";
+import { AboutPage, ContactPage, LegalPage } from "./pages/InfoPages";
 import PublishPage from "./pages/directory/PublishPage";
-import { VerticalList } from "./pages/directory/VerticalList";
-import { VerticalDetail } from "./pages/directory/VerticalDetail";
-import { BookingPage, CandidatePage, EventsPage, HubPage, QuotePage } from "./pages/directory/FlowPages";
+import { NdHubPage as HubPage, NdVerticalDetail as VerticalDetail, NdVerticalList as VerticalList } from "./nd/verticals/Verticals";
+import { BookingPage, CandidatePage, QuotePage } from "./pages/directory/FlowPages";
+import { NdEvents as EventsPage } from "./nd/verticals/Events";
+import { NdProperties, NdPropertyAdd, NdPropertyDetail } from "./nd/verticals/RealEstate";
+import { NdDiscover, NdPlaceDetail, NdPlaces } from "./nd/verticals/Tourism";
+import { NdBuses, NdPublicServices, NdWeather } from "./nd/guide/CityServices";
+import { NdGuide, NdNews, NdPharmacies, NdPrayers, NdUsefulNumbers } from "./nd/guide/Guide";
 import { AlertsPage, DriverPage, LiveMapPage, LouagesPage, TaxiPage } from "./pages/transport/Transport";
-import { ProDashboard, ProFiche, ProPremium } from "./pages/pro/Pro";
-import { AdminData, AdminHome } from "./pages/admin/Admin";
+import { ProPremium } from "./pages/pro/Pro";
+import { AdminData } from "./pages/admin/Admin";
 import AdminMerchants from "./pages/admin/Merchants";
-import AdminUsers from "./pages/admin/Users";
 import AdminBusinessNames from "./pages/admin/BusinessNames";
 import { MyAppointments, ProAppointments, TrackAppointment } from "./pages/booking/Booking";
-import ProRequests from "./pages/pro/ProRequests";
-import ProMenu from "./pages/pro/ProMenu";
 import { SalonJoin, SalonTicket } from "./pages/salon/SalonClient";
 import { SalonTv } from "./pages/salon/SalonTv";
 import SalonPro from "./pages/salon/SalonPro";
 import { AlertConfirmPage, AlertUnsubscribePage, NotificationsPage } from "./pages/Notifications";
-import OfferDetail from "./pages/OfferDetail";
-import MerchantRegistration from "./pages/MerchantRegistration";
-import Cart from "./pages/Cart";
-import Orders from "./pages/Orders";
-import Reservations from "./pages/Reservations";
-import ReservationAdmin from "./pages/ReservationAdmin";
-import DiscoveryDirectory from "./pages/DiscoveryDirectory";
-import News from "./pages/News";
-import NewsAdmin from "./pages/NewsAdmin";
-import Projects from "./pages/Projects";
-import ProjectDetail from "./pages/ProjectDetail";
-import ProjectAdd from "./pages/ProjectAdd";
 import MyProjects from "./pages/MyProjects";
-import ProjectAdmin from "./pages/ProjectAdmin";
 import { CartProvider } from "./lib/cart";
-import LoginPage from "./pages/Login";
+import { NdLogin, NdRegister } from "./nd/pages/Auth";
+import { NdForgotPassword } from "./nd/pages/ForgotPassword";
+import { NdAccount, NdFavorites } from "./nd/pages/Account";
+import { NdBusinessDetail, NdBusinesses } from "./nd/pages/Businesses";
+import { NdOfferDetail, NdOffers, NdProductDetail, NdProducts } from "./nd/pages/Catalog";
+import { NdCategory, NdSearch } from "./nd/pages/Discover";
+import { NdProDashboard, NdProOffers, NdProPage, NdProRequests, NdProStats } from "./nd/pro/ProPages";
+import { NdLocalPages, NdNearby, NdProviders } from "./nd/pages/Community";
+import { NdCart, NdOrders, NdReservations } from "./nd/pages/Shop";
+import { NdProjectAdd, NdProjectDetail, NdProjects } from "./nd/pages/Projects";
+import { ModuleGate } from "./nd/ModuleGate";
+import { NdAdminBusinesses, NdAdminCategories, NdAdminEvents, NdAdminOffers, NdAdminProducts } from "./nd/admin/AdminCatalog";
+import { NdAdminAudit, NdAdminRoles, NdAdminSettings, NdAdminStats, NdAdminTeam, NdAdminTowns } from "./nd/admin/AdminPlatform";
+import { NdAdminOrders } from "./nd/admin/AdminOrders";
+import { NdAdminNews, NdAdminProjects, NdAdminReservations } from "./nd/admin/AdminContent";
+import { NdProMenu } from "./nd/pro/ProMenu";
+import { NdMerchantRegistration } from "./nd/pro/Registration";
+import { NdProInvitation, NdProTeam } from "./nd/pro/ProTeam";
+import { NdReviewItem, NdReviewQueue } from "./nd/admin/AdminReview";
+import { NdAdminDrivers, NdAdminHome, NdAdminModeration, NdAdminReports, NdAdminRequests, NdAdminUsers } from "./nd/admin/AdminPages";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -66,50 +59,65 @@ function ScrollToTop() {
   return null;
 }
 
+/** Le modérateur commence par sa file de travail, le super administrateur par la vue d'ensemble. */
+function AdminStart() {
+  return useAuth().user?.role === "moderator" ? <NdReviewQueue /> : <NdAdminHome />;
+}
+
 function Router() {
   return (
     <>
       <ScrollToTop />
-      <Switch>
-        <Route path="/connexion" component={LoginPage} />
-        <Route path="/inscription"><LoginPage /></Route>
+      <ModuleGate><Switch>
+        <Route path="/connexion" component={NdLogin} />
+        <Route path="/inscription" component={NdRegister} />
+        <Route path="/mot-de-passe-oublie" component={NdForgotPassword} />
         <Route path="/" component={Home} />
-        <Route path="/commerces" component={Commerces} />
+        <Route path="/commerces" component={NdBusinesses} />
+        <Route path="/recherche" component={NdSearch} />
+        <Route path="/commerces/categorie/:slug" component={NdCategory} />
         <Route path="/commerces/:slug/site" component={BusinessSiteRouter} />
-        <Route path="/commerces/:slug" component={BusinessDetail} />
-        <Route path="/marketplace" component={Marketplace} />
-        <Route path="/panier" component={Cart} />
-        <Route path="/commandes/:reference" component={Orders} />
-        <Route path="/commandes" component={Orders} />
-        <Route path="/compte/reservations" component={Reservations} />
-        <Route path="/admin/reservations" component={ReservationAdmin} />
-        <Route path="/admin/actualites" component={NewsAdmin} />
-        <Route path="/admin/projets" component={ProjectAdmin} />
+        <Route path="/commerces/:slug" component={NdBusinessDetail} />
+        <Route path="/marketplace" component={NdProducts} />
+        <Route path="/panier" component={NdCart} />
+        <Route path="/commandes/:reference" component={NdOrders} />
+        <Route path="/commandes" component={NdOrders} />
+        <Route path="/compte/reservations" component={NdReservations} />
+        <Route path="/admin/commandes" component={NdAdminOrders} />
+        <Route path="/admin/reservations" component={NdAdminReservations} />
+        <Route path="/admin/actualites" component={NdAdminNews} />
+        <Route path="/admin/projets" component={NdAdminProjects} />
         <Route path="/compte/projets" component={MyProjects} />
-        <Route path="/pharmacies" component={Pharmacies} />
-        <Route path="/buses" component={Buses} />
-        <Route path="/prestataires" component={Prestataires} />
-        <Route path="/immobilier" component={Immobilier} />
-        <Route path="/immobilier/annonces" component={ImmobilierListings} />
-        <Route path="/immobilier/ajouter" component={ImmobilierAdd} />
-        <Route path="/patrimoine" component={Patrimoine} />
-        <Route path="/nature-tourisme" component={NatureTourisme} />
-        <Route path="/prieres" component={Prieres} />
-        <Route path="/services-publics" component={ServicesPublics} />
-        <Route path="/a-proximite" component={DiscoveryDirectory} />
-        <Route path="/influenceurs" component={DiscoveryDirectory} />
-        <Route path="/actualites" component={News} />
-        <Route path="/bons-plans" component={DiscoveryDirectory} />
-        <Route path="/projets/ajouter" component={ProjectAdd} />
-        <Route path="/projets/:slug" component={ProjectDetail} />
-        <Route path="/projets" component={Projects} />
-        <Route path="/offres/:slug" component={OfferDetail} />
-        <Route path="/pro/inscription" component={MerchantRegistration} />
+        <Route path="/guide" component={NdGuide} />
+        <Route path="/numeros-utiles" component={NdUsefulNumbers} />
+        <Route path="/pharmacies" component={NdPharmacies} />
+        <Route path="/buses" component={NdBuses} />
+        <Route path="/meteo" component={NdWeather} />
+        <Route path="/prestataires" component={NdProviders} />
+        <Route path="/immobilier" component={NdProperties} />
+        <Route path="/immobilier/annonces" component={NdProperties} />
+        <Route path="/immobilier/ajouter" component={NdPropertyAdd} />
+        <Route path="/patrimoine"><NdPlaces preset="monument" /></Route>
+        <Route path="/nature-tourisme" component={NdDiscover} />
+        <Route path="/nature-tourisme/lieux"><NdPlaces /></Route>
+        <Route path="/nature-tourisme/:id" component={NdPlaceDetail} />
+        <Route path="/prieres/rappels" component={NdPrayers} />
+        <Route path="/prieres" component={NdPrayers} />
+        <Route path="/services-publics" component={NdPublicServices} />
+        <Route path="/a-proximite" component={NdNearby} />
+        <Route path="/influenceurs" component={NdLocalPages} />
+        <Route path="/actualites" component={NdNews} />
+        <Route path="/bons-plans"><NdPlaces preset="cafe" /></Route>
+        <Route path="/projets/ajouter" component={NdProjectAdd} />
+        <Route path="/projets/:slug" component={NdProjectDetail} />
+        <Route path="/projets" component={NdProjects} />
+        <Route path="/offres/:slug" component={NdOfferDetail} />
+        <Route path="/pro/inscription" component={NdMerchantRegistration} />
         <Route path="/a-propos" component={AboutPage} />
         <Route path="/contact" component={ContactPage} />
         <Route path="/mentions-legales" component={LegalPage} />
-        <Route path="/offres" component={OffersPage} />
-        <Route path="/immobilier/:id" component={ImmobilierDetail} />
+        <Route path="/offres" component={NdOffers} />
+        <Route path="/immobilier/:id" component={NdPropertyDetail} />
         <Route path="/annonces/publier"><PublishPage preset="classifieds" /></Route>
         <Route path="/annonces"><VerticalList vkey="classifieds" /></Route>
         <Route path="/annonces/:slug"><VerticalDetail vkey="classifieds" pattern="/annonces/:slug" /></Route>
@@ -159,31 +167,52 @@ function Router() {
         <Route path="/transport/alertes" component={AlertsPage} />
         <Route path="/transport/carte" component={LiveMapPage} />
         <Route path="/transport/chauffeur" component={DriverPage} />
-        <Route path="/pro" component={ProDashboard} />
-        <Route path="/pro/fiche" component={ProFiche} />
-        <Route path="/pro/demandes" component={ProRequests} />
+        <Route path="/pro" component={NdProDashboard} />
+        <Route path="/pro/statistiques" component={NdProStats} />
+        <Route path="/pro/offres" component={NdProOffers} />
+        <Route path="/pro/fiche" component={NdProPage} />
+        <Route path="/pro/demandes" component={NdProRequests} />
         <Route path="/pro/salon/:tab?" component={SalonPro} />
-        <Route path="/pro/menu" component={ProMenu} />
+        <Route path="/pro/menu" component={NdProMenu} />
         <Route path="/pro/rendez-vous" component={ProAppointments} />
         <Route path="/compte/rendez-vous" component={MyAppointments} />
         <Route path="/rendez-vous/suivi" component={TrackAppointment} />
         <Route path="/pro/premium" component={ProPremium} />
         <Route path="/pro/publier"><PublishPage /></Route>
-        <Route path="/compte" component={AccountPage} />
-        <Route path="/compte/favoris" component={FavoritesPage} />
+        <Route path="/compte" component={NdAccount} />
+        <Route path="/compte/favoris" component={NdFavorites} />
         <Route path="/compte/alertes" component={MyAlertsPage} />
         <Route path="/compte/notifications" component={NotificationsPage} />
         <Route path="/alertes/confirmer" component={AlertConfirmPage} />
         <Route path="/alertes/desabonnement" component={AlertUnsubscribePage} />
-        <Route path="/admin" component={AdminHome} />
+        <Route path="/pro/equipe" component={NdProTeam} />
+        <Route path="/pro/invitation/:token" component={NdProInvitation} />
+        <Route path="/admin/revue" component={NdReviewQueue} />
+        <Route path="/admin/revue/:kind/:id" component={NdReviewItem} />
+        <Route path="/admin" component={AdminStart} />
+        <Route path="/admin/professionnels" component={NdAdminBusinesses} />
+        <Route path="/admin/categories" component={NdAdminCategories} />
+        <Route path="/admin/produits" component={NdAdminProducts} />
+        <Route path="/admin/offres" component={NdAdminOffers} />
+        <Route path="/admin/evenements" component={NdAdminEvents} />
+        <Route path="/admin/statistiques" component={NdAdminStats} />
+        <Route path="/admin/villes" component={NdAdminTowns} />
+        <Route path="/admin/roles" component={NdAdminRoles} />
+        <Route path="/admin/equipe" component={NdAdminTeam} />
+        <Route path="/admin/parametres" component={NdAdminSettings} />
+        <Route path="/admin/journal" component={NdAdminAudit} />
+        <Route path="/admin/moderation" component={NdAdminModeration} />
+        <Route path="/admin/signalements" component={NdAdminReports} />
+        <Route path="/admin/demandes" component={NdAdminRequests} />
+        <Route path="/admin/chauffeurs" component={NdAdminDrivers} />
         <Route path="/admin/donnees" component={AdminData} />
         <Route path="/admin/commercants" component={AdminMerchants} />
-        <Route path="/admin/utilisateurs" component={AdminUsers} />
+        <Route path="/admin/utilisateurs" component={NdAdminUsers} />
         <Route path="/admin/noms-commerces" component={AdminBusinessNames} />
-        <Route path="/produits/:slug" component={ProductDetail} />
+        <Route path="/produits/:slug" component={NdProductDetail} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
-      </Switch>
+      </Switch></ModuleGate>
     </>
   );
 }

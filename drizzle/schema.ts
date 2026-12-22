@@ -23,6 +23,28 @@ export const emailCredentials = mysqlTable("email_credentials", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+export const auditLog = mysqlTable("audit_log", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  userName: varchar("userName", { length: 160 }),
+  role: varchar("role", { length: 20 }).notNull(),
+  action: varchar("action", { length: 80 }).notNull(),
+  target: varchar("target", { length: 255 }),
+  detail: varchar("detail", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ byDate: index("audit_log_created").on(table.createdAt) }));
+
+/** Code « mot de passe oublié » en cours : un seul par compte, jamais stocké en clair. */
+export const passwordResets = mysqlTable("password_resets", {
+  userId: int("userId").primaryKey(),
+  codeHash: varchar("codeHash", { length: 64 }).notNull(),
+  attempts: int("attempts").default(0).notNull(),
+  sentAt: timestamp("sentAt").defaultNow().notNull(),
+  expiresAt: timestamp("expiresAt").defaultNow().notNull(),
+  windowStart: timestamp("windowStart").defaultNow().notNull(),
+  sentCount: int("sentCount").default(1).notNull(),
+});
+
 export const prayerSubscriptions = mysqlTable("prayer_subscriptions", {
   id: int("id").autoincrement().primaryKey(),
   endpointHash: varchar("endpointHash", { length: 64 }).notNull().unique(),
@@ -49,6 +71,10 @@ export const categories = mysqlTable("categories", {
   slug: varchar("slug", { length: 160 }).notNull().unique(),
   name: varchar("name", { length: 255 }).notNull(),
   count: int("count").default(0).notNull(),
+  /** Libellés choisis par l'administration ; `name` reste la clé de liaison avec les commerces. */
+  labelFr: varchar("labelFr", { length: 160 }), labelAr: varchar("labelAr", { length: 160 }), labelEn: varchar("labelEn", { length: 160 }),
+  hiddenAt: timestamp("hiddenAt"),
+  position: int("position").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -78,6 +104,10 @@ export const businesses = mysqlTable("businesses", {
   source: text("source"),
   verification: varchar("verification", { length: 80 }),
   verifiedAt: varchar("verifiedAt", { length: 32 }),
+  /** Suspendu par l'administration : absent du site public. */
+  hiddenAt: timestamp("hiddenAt"),
+  /** Masqué par son propriétaire, qui peut la remettre en ligne. */
+  pausedAt: timestamp("pausedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -108,6 +138,7 @@ export const products = mysqlTable("products", {
   availability: text("availability"),
   // Inventory is intentionally nullable: existing catalogue rows do not have verified stock.
   stock: int("stock"),
+  hiddenAt: timestamp("hiddenAt"),
   checkedAt: varchar("checkedAt", { length: 32 }),
   source: text("source"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -253,6 +284,7 @@ export const offers = mysqlTable("offers", {
   status: mysqlEnum("status", ["draft", "pending", "approved", "expired", "unavailable"]).default("pending").notNull(),
   detailsUrl: varchar("detailsUrl", { length: 500 }),
   notifiedAt: timestamp("notifiedAt"),
+  remindedAt: timestamp("remindedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -268,6 +300,8 @@ export const merchantRegistrations = mysqlTable("merchant_registrations", {
   description: text("description"),
   userId: int("userId"),
   businessId: int("businessId"),
+  /** JSON : voir shared/registration.ts */
+  details: text("details"),
   rejectionReason: text("rejectionReason"),
   status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -544,8 +578,27 @@ export const businessOwners = mysqlTable("business_owners", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
   businessId: int("businessId").notNull(),
+  role: varchar("role", { length: 10 }).$type<"owner" | "editor">().default("owner").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, table => ({ userBusiness: uniqueIndex("business_owners_user_business").on(table.userId, table.businessId) }));
+
+export const businessInvites = mysqlTable("business_invites", {
+  id: int("id").autoincrement().primaryKey(),
+  businessId: int("businessId").notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull().unique(),
+  invitedBy: int("invitedBy").notNull(),
+  expiresAt: timestamp("expiresAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ byBusiness: index("business_invites_business").on(table.businessId) }));
+
+/** E-mails que le compte accepte de recevoir (les messages dans le site restent toujours actifs). */
+export const notificationPrefs = mysqlTable("notification_prefs", {
+  userId: int("userId").primaryKey(),
+  requests: int("requests").default(1).notNull(),
+  moderation: int("moderation").default(1).notNull(),
+  offerEnding: int("offerEnding").default(1).notNull(),
+});
 
 export const businessEvents = mysqlTable("business_events", {
   id: int("id").autoincrement().primaryKey(),
