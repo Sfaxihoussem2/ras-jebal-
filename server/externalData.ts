@@ -29,38 +29,12 @@ export interface PharmacyItem {
   lng: number;
 }
 
-export interface WeatherForecastDay {
-  date: string;
-  minTemp: number;
-  maxTemp: number;
-  code: number;
-}
 
-export interface WeatherData {
-  cityFr: string;
-  cityAr: string;
-  cityEn: string;
-  temperature: number;
-  minTemp: number;
-  maxTemp: number;
-  windSpeed: number;
-  humidity: number;
-  weatherCode: number;
-  conditionFr: string;
-  conditionAr: string;
-  conditionEn: string;
-  icon: "sun" | "cloud-sun" | "cloud" | "rain" | "storm";
-  forecast: WeatherForecastDay[];
-  sourceUrl: string;
-  updatedAt: string;
-}
 
 const MED_TN_URL = "https://www.med.tn/pharmacie/garde/bizerte/ras-jebel";
 const BIZERTE_CONNECT_URL = "https://bizerteconnect.com/pharmacies";
 const BIZERTE_CONNECT_BUS_URL = "https://bizerteconnect.com/bus-schedules";
 const SRTB_URL = "https://www.srtbizerte.com.tn";
-const LACHAINEMETEO_URL =
-  "https://www.lachainemeteo.com/meteo-tunisie/ville-45693/previsions-meteo-ras-jebel-aujourdhui";
 const JCI_MAALEM_BLEDI_URL = "https://www.jcirasjebel.tn/index.php/maalem-bledi/";
 
 const RAS_JEBEL_BUSES: BusRouteItem[] = [
@@ -1596,7 +1570,6 @@ const BONS_PLANS_PLACES: BonPlanPlaceItem[] = [
   },
 ];
 
-let weatherCache: { data: WeatherData; expiresAt: number } | null = null;
 let pharmacyCache: {
   items: PharmacyItem[];
   liveFetched: boolean;
@@ -1610,19 +1583,6 @@ let busProbeCache: {
   expiresAt: number;
 } | null = null;
 let prayerCache: { data: PrayerTimesData; expiresAt: number } | null = null;
-
-function decodeWeatherCode(code: number): {
-  icon: WeatherData["icon"];
-  fr: string;
-  ar: string;
-  en: string;
-} {
-  if (code === 0) return { icon: "sun", fr: "Ciel dégagé", ar: "سماء صافية", en: "Clear sky" };
-  if (code <= 3) return { icon: "cloud-sun", fr: "Partiellement nuageux", ar: "غائم جزئياً", en: "Partly cloudy" };
-  if (code <= 48) return { icon: "cloud", fr: "Nuageux / Brume", ar: "غائم / ضباب", en: "Cloudy" };
-  if (code <= 82) return { icon: "rain", fr: "Averses / Pluie", ar: "أمطار خفيفة", en: "Rain showers" };
-  return { icon: "storm", fr: "Orageux", ar: "عاصفة رعدية", en: "Thunderstorm" };
-}
 
 async function probeUrl(url: string): Promise<boolean> {
   try {
@@ -1638,80 +1598,6 @@ async function probeUrl(url: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export async function getRasJebelWeather(): Promise<WeatherData> {
-  if (weatherCache && Date.now() < weatherCache.expiresAt) {
-    return weatherCache.data;
-  }
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    const url =
-      "https://api.open-meteo.com/v1/forecast?latitude=37.215&longitude=10.12&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Africa%2FTunis&forecast_days=4";
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-
-    if (res.ok) {
-      const json: any = await res.json();
-      const code = Number(json?.current?.weather_code ?? 1);
-      const decoded = decodeWeatherCode(code);
-      const dailyDates: string[] = json?.daily?.time ?? [];
-      const dailyMax: number[] = json?.daily?.temperature_2m_max ?? [];
-      const dailyMin: number[] = json?.daily?.temperature_2m_min ?? [];
-      const dailyCode: number[] = json?.daily?.weather_code ?? [];
-
-      const data: WeatherData = {
-        cityFr: "Ras Jebel",
-        cityAr: "رأس الجبل",
-        cityEn: "Ras Jebel",
-        temperature: Math.round(Number(json?.current?.temperature_2m ?? 17)),
-        minTemp: Math.round(Number(dailyMin[0] ?? 12)),
-        maxTemp: Math.round(Number(dailyMax[0] ?? 20)),
-        windSpeed: Math.round(Number(json?.current?.wind_speed_10m ?? 14)),
-        humidity: Math.round(Number(json?.current?.relative_humidity_2m ?? 68)),
-        weatherCode: code,
-        conditionFr: decoded.fr,
-        conditionAr: decoded.ar,
-        conditionEn: decoded.en,
-        icon: decoded.icon,
-        forecast: dailyDates.slice(0, 4).map((date, i) => ({
-          date,
-          minTemp: Math.round(Number(dailyMin[i] ?? 12)),
-          maxTemp: Math.round(Number(dailyMax[i] ?? 20)),
-          code: Number(dailyCode[i] ?? code),
-        })),
-        sourceUrl: LACHAINEMETEO_URL,
-        updatedAt: new Date().toISOString(),
-      };
-      weatherCache = { data, expiresAt: Date.now() + 15 * 60 * 1000 };
-      return data;
-    }
-  } catch {
-    // Fall back gracefully when offline/sandboxed
-  }
-
-  return {
-    cityFr: "Ras Jebel",
-    cityAr: "رأس الجبل",
-    cityEn: "Ras Jebel",
-    temperature: 17,
-    minTemp: 12,
-    maxTemp: 20,
-    windSpeed: 15,
-    humidity: 68,
-    weatherCode: 1,
-    conditionFr: "Partiellement nuageux",
-    conditionAr: "غائم جزئياً",
-    conditionEn: "Partly cloudy",
-    icon: "cloud-sun",
-    forecast: [
-      { date: new Date().toISOString().slice(0, 10), minTemp: 12, maxTemp: 20, code: 1 },
-    ],
-    sourceUrl: LACHAINEMETEO_URL,
-    updatedAt: new Date().toISOString(),
-  };
 }
 
 export async function getRasJebelPharmacies(): Promise<{

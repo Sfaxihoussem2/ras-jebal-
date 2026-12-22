@@ -5,6 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { startSession } from "./_core/emailAuth";
 import { registrationDetails } from "../shared/registration";
 import * as team from "./proTeam";
+import { getRasJebelWeather } from "./weather";
 import { adminRouter } from "./adminRouter";
 import { imageRef } from "./imageRef";
 import { publicSettings } from "./siteSettings";
@@ -73,7 +74,6 @@ import {
   getRasJebelPharmacies,
   getRasJebelPrayerTimes,
   getRasJebelPublicServices,
-  getRasJebelWeather,
 } from "./externalData";
 import { validatePrayerPreferences } from "./prayerPreferences";
 import * as mod from "./modules";

@@ -9,7 +9,6 @@ import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { formatDate } from "@/pages/directory/shared";
 import { NdShell } from "../Layout";
-import { PrayerReminders } from "./PrayerReminders";
 import { Breadcrumb, EmptyState, SearchBox, SectionTitle, Skeleton } from "../listing";
 
 /* Guide de la ville (maquettes 05.10 et 05.04 pharmacies de garde). */
@@ -18,7 +17,7 @@ export const L = (t: LocalizedText, locale: Locale) => t[locale] || t.fr;
 const HOME: T3 = ["Accueil", "الرئيسية", "Home"];
 const GUIDE: T3 = ["Guide de la ville", "دليل المدينة", "City guide"];
 const crumbs = (locale: Locale, here?: T3): [string | null, string][] => [["/", tr(HOME, locale)], [here ? "/guide" : null, tr(GUIDE, locale)], ...(here ? [[null, tr(here, locale)] as [null, string]] : [])];
-const PRAYERS: Record<keyof PrayerTimings, T3> = { Fajr: ["Fajr", "الفجر", "Fajr"], Sunrise: ["Lever du soleil", "الشروق", "Sunrise"], Dhuhr: ["Dhuhr", "الظهر", "Dhuhr"], Asr: ["Asr", "العصر", "Asr"], Maghrib: ["Maghrib", "المغرب", "Maghrib"], Isha: ["Isha", "العشاء", "Isha"] };
+export const PRAYERS: Record<keyof PrayerTimings, T3> = { Fajr: ["Fajr", "الفجر", "Fajr"], Sunrise: ["Lever du soleil", "الشروق", "Sunrise"], Dhuhr: ["Dhuhr", "الظهر", "Dhuhr"], Asr: ["Asr", "العصر", "Asr"], Maghrib: ["Maghrib", "المغرب", "Maghrib"], Isha: ["Isha", "العشاء", "Isha"] };
 export const maps = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
 export function useNow(ms = 1000) { const [now, setNow] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setNow(new Date()), ms); return () => clearInterval(t); }, [ms]); return now; }
@@ -115,34 +114,6 @@ function NewsCard({ item, locale, full }: { item: LocalNewsItem; locale: Locale;
 }
 
 /* --------------------------------- Prières --------------------------------- */
-export function NdPrayers() {
-  const now = useNow();
-  const q = trpc.catalog.prayerTimes.useQuery();
-  return (
-    <Page here={["Horaires de prière", "مواقيت الصلاة", "Prayer times"]} title={["Horaires de prière", "مواقيت الصلاة", "Prayer times"]}>
-      {locale => {
-        const d = q.data; if (q.isLoading) return <Skeleton h="h-96" />;
-        if (!d?.timings) return <EmptyState text={tr(["Horaires indisponibles pour le moment.", "المواقيت غير متاحة حاليًا.", "Times unavailable right now."], locale)} locale={locale} />;
-        const np = getNextPrayer(now, d.timings);
-        return (
-          <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-            <div className="flex flex-col gap-4">
-              <p className="text-[15px] text-[var(--nd-muted)]">{d.dateReadable} · <bdi>{d.hijriDate}</bdi> · {L(d.city, locale)}</p>
-              <table className="nd-card w-full overflow-hidden text-[15px]"><thead className="bg-[var(--nd-bg)] text-[var(--nd-muted)]"><tr><th scope="col" className="p-3 text-start font-semibold">{tr(["Prière", "الصلاة", "Prayer"], locale)}</th><th scope="col" className="p-3 text-start font-semibold">{tr(["Heure", "الوقت", "Time"], locale)}</th></tr></thead>
-                <tbody>{(Object.keys(PRAYERS) as (keyof PrayerTimings)[]).map(k => { const next = k === np.key; return <tr key={k} aria-current={next ? "time" : undefined} className={`border-t border-[var(--nd-line-soft)] ${next ? "bg-[var(--nd-brand-soft)] font-bold text-[var(--nd-brand)]" : ""}`}><td className="p-3">{tr(PRAYERS[k], locale)}</td><td className="p-3" dir="ltr">{d.timings![k]}</td></tr>; })}</tbody></table>
-              <Source>{tr(["Source", "المصدر", "Source"], locale)} : {d.methodName} · {tr(["mise à jour", "آخر تحديث", "updated"], locale)} {formatDate(d.updatedAt, locale)}{!d.liveFetched && ` · ${tr(["horaires calculés", "مواقيت محسوبة", "calculated times"], locale)}`}</Source>
-            </div>
-            <aside className="flex flex-col gap-4">
-              <div className="nd-card flex flex-col items-center gap-1 p-6 text-center"><span className="text-[13px] text-[var(--nd-muted)]">{tr(["Prochaine prière", "الصلاة القادمة", "Next prayer"], locale)}</span><span className="text-[26px] font-extrabold text-[var(--nd-brand)]">{tr(PRAYERS[np.key], locale)} · <span dir="ltr">{np.time}</span></span><span className="font-mono text-[20px]" dir="ltr" aria-live="off">{formatCountdown(np.target.getTime() - now.getTime())}</span></div>
-              <PrayerReminders locale={locale} />
-              {d.mosques.length > 0 && <div className="nd-card p-5"><h2 className="mb-2 text-[17px] font-bold">{tr(["Mosquées", "المساجد", "Mosques"], locale)}</h2><ul className="divide-y divide-[var(--nd-line-soft)]">{d.mosques.map(m => <li key={m.id} className="flex items-center justify-between gap-2 py-2.5"><span><bdi className="block font-semibold">{L(m.name, locale)}</bdi><bdi className="text-[12.5px] text-[var(--nd-muted)]">{L(m.address, locale)}</bdi></span><a href={maps(m.lat, m.lng)} target="_blank" rel="noreferrer" className="nd-btn nd-btn--m nd-btn--outline !h-8 !px-3 !text-[13px]"><Navigation size={14} aria-hidden />{tr(["Y aller", "الاتجاه", "Go"], locale)}</a></li>)}</ul></div>}
-            </aside>
-          </div>
-        );
-      }}
-    </Page>
-  );
-}
 
 /* ------------------------------ Numéros utiles ------------------------------ */
 export const CAT: Record<PublicServiceItem["category"], T3> = { emergency: ["Urgences", "الطوارئ", "Emergencies"], health: ["Santé", "الصحة", "Health"], administration: ["Services publics", "خدمات عمومية", "Public services"], utilities: ["Eau et électricité", "ماء وكهرباء", "Water and power"], postal: ["Poste", "البريد", "Post"], transport: ["Transport", "النقل", "Transport"] };
@@ -165,34 +136,6 @@ export function NdUsefulNumbers() {
 }
 
 /* ------------------------- Pharmacies de garde (05.04) ------------------------- */
-export function NdPharmacies() {
-  const q = trpc.catalog.pharmacies.useQuery();
-  const [type, setType] = useState<"all" | "garde" | "nuit" | "jour">("all");
-  const [selected, setSelected] = useState<string | null>(null);
-  return (
-    <Page here={["Pharmacies de garde", "صيدليات الاستمرار", "On-duty pharmacies"]} title={["Pharmacies de garde", "صيدليات الاستمرار", "On-duty pharmacies"]}>
-      {locale => {
-        const items = (q.data?.items ?? []).filter(p => type === "all" || p.type === type);
-        const focus = items.find(p => p.id === selected) ?? items[0];
-        const TYPES: ["all" | "garde" | "nuit" | "jour", T3][] = [["all", ["Toutes", "الكل", "All"]], ["garde", ["De garde", "مناوبة", "On duty"]], ["nuit", ["La nuit", "الليلة", "Tonight"]], ["jour", ["Le jour", "النهار", "Daytime"]]];
-        return (
-          <>
-            <CityNotice kind="pharmacyGuards" locale={locale} />
-            <div role="group" aria-label={tr(["Type", "النوع", "Type"], locale)} className="flex flex-wrap gap-2">{TYPES.map(([k, l]) => <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)} className={`h-9 rounded-full border px-4 text-[14px] font-semibold ${type === k ? "border-[var(--nd-brand)] bg-[var(--nd-brand)] text-white" : "border-[var(--nd-line)] bg-white"}`}>{tr(l, locale)}</button>)}</div>
-            {q.data && <Source>{tr(["Source", "المصدر", "Source"], locale)} : <a href={q.data.medTnUrl} target="_blank" rel="noreferrer" className="nd-link">med.tn</a> · {tr(["mise à jour", "آخر تحديث", "updated"], locale)} {formatDate(q.data.updatedAt, locale)}</Source>}
-            <div className="grid items-start gap-6 lg:grid-cols-[1fr_420px]">
-              <div className="flex flex-col gap-3">
-                {q.isLoading ? <Skeleton /> : items.length ? items.map(p => <article key={p.id} className={`nd-card flex flex-wrap items-center justify-between gap-3 p-4 ${focus?.id === p.id ? "!border-[var(--nd-brand)]" : ""}`}><button type="button" onClick={() => setSelected(p.id)} className="flex min-w-0 items-start gap-3 text-start"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--nd-brand-soft)] text-[var(--nd-brand)]">{p.type === "nuit" ? <Moon size={18} aria-hidden /> : <Pill size={18} aria-hidden />}</span><span className="min-w-0"><bdi className="block font-bold">{locale === "ar" ? p.nameAr : p.nameFr}</bdi><bdi className="block text-[13px] text-[var(--nd-muted)]">{locale === "ar" ? p.addressAr : p.addressFr}</bdi><bdi className="block text-[13px] font-semibold text-[var(--nd-brand)]">{locale === "ar" ? p.hoursAr : p.hoursFr}</bdi></span></button><span className="flex gap-2"><a href={`tel:${p.phone}`} className="nd-btn nd-btn--m nd-btn--outline !h-9"><Phone size={15} aria-hidden />{tr(["Appeler", "اتصل", "Call"], locale)}</a><a href={maps(p.lat, p.lng)} target="_blank" rel="noreferrer" className="nd-btn nd-btn--m !h-9 !border-[var(--nd-line)] !bg-white !text-[var(--nd-ink)]"><Navigation size={15} aria-hidden />{tr(["Itinéraire", "الاتجاه", "Directions"], locale)}</a></span></article>) : <EmptyState text={tr(["Aucune pharmacie pour ce filtre.", "لا توجد صيدلية لهذا الاختيار.", "No pharmacy for this filter."], locale)} locale={locale} />}
-                <p className="flex items-center gap-2 rounded-lg bg-[var(--nd-brand-soft)] px-3 py-2.5 text-[13px] text-[var(--nd-brand-dark)]"><Info size={15} aria-hidden />{tr(["Les gardes peuvent changer : appelez la pharmacie avant de vous déplacer.", "قد تتغيّر المناوبات، يُنصح بالاتصال بالصيدلية قبل التنقّل.", "Duty rosters can change: call the pharmacy before going."], locale)}</p>
-              </div>
-              {focus && <a href={maps(focus.lat, focus.lng)} target="_blank" rel="noreferrer" className="relative grid h-80 place-items-center overflow-hidden rounded-xl border border-[var(--nd-line)] bg-[#dfe7ea] bg-[linear-gradient(#ffffff80_1px,transparent_1px),linear-gradient(90deg,#ffffff80_1px,transparent_1px)] bg-[size:48px_48px] lg:sticky lg:top-4 lg:h-[440px]"><span className="flex flex-col items-center gap-2 px-4 text-center"><span className="grid size-11 place-items-center rounded-full bg-[var(--nd-brand)] text-white"><Pill size={20} aria-hidden /></span><span className="rounded-full bg-white px-3 py-1 text-[13px] font-semibold"><bdi>{locale === "ar" ? focus.nameAr : focus.nameFr}</bdi> · {tr(["Ouvrir la carte", "افتح الخريطة", "Open map"], locale)}</span></span></a>}
-            </div>
-          </>
-        );
-      }}
-    </Page>
-  );
-}
 
 /* ------------------------------ Actualité locale ------------------------------ */
 export function NdNews() {

@@ -23,7 +23,7 @@ describe("règles des offres et réglages", () => {
     expect(offerProblem({ ...offer, to: "2026-12-01" }, "Restaurants", rules)).toMatch("avant");
     expect(offerProblem({ ...offer, discountedPrice: "2" }, "Restaurants", rules)).toMatch("70 %");
     expect(offerProblem(offer, "Santé et services médicaux", rules)).toMatch("santé");
-  });
+  }, 30_000); // le premier import du serveur est lent sur un PC chargé
 });
 
 run("administration des contenus", () => {

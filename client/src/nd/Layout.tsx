@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { useLocale } from "@/components/marketplace";
 import type { Locale } from "@/lib/i18n";
@@ -8,21 +8,14 @@ import { useSiteSettings } from "@/lib/siteSettings";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { whatsappLink } from "./listing";
+import { DesktopMenu, MobileMenu, SECTIONS } from "./MegaMenu";
 import { SearchSuggest } from "./SearchSuggest";
 import "./nd.css";
 
 /** Icône de la maquette, à sa taille d'origine (les SVG portent leurs propres width/height). */
 export const Icon = ({ name, className = "" }: { name: string; className?: string }) => <img src={`/nd/icons/${name}.svg`} alt="" aria-hidden className={`shrink-0 ${className}`} />;
 
-const NAV: { href: string; label: T3 }[] = [
-  { href: "/commerces", label: ["Shopping", "التسوّق", "Shopping"] },
-  { href: "/offres", label: ["Offres", "العروض", "Offers"] },
-  { href: "/prestataires", label: ["Services", "الخدمات", "Services"] },
-  { href: "/evenementiel", label: ["Fêtes", "المناسبات", "Celebrations"] },
-  { href: "/immobilier", label: ["Immobilier", "العقارات", "Real estate"] },
-  { href: "/guide", label: ["Guide de la ville", "دليل المدينة", "City guide"] },
-  { href: "/nature-tourisme", label: ["Découvrir", "اكتشف", "Discover"] },
-];
+const NAV: { href: string; label: T3 }[] = SECTIONS;
 
 function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
   const weather = trpc.catalog.weather.useQuery(undefined, { staleTime: 30 * 60_000 });
@@ -59,8 +52,7 @@ function Logo({ locale }: { locale: Locale }) {
 }
 
 function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
-  const cart = useCart(); const { isClosed } = useSiteSettings();
-  const [location] = useLocation();
+  const cart = useCart();
   const [open, setOpen] = useState(false);
   const action = "flex items-center gap-1.5 px-2 text-[14px] font-medium whitespace-nowrap hover:text-[var(--nd-brand)]";
   return (
@@ -77,12 +69,9 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
           <button type="button" className="grid size-10 place-items-center rounded-lg lg:hidden" aria-expanded={open} aria-controls="nd-menu" aria-label={tr(["Menu", "القائمة", "Menu"], locale)} onClick={() => setOpen(o => !o)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
       </div>
-      <nav id="nd-menu" aria-label={tr(["Menu principal", "القائمة الرئيسية", "Main menu"], locale)} className={`border-b border-[var(--nd-line)] ${open ? "block" : "hidden"} lg:block`}>
-        <div className="nd-container flex flex-col gap-1 py-3 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:py-0">
-          <SearchSuggest locale={locale} className="mb-2 lg:hidden" />
-          <div className="flex flex-col gap-1 lg:flex-row">{NAV.filter(n => !isClosed(n.href)).map(n => <Link key={n.href} href={n.href} aria-current={location.startsWith(n.href) ? "page" : undefined} className="nd-nav-item" onClick={() => setOpen(false)}>{tr(n.label, locale)}</Link>)}</div>
-          <Link href="/pro/inscription" className="nd-btn nd-btn--m mt-2 lg:hidden">{tr(["Ajouter mon activité", "أضف نشاطك التجاري", "Add my business"], locale)}</Link>
-        </div>
+      <nav id="nd-menu" aria-label={tr(["Menu principal", "القائمة الرئيسية", "Main menu"], locale)} className={`relative border-b border-[var(--nd-line)] ${open ? "block" : "hidden"} lg:block`}>
+        <DesktopMenu locale={locale} />
+        <div className="nd-container py-3 lg:hidden"><SearchSuggest locale={locale} className="mb-2" /><MobileMenu locale={locale} setLocale={setLocale} onNavigate={() => setOpen(false)} /></div>
       </nav>
     </header>
   );

@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link,  } from "wouter";
-import { AlertTriangle, Bell, Building2, Bus, Car, Clock, Cloud, CloudLightning, CloudRain, CloudSun, Droplets, ExternalLink, HeartPulse, Landmark, Mail, MapPin, Navigation, Phone, Search, ShieldCheck, Sun, Wind, Zap, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bell, Building2, Bus, Car, Clock, ExternalLink, HeartPulse, Landmark, Mail, MapPin, Navigation, Phone, Search, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
 import type { PublicServiceItem } from "@shared/rasJebelTypes";
 import type { Locale } from "@/lib/i18n";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
-import { formatDate } from "@/pages/directory/shared";
 import { EmptyState, Skeleton } from "../listing";
 import { CAT, L, Page, Source, maps,  } from "./Guide";
 
@@ -60,23 +59,4 @@ export function NdPublicServices() {
 
 /* ---------------------------------- Météo ---------------------------------- */
 /** Codes météo WMO (Open-Meteo) → icône et libellé. */
-const sky = (code: number): [LucideIcon, T3] => code >= 95 ? [CloudLightning, ["Orages", "عواصف رعدية", "Storms"]] : code >= 51 ? [CloudRain, ["Pluie", "أمطار", "Rain"]] : code >= 45 ? [Cloud, ["Brouillard", "ضباب", "Fog"]] : code === 3 ? [Cloud, ["Couvert", "غائم", "Overcast"]] : code >= 1 ? [CloudSun, ["Éclaircies", "غائم جزئيًا", "Partly cloudy"]] : [Sun, ["Ensoleillé", "مشمس", "Sunny"]];
 
-export function NdWeather() {
-  const q = trpc.catalog.weather.useQuery(undefined, { staleTime: 1_800_000 });
-  return (
-    <Page here={["Météo", "الطقس", "Weather"]} title={["Météo à Ras Jebel", "الطقس في رأس الجبل", "Weather in Ras Jebel"]}>
-      {locale => {
-        const w = q.data; if (q.isLoading) return <Skeleton />;
-        if (!w) return <EmptyState text={tr(["Météo indisponible pour le moment.", "الطقس غير متاح حاليًا.", "Weather unavailable right now."], locale)} locale={locale} />;
-        const Now = { sun: Sun, "cloud-sun": CloudSun, cloud: Cloud, rain: CloudRain, storm: CloudLightning }[w.icon];
-        return (
-          <>
-            <section className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-2xl bg-[#123f4a] p-6 text-white sm:p-8"><Now size={56} aria-hidden /><div><p className="text-[44px] font-extrabold leading-none"><span dir="ltr">{Math.round(w.temperature)}°</span></p><p className="mt-1 text-white/85">{locale === "ar" ? w.conditionAr : locale === "en" ? w.conditionEn : w.conditionFr}</p></div><ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] sm:ms-auto"><li className="flex items-center gap-2"><Wind size={18} aria-hidden />{tr(["Vent", "الرياح", "Wind"], locale)} <span dir="ltr">{Math.round(w.windSpeed)} km/h</span></li><li className="flex items-center gap-2"><Droplets size={18} aria-hidden />{tr(["Humidité", "الرطوبة", "Humidity"], locale)} <span dir="ltr">{w.humidity}%</span></li></ul></section>
-            {w.forecast.length > 0 && <section><h2 className="mb-3 text-[20px] font-bold">{tr(["Prochains jours", "الأيام القادمة", "Coming days"], locale)}</h2><ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{w.forecast.map(f => { const [I, label] = sky(f.code); return <li key={f.date} className="nd-card flex flex-col items-center gap-2 p-4 text-center"><span className="text-[13.5px] text-[var(--nd-muted)]">{formatDate(`${f.date.slice(0, 10)}T12:00:00`, locale)}</span><I size={28} className="text-[var(--nd-brand)]" aria-hidden /><span className="text-[13.5px]">{tr(label, locale)}</span><span dir="ltr" className="font-bold">{Math.round(f.maxTemp)}° <span className="font-normal text-[var(--nd-muted)]">{Math.round(f.minTemp)}°</span></span></li>; })}</ul></section>}
-          </>
-        );
-      }}
-    </Page>
-  );
-}

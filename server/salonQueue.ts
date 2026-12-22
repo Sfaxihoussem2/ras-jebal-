@@ -5,7 +5,7 @@ import { ACTIVE_STATUSES, applyAction, fastestBarber, isHairBusiness, nextTicket
 import { bookingDaysOff, bookingHours, bookingServices, businesses, businessOwners, directoryEntries, salonBarbers, salonMedia, salonSettings, salonSlides, salonTickets, users } from "../drizzle/schema";
 import { addDays, ownerEntries, tunisNow, weekdayOf } from "./booking";
 import { getDb } from "./db";
-import { getRasJebelWeather } from "./externalData";
+import { getRasJebelWeather } from "./weather";
 import { fireAndForget, notifyUser, sendEmail } from "./notify";
 
 const SALON_VERTICALS = ["salons", "barbers"];
@@ -222,7 +222,7 @@ export async function tvBoard(slug: string, token: string) {
   const [state, barbers, tickets, slides, weather] = await Promise.all([
     loadOpenState(db, entry.id, settings), barbersOf(db, entry.id), ticketsOf(db, entry.id),
     db.select().from(salonSlides).where(and(eq(salonSlides.entryId, entry.id), eq(salonSlides.active, 1))).orderBy(asc(salonSlides.position), asc(salonSlides.id)),
-    getRasJebelWeather().then(w => ({ temperature: w.temperature, fr: w.conditionFr, ar: w.conditionAr, en: w.conditionEn })).catch(() => null),
+    getRasJebelWeather().then(w => (w ? { temperature: w.temperature, fr: w.conditionFr, ar: w.conditionAr, en: w.conditionEn } : null)).catch(() => null),
   ]);
   const show = (t: Ticket) => ({ id: t.id, number: t.number, name: publicName(t.name), child: Boolean(t.child), service: t.serviceName, calledAt: t.calledAt });
   const hasClients = (id: number) => tickets.some(t => t.barberId === id && ACTIVE_STATUSES.includes(t.status));
