@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useRoute, useSearch } from "wouter";
-import { Building2, Camera, Check, ImagePlus, Info, MapPin, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { Building2, Check, ImagePlus, Info, MapPin, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import type { Locale } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { formatDate } from "@/pages/directory/shared";
 import { Icon, NdShell } from "../Layout";
+import { PhotoGallery } from "../PhotoGallery";
 import { Breadcrumb, EmptyState, FavoriteButton, InfoRow, PageHead, Pagination, SectionTitle, Skeleton, SortSelect, ViewToggle, whatsappLink, type View } from "../listing";
 
 /* Immobilier (maquettes 05.08) : liste, fiche, publication en 4 étapes. */
@@ -132,9 +133,8 @@ export function NdPropertyDetail() {
   const [, params] = useRoute("/immobilier/:id"); const id = Number(params?.id); const valid = Number.isInteger(id) && id > 0;
   const query = trpc.immobilier.detail.useQuery({ id }, { enabled: valid });
   const report = trpc.immobilier.report.useMutation({ onError: e => { toast.error(e.message); } });
-  const [all, setAll] = useState(false); const [reporting, setReporting] = useState(false);
-  const [broken, setBroken] = useState<string[]>([]);
-  useEffect(() => { window.scrollTo({ top: 0 }); setBroken([]); setAll(false); setReporting(false); }, [id]);
+  const [reporting, setReporting] = useState(false);
+  useEffect(() => { window.scrollTo({ top: 0 }); setReporting(false); }, [id]);
   return (
     <NdShell>
       {({ locale }) => {
@@ -143,7 +143,7 @@ export function NdPropertyDetail() {
         if (query.isError || query.data?.available === false) return <div className="nd-container py-10"><EmptyState text={tr(["Cette annonce est momentanément indisponible.", "هذا الإعلان غير متاح مؤقتًا.", "This listing is temporarily unavailable."], locale)} action={back} locale={locale} /></div>;
         const p = query.data?.item as unknown as Property | null | undefined;
         if (!p) return <div className="nd-container py-10"><EmptyState text={tr(["Annonce introuvable ou non publiée.", "الإعلان غير موجود أو غير منشور.", "Listing not found or not published."], locale)} action={back} locale={locale} /></div>;
-        const images = (p.images.length ? p.images : p.mainImageUrl ? [p.mainImageUrl] : []).filter(src => !broken.includes(src));
+        const images = (p.images.length ? p.images : p.mainImageUrl ? [p.mainImageUrl] : []);
         const ordered = p.mainImageUrl && images.includes(p.mainImageUrl) ? [p.mainImageUrl, ...images.filter(i => i !== p.mainImageUrl)] : images;
         const place = [p.neighborhood, p.city].filter(Boolean).join(", "); const wa = whatsappLink(p.contactWhatsapp || p.contactPhone);
         const related = ((query.data && "related" in query.data ? query.data.related : []) ?? []) as unknown as Property[];
@@ -151,12 +151,7 @@ export function NdPropertyDetail() {
         return (
           <div className="nd-container flex flex-col gap-6 pb-14 pt-5">
             <Breadcrumb items={[["/", tr(HOME, locale)], ["/immobilier", tr(ESTATE, locale)], [null, p.title]]} locale={locale} />
-            {ordered.length > 0 ? (
-              <div className={`grid gap-3 ${ordered.length > 1 ? "sm:grid-cols-4" : ""}`}>
-                {(all ? ordered : ordered.slice(0, 5)).map((src, i) => <img key={src} src={src} onError={() => setBroken(b => [...b, src])} alt={i === 0 ? p.title : ""} loading={i ? "lazy" : undefined} className={`w-full rounded-xl object-cover ${i === 0 ? `h-64 sm:h-[372px] ${ordered.length > 1 ? "sm:col-span-2 sm:row-span-2" : ""}` : "h-44 sm:h-[180px]"}`} />)}
-                {!all && ordered.length > 5 && <button type="button" onClick={() => setAll(true)} className="nd-btn nd-btn--m !border-[var(--nd-line)] !bg-white !text-[var(--nd-ink)] sm:col-span-4 sm:justify-self-end"><Camera size={16} aria-hidden />{tr([`Voir toutes les photos (${ordered.length})`, `عرض كل الصور (${ordered.length})`, `See all photos (${ordered.length})`], locale)}</button>}
-              </div>
-            ) : <div className="grid h-56 place-items-center rounded-xl bg-[var(--nd-field)]"><Icon name="image" /></div>}
+            <PhotoGallery key={p.id} photos={ordered} title={p.title} locale={locale} empty={<div className="grid h-56 place-items-center rounded-xl bg-[var(--nd-field)]"><Icon name="image" /></div>} />
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
               <div className="flex min-w-0 flex-col gap-6">
                 <div><p className="mb-2"><DealBadge p={p} locale={locale} /></p><p className="text-[30px] font-extrabold text-[var(--nd-brand)]"><bdi>{priceOf(p, locale)}</bdi></p><h1 className="text-[22px] font-bold sm:text-[26px]" dir="auto">{p.title}</h1></div>

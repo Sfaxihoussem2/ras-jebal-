@@ -8,6 +8,7 @@ import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { Empty, Hero, Label, LoginPrompt, Shell, btnPrimary, card, formatDate, inputCls } from "@/pages/directory/shared";
 import { Icon, NdShell } from "../Layout";
+import { PhotoGallery } from "../PhotoGallery";
 import { Breadcrumb, CheckOption, ContactPanel, EmptyState, FavoriteButton, FilterGroup, FilterPanel, PageHead, Pagination, SearchBox, Skeleton } from "../listing";
 
 /* Projets locaux : liste, fiche, dépôt et modification. */
@@ -69,7 +70,7 @@ export function NdProjectDetail() {
           <div className="nd-container flex flex-col gap-5 pb-14 pt-5">
             <Breadcrumb items={[["/", tr(HOME, locale)], ["/projets", tr(PROJECTS, locale)], [null, p.title]]} locale={locale} />
             <div className="flex items-start justify-between gap-3"><div><p className="text-[13px] font-bold text-[var(--nd-brand)]">{category(p.category, locale)} · {tr(STATUS[p.status], locale)}</p><h1 className="text-[30px] font-extrabold leading-tight sm:text-[36px]"><bdi>{p.title}</bdi></h1><p className="mt-1 text-[14px] text-[var(--nd-muted)]">{tr(["Proposé par", "مقدّم من", "Submitted by"], locale)} <bdi>{p.ownerName || tr(["un membre", "عضو", "a member"], locale)}</bdi> · {formatDate(p.createdAt, locale)}</p></div><FavoriteButton type="project" slug={p.slug} label={p.title} locale={locale} className="!size-10 shrink-0 border border-[var(--nd-line)]" /></div>
-            {p.images.length > 0 && <div className={`grid gap-3 ${p.images.length > 1 ? "sm:grid-cols-4" : ""}`}>{p.images.map((src, i) => <img key={src} src={src} alt={i ? "" : p.title} loading={i ? "lazy" : undefined} className={`w-full rounded-xl object-cover ${i ? "h-44 sm:h-[180px]" : `h-64 sm:h-[372px] ${p.images.length > 1 ? "sm:col-span-2 sm:row-span-2" : ""}`}`} />)}</div>}
+            <PhotoGallery key={p.id} photos={p.images} title={p.title} locale={locale} />
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
               <div className="flex min-w-0 flex-col gap-6">
                 {block(["Le projet", "المشروع", "The project"], p.description)}{block(["Objectifs", "الأهداف", "Goals"], p.objectives)}{block(["Besoins", "الاحتياجات", "Needs"], p.requirements)}

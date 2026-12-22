@@ -19,9 +19,9 @@ const NAV: { href: string; label: T3 }[] = [
   { href: "/offres", label: ["Offres", "العروض", "Offers"] },
   { href: "/prestataires", label: ["Services", "الخدمات", "Services"] },
   { href: "/evenementiel", label: ["Fêtes", "المناسبات", "Celebrations"] },
-  { href: "/nature-tourisme", label: ["Découvrir", "اكتشف", "Discover"] },
-  { href: "/guide", label: ["Guide de la ville", "دليل المدينة", "City guide"] },
   { href: "/immobilier", label: ["Immobilier", "العقارات", "Real estate"] },
+  { href: "/guide", label: ["Guide de la ville", "دليل المدينة", "City guide"] },
+  { href: "/nature-tourisme", label: ["Découvrir", "اكتشف", "Discover"] },
 ];
 
 function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {

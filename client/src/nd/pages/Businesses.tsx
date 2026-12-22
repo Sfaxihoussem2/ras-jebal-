@@ -10,6 +10,7 @@ import type { AppRouter } from "../../../../server/routers";
 import { tr } from "@/lib/verticals";
 import { BusinessQueue } from "@/pages/salon/QueueCard";
 import { Icon, NdShell } from "../Layout";
+import { PhotoGallery } from "../PhotoGallery";
 import { TileMap } from "../TileMap";
 import { businessCard, shortCategory, type Business } from "./shared";
 import { ActiveFilters, CheckOption, Chips, ContactPanel, EmptyState, FilterGroup, FilterPanel, InfoRow, PageHead, Pagination, ProCard, ProductCard, SearchBox, SectionTitle, Skeleton, SortSelect, ViewToggle, known, type ProCardData, type View } from "../listing";
@@ -151,7 +152,7 @@ function BusinessBody({ data, locale, onContact }: { data: Detail; locale: Local
           </div>
           <div className="flex gap-2">{website && <a href={website} target="_blank" rel="noreferrer" className="nd-btn nd-btn--m nd-btn--outline">{tr(["Site web", "الموقع الإلكتروني", "Website"], locale)}</a>}</div>
         </div>
-        {photos.length > 0 && <div className="grid h-[260px] grid-cols-4 grid-rows-2 gap-3 overflow-hidden rounded-xl sm:h-[420px]">{photos.slice(0, 5).map((src, i) => <img key={src} src={src} alt={`${name} — ${i + 1}`} loading={i ? "lazy" : undefined} className={`size-full rounded-xl object-cover ${i === 0 ? "col-span-4 row-span-2 sm:col-span-2" : "hidden sm:block"}`} />)}</div>}
+        <PhotoGallery key={b.id} photos={photos} title={name} locale={locale} />
       </div>
       <div className="nd-container grid items-start gap-6 pb-12 lg:grid-cols-[1fr_408px]">
         <div className="flex min-w-0 flex-col gap-8">

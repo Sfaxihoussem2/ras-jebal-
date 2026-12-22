@@ -11,6 +11,7 @@ import { formatDate } from "@/pages/directory/shared";
 import { FieldInput } from "@/pages/directory/RequestForm";
 import { QueueCard } from "@/pages/salon/QueueCard";
 import { Icon, NdShell } from "../Layout";
+import { PhotoGallery } from "../PhotoGallery";
 import { Breadcrumb, CheckOption, EmptyState, FavoriteButton, FilterGroup, FilterPanel, PageHead, Pagination, SearchBox, SectionTitle, Skeleton, ViewToggle, whatsappLink, type View } from "../listing";
 
 /* Gabarit commun des métiers (maquettes 05.02 Mariages, 05.06 Hébergement…) : univers, liste, fiche. */
@@ -147,7 +148,7 @@ export function NdVerticalDetail({ vkey, pattern }: { vkey: string; pattern: str
   const v = verticalByKey(e?.vertical ?? vkey)!;
   const related = trpc.directory.list.useQuery({ vertical: v.key, page: 1, pageSize: 5 });
   const report = trpc.directory.report.useMutation({ onSuccess: () => { toast.success("✓"); }, onError: x => { toast.error(x.message); } });
-  const [reportOpen, setReportOpen] = useState(false); const [all, setAll] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [slug]);
   return (
     <NdShell>
@@ -158,7 +159,6 @@ export function NdVerticalDetail({ vkey, pattern }: { vkey: string; pattern: str
         const tiles = facts.slice(0, 4);
         const links = v.fields.filter(f => /^https?:/.test(e.attrs[f.key] ?? ""));
         const long = v.fields.filter(f => f.type === "textarea" && e.attrs[f.key]);
-        const pics = all ? e.images : e.images.slice(0, 5);
         const where = [e.address, e.city].filter(Boolean).join(", ");
         const isSalon = ["salons", "barbers"].includes(v.key);
         return (
@@ -168,12 +168,7 @@ export function NdVerticalDetail({ vkey, pattern }: { vkey: string; pattern: str
               <div><h1 className="text-[30px] font-extrabold leading-tight sm:text-[36px]" dir="auto">{e.title}</h1>{(e.summary || where) && <p className="mt-1 text-[15px] text-[var(--nd-muted)]" dir="auto">{[e.summary, where].filter(Boolean).join(" · ")}</p>}</div>
               <div className="flex gap-2"><button type="button" className="nd-btn nd-btn--m !border-[var(--nd-line)] !bg-white !text-[var(--nd-ink)]" onClick={() => { if (navigator.share) void navigator.share({ title: e.title, url: location.href }).catch(() => undefined); else void navigator.clipboard?.writeText(location.href).then(() => toast.success(tr(["Lien copié", "تم نسخ الرابط", "Link copied"], locale))); }}><Icon name="share-dark" />{tr(["Partager", "مشاركة", "Share"], locale)}</button><FavoriteButton type={v.key} slug={e.slug} label={e.title} locale={locale} className="!size-10 border border-[var(--nd-line)]" /></div>
             </div>
-            {e.images.length > 0 && (
-              <div className="grid gap-3 sm:grid-cols-4 sm:grid-rows-2">
-                {pics.map((src, i) => <img key={src} src={src} alt={i === 0 ? e.title : ""} loading={i ? "lazy" : undefined} className={`w-full rounded-xl object-cover ${i === 0 ? "h-64 sm:col-span-2 sm:row-span-2 sm:h-[372px]" : "h-44"}`} />)}
-                {!all && e.images.length > 5 && <button type="button" onClick={() => setAll(true)} className="nd-btn nd-btn--m !border-[var(--nd-line)] !bg-white !text-[var(--nd-ink)] sm:col-start-4 sm:justify-self-end"><Camera size={16} aria-hidden />{tr([`Voir toutes les photos (${e.images.length})`, `عرض كل الصور (${e.images.length})`, `See all photos (${e.images.length})`], locale)}</button>}
-              </div>
-            )}
+            <PhotoGallery key={e.slug} photos={e.images} title={e.title} locale={locale} />
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
               <div className="flex min-w-0 flex-col gap-6">
                 {(tiles.length > 0 || e.priceLabel) && <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{e.priceLabel && <Tile value={e.priceLabel} label={tr(v.priceLabel ?? ["Prix indicatif", "السعر التقريبي", "Indicative price"], locale)} />}{tiles.slice(0, e.priceLabel ? 3 : 4).map(f => <Tile key={f.key} value={f.type === "date" ? formatDate(e.attrs[f.key], locale) : e.attrs[f.key]} label={tr(f.label, locale)} />)}</div>}

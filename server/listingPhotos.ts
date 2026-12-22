@@ -27,8 +27,11 @@ const COPIES: Record<string, string> = {
   "http://www.tunisie-annonce.com/upload2/202608/tunisie-annonce.com/photos/791574_20260827_144200.jpg": "/immobilier-photos/TA-3472346/02.jpg"
 };
 
+/** Pages Facebook (pas des images) et site qui ne répond plus qu'aux siens. */
+const REFUSED = /^https:\/\/([^/]*facebook\.com\/photo|(www\.)?tartivo\.com\/)/i;
+
 /** Adresses affichables : copie locale si elle existe ; ni « http:// » (bloqué par le navigateur), ni page Facebook. */
 export function displayablePhotos(urls: string[]): string[] {
-  const found = urls.map(url => COPIES[url] ?? url).filter(url => url.startsWith("/") || (/^https:\/\//i.test(url) && !/^https:\/\/[^/]*facebook\.com\/photo/i.test(url)));
+  const found = urls.map(url => COPIES[url] ?? url).filter(url => url.startsWith("/") || (/^https:\/\//i.test(url) && !REFUSED.test(url)));
   return Array.from(new Set(found));
 }
