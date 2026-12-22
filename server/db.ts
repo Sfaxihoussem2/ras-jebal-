@@ -4,6 +4,7 @@ import { InsertUser, businesses, cartItems, carts, catalogues, categories, listi
 import { createHash, randomUUID } from "node:crypto";
 import { ENV } from "./_core/env";
 import { idsMatchingNames } from "./businessNames";
+import { displayablePhotos } from "./listingPhotos";
 import type { RegistrationDetails } from "../shared/registration";
 import { visibleBusiness, visibleMerchant, visibleProduct } from "./visibility";
 import type { LocalNewsItem } from "@shared/rasJebelTypes";
@@ -379,7 +380,8 @@ function parseJsonUrls(value: string | null) {
 /** Annonce côté public : l'adresse exacte et le propriétaire ne sortent pas de l'API. */
 function publicListing(row: typeof listings.$inferSelect) {
   const { address: _address, ownerId: _ownerId, ...rest } = row;
-  return { ...rest, images: parseJsonUrls(row.imageUrls) };
+  const images = displayablePhotos(parseJsonUrls(row.imageUrls));
+  return { ...rest, images, imageUrls: JSON.stringify(images), mainImageUrl: displayablePhotos(row.mainImageUrl ? [row.mainImageUrl] : [])[0] ?? images[0] ?? null };
 }
 
 export async function getPropertyListings(input: PropertyFilters) {

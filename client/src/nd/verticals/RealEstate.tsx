@@ -39,12 +39,12 @@ function DealBadge({ p, locale }: { p: Property; locale: Locale }) {
 }
 
 function PropertyCard({ p, view = "grid", locale }: { p: Property; view?: View; locale: Locale }) {
-  const href = `/immobilier/${p.id}`; const image = p.mainImageUrl ?? p.images[0]; const wa = whatsappLink(p.contactWhatsapp || p.contactPhone);
+  const [broken, setBroken] = useState(0); const href = `/immobilier/${p.id}`; const image = Array.from(new Set([p.mainImageUrl, ...p.images])).filter(Boolean)[broken]; const wa = whatsappLink(p.contactWhatsapp || p.contactPhone);
   const facts = [typeLabel(p.propertyType, locale), p.surfaceArea && m2(p.surfaceArea, locale), !p.surfaceArea && p.landArea && m2(p.landArea, locale), p.bedrooms ? rooms(p.bedrooms, locale) : null].filter(Boolean).join(" · ");
   return (
     <article className={`nd-card flex overflow-hidden !rounded-xl ${view === "list" ? "flex-col sm:flex-row" : "flex-col"}`}>
       <div className={`relative grid h-[180px] place-items-center overflow-hidden bg-[var(--nd-field)] ${view === "list" ? "sm:h-auto sm:min-h-[180px] sm:w-60 sm:shrink-0" : ""}`}>
-        {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /> : <Icon name="image" />}
+        {image ? <img key={image} src={image} alt="" loading="lazy" onError={() => setBroken(n => n + 1)} className="absolute inset-0 size-full object-cover" /> : <Icon name="image" />}
         <span className="absolute start-2.5 top-2.5"><DealBadge p={p} locale={locale} /></span>
         <span className="absolute end-2.5 top-2.5"><FavoriteButton type="property" slug={String(p.id)} label={p.title} locale={locale} /></span>
       </div>
@@ -133,7 +133,8 @@ export function NdPropertyDetail() {
   const query = trpc.immobilier.detail.useQuery({ id }, { enabled: valid });
   const report = trpc.immobilier.report.useMutation({ onError: e => { toast.error(e.message); } });
   const [all, setAll] = useState(false); const [reporting, setReporting] = useState(false);
-  useEffect(() => { window.scrollTo({ top: 0 }); setAll(false); setReporting(false); }, [id]);
+  const [broken, setBroken] = useState<string[]>([]);
+  useEffect(() => { window.scrollTo({ top: 0 }); setBroken([]); setAll(false); setReporting(false); }, [id]);
   return (
     <NdShell>
       {({ locale }) => {
@@ -142,7 +143,7 @@ export function NdPropertyDetail() {
         if (query.isError || query.data?.available === false) return <div className="nd-container py-10"><EmptyState text={tr(["Cette annonce est momentanément indisponible.", "هذا الإعلان غير متاح مؤقتًا.", "This listing is temporarily unavailable."], locale)} action={back} locale={locale} /></div>;
         const p = query.data?.item as unknown as Property | null | undefined;
         if (!p) return <div className="nd-container py-10"><EmptyState text={tr(["Annonce introuvable ou non publiée.", "الإعلان غير موجود أو غير منشور.", "Listing not found or not published."], locale)} action={back} locale={locale} /></div>;
-        const images = p.images.length ? p.images : p.mainImageUrl ? [p.mainImageUrl] : [];
+        const images = (p.images.length ? p.images : p.mainImageUrl ? [p.mainImageUrl] : []).filter(src => !broken.includes(src));
         const ordered = p.mainImageUrl && images.includes(p.mainImageUrl) ? [p.mainImageUrl, ...images.filter(i => i !== p.mainImageUrl)] : images;
         const place = [p.neighborhood, p.city].filter(Boolean).join(", "); const wa = whatsappLink(p.contactWhatsapp || p.contactPhone);
         const related = ((query.data && "related" in query.data ? query.data.related : []) ?? []) as unknown as Property[];
@@ -152,7 +153,7 @@ export function NdPropertyDetail() {
             <Breadcrumb items={[["/", tr(HOME, locale)], ["/immobilier", tr(ESTATE, locale)], [null, p.title]]} locale={locale} />
             {ordered.length > 0 ? (
               <div className={`grid gap-3 ${ordered.length > 1 ? "sm:grid-cols-4" : ""}`}>
-                {(all ? ordered : ordered.slice(0, 5)).map((src, i) => <img key={src} src={src} alt={i === 0 ? p.title : ""} loading={i ? "lazy" : undefined} className={`w-full rounded-xl object-cover ${i === 0 ? `h-64 sm:h-[372px] ${ordered.length > 1 ? "sm:col-span-2 sm:row-span-2" : ""}` : "h-44 sm:h-[180px]"}`} />)}
+                {(all ? ordered : ordered.slice(0, 5)).map((src, i) => <img key={src} src={src} onError={() => setBroken(b => [...b, src])} alt={i === 0 ? p.title : ""} loading={i ? "lazy" : undefined} className={`w-full rounded-xl object-cover ${i === 0 ? `h-64 sm:h-[372px] ${ordered.length > 1 ? "sm:col-span-2 sm:row-span-2" : ""}` : "h-44 sm:h-[180px]"}`} />)}
                 {!all && ordered.length > 5 && <button type="button" onClick={() => setAll(true)} className="nd-btn nd-btn--m !border-[var(--nd-line)] !bg-white !text-[var(--nd-ink)] sm:col-span-4 sm:justify-self-end"><Camera size={16} aria-hidden />{tr([`Voir toutes les photos (${ordered.length})`, `عرض كل الصور (${ordered.length})`, `See all photos (${ordered.length})`], locale)}</button>}
               </div>
             ) : <div className="grid h-56 place-items-center rounded-xl bg-[var(--nd-field)]"><Icon name="image" /></div>}

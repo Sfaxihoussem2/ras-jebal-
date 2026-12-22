@@ -21,6 +21,7 @@ const NAV: { href: string; label: T3 }[] = [
   { href: "/evenementiel", label: ["Fêtes", "المناسبات", "Celebrations"] },
   { href: "/nature-tourisme", label: ["Découvrir", "اكتشف", "Discover"] },
   { href: "/guide", label: ["Guide de la ville", "دليل المدينة", "City guide"] },
+  { href: "/immobilier", label: ["Immobilier", "العقارات", "Real estate"] },
 ];
 
 function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
@@ -80,7 +81,6 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
         <div className="nd-container flex flex-col gap-1 py-3 lg:h-14 lg:flex-row lg:items-center lg:justify-between lg:py-0">
           <SearchSuggest locale={locale} className="mb-2 lg:hidden" />
           <div className="flex flex-col gap-1 lg:flex-row">{NAV.filter(n => !isClosed(n.href)).map(n => <Link key={n.href} href={n.href} aria-current={location.startsWith(n.href) ? "page" : undefined} className="nd-nav-item" onClick={() => setOpen(false)}>{tr(n.label, locale)}</Link>)}</div>
-          {!isClosed("/immobilier") && <Link href="/immobilier" className="nd-nav-item !text-[15px] !font-medium !text-[var(--nd-muted)]"><Icon name="building" />{tr(["Immobilier", "العقارات", "Real estate"], locale)}</Link>}
           <Link href="/pro/inscription" className="nd-btn nd-btn--m mt-2 lg:hidden">{tr(["Ajouter mon activité", "أضف نشاطك التجاري", "Add my business"], locale)}</Link>
         </div>
       </nav>
@@ -98,7 +98,7 @@ function Footer({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
       <div className="nd-container flex flex-col gap-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[340px_repeat(4,1fr)]">
           <div className="flex flex-col gap-3"><p className="text-[20px] font-extrabold text-white">{tr(["Ras Jebel Digital", "رأس الجبل الرقمية", "Ras Jebel Digital"], locale)}</p><p className="text-[14px] text-[var(--nd-footer-text)]">{tr(["Votre guide quotidien à Ras Jebel : commerces, offres et services au même endroit.", "دليلك اليومي في رأس الجبل: المحلات والعروض والخدمات في مكان واحد.", "Your daily guide to Ras Jebel: shops, offers and services in one place."], locale)}</p></div>
-          {col(["Parcourir", "تصفّح", "Browse"], [...NAV.map(n => [n.href, n.label] as [string, T3]), ["/immobilier", ["Immobilier", "العقارات", "Real estate"]]])}
+          {col(["Parcourir", "تصفّح", "Browse"], NAV.map(n => [n.href, n.label] as [string, T3]))}
           {col(["Informations", "معلومات", "Information"], [["/a-propos", ["À propos", "من نحن", "About us"]], ["/contact", ["Contact", "اتصل بنا", "Contact"]], ["/mentions-legales", ["Mentions légales", "شروط الاستخدام", "Legal notice"]]])}
           {col(["Professionnels", "للمهنيين", "For professionals"], [["/pro/inscription", ["Ajouter mon activité", "أضف نشاطك التجاري", "Add my business"]], ["/pro", ["Espace pro", "فضاء المهنيين", "Pro space"]], ["/connexion", ["Connexion", "تسجيل الدخول", "Sign in"]]])}
           <div className="flex flex-col gap-2.5">{col(["Nous contacter", "اتصل بنا", "Contact us"], [["/contact", ["Formulaire de contact", "نموذج الاتصال", "Contact form"]]])}{[phone && [`tel:${phone.replace(/\s+/g, "")}`, phone], wa && [wa, "WhatsApp"], settings?.contactEmail && [`mailto:${settings.contactEmail}`, settings.contactEmail]].filter((x): x is string[] => !!x).map(([href, text]) => <a key={href} href={href} className="break-all text-[14px] text-[var(--nd-footer-text)] hover:text-white"><bdi dir="ltr">{text}</bdi></a>)}</div>
