@@ -1,4 +1,5 @@
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { BUS_LINES, minutesOf, nextDeparture } from "@shared/busLines";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { AlertTriangle, Bell, Building2, Bus, CalendarDays, Info, Moon, Navigation, Phone, Pill, Sun } from "lucide-react";
 import type { LocalizedText, LocalNewsItem, PublicServiceItem } from "@shared/rasJebelTypes";
@@ -49,13 +50,13 @@ export const toMinutes = (hhmm: string) => { const [h, m] = hhmm.split(":").map(
 export const tunisMinutes = (now: Date) => { const p = getAfricaTunisDateParts(now); return p.hour * 60 + p.minute; };
 export const isSummerTimetable = (now: Date) => { const { month } = getAfricaTunisDateParts(now); return month >= 6 && month <= 9; };
 
-/* Prochain bus au départ de Ras Jebel (horaires d'été de juin à septembre). */
-function nextBus(items: { servesRasJebel: boolean; departuresWinter: string[]; departuresSummer: string[]; destinationFr: string; destinationAr: string; destinationEn: string }[], now: Date) {
-  const summer = isSummerTimetable(now); const mins = tunisMinutes(now);
+/* Prochain bus au départ de Ras Jebel (les lignes réservées aux élèves ne comptent pas). */
+function nextBus(now: Date) {
+  const mins = tunisMinutes(now); const sunday = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Tunis", weekday: "short" }).format(now) === "Sun";
   let best: { time: string; to: LocalizedText; at: number } | null = null;
-  for (const r of items.filter(x => x.servesRasJebel)) for (const t of summer ? r.departuresSummer : r.departuresWinter) {
-    const at = toMinutes(t);
-    if (at >= mins && (!best || at < best.at)) best = { time: t, at, to: { fr: r.destinationFr, ar: r.destinationAr, en: r.destinationEn } };
+  for (const l of BUS_LINES.filter(x => !x.id.startsWith("rafraf"))) {
+    const d = l.there[nextDeparture(l, l.there, mins, sunday)];
+    if (d && (!best || minutesOf(d.time) < best.at)) best = { time: d.time, at: minutesOf(d.time), to: { fr: l.to[0], ar: l.to[1], en: l.to[2] } };
   }
   return best;
 }
@@ -66,14 +67,13 @@ export function NdGuide() {
   const prayer = trpc.catalog.prayerTimes.useQuery(undefined, { staleTime: 3_600_000 });
   const weather = trpc.catalog.weather.useQuery(undefined, { staleTime: 1_800_000 });
   const pharmacies = trpc.catalog.pharmacies.useQuery(undefined, { staleTime: 3_600_000 });
-  const buses = trpc.catalog.buses.useQuery(undefined, { staleTime: 3_600_000 });
   const news = trpc.catalog.news.useQuery(undefined, { staleTime: 600_000 });
   return (
     <Page title={["Guide de la ville de Ras Jebel", "دليل مدينة رأس الجبل", "Ras Jebel city guide"]} intro={["Toutes les infos pratiques au même endroit, avec la source et la date de mise à jour.", "كل المعلومات العملية في مكان واحد، مع ذكر المصدر وتاريخ التحديث.", "All practical info in one place, with source and update date."]}>
       {locale => {
         const timings = prayer.data?.timings; const np = timings ? getNextPrayer(now, timings) : null;
         const pharma = pharmacies.data?.items.find(p => p.type === (tunisMinutes(now) >= 19 * 60 || tunisMinutes(now) < 8 * 60 ? "nuit" : "garde")) ?? pharmacies.data?.items[0];
-        const bus = buses.data ? nextBus(buses.data.items, now) : null;
+        const bus = nextBus(now);
         const w = weather.data;
         const kpis: [string, ReactNode, T3, string, string][] = [
           ["/prieres", <Moon size={16} aria-hidden />, ["Prochaine prière", "الصلاة القادمة", "Next prayer"], np ? `${tr(PRAYERS[np.key], locale)} ${np.time}` : "—", np ? tr([`dans ${formatCountdown(np.target.getTime() - now.getTime()).slice(0, 5).replace(":", " h ")}`, `بعد ${formatCountdown(np.target.getTime() - now.getTime()).slice(0, 5).replace(":", " س ")} د`, `in ${formatCountdown(np.target.getTime() - now.getTime()).slice(0, 5).replace(":", " h ")}`], locale) : ""],

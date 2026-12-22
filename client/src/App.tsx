@@ -16,7 +16,8 @@ import { BookingPage, CandidatePage, QuotePage } from "./pages/directory/FlowPag
 import { NdEvents as EventsPage } from "./nd/verticals/Events";
 import { NdProperties, NdPropertyAdd, NdPropertyDetail } from "./nd/verticals/RealEstate";
 import { NdDiscover, NdPlaceDetail, NdPlaces } from "./nd/verticals/Tourism";
-import { NdBuses, NdPublicServices, NdWeather } from "./nd/guide/CityServices";
+import { NdBuses } from "./nd/guide/Buses";
+import { NdPublicServices, NdWeather } from "./nd/guide/CityServices";
 import { NdGuide, NdNews, NdPharmacies, NdPrayers, NdUsefulNumbers } from "./nd/guide/Guide";
 import { AlertsPage, DriverPage, LiveMapPage, LouagesPage, TaxiPage } from "./pages/transport/Transport";
 import { ProPremium } from "./pages/pro/Pro";
