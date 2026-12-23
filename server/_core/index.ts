@@ -1,4 +1,5 @@
 import "dotenv/config";
+import "./systemCertificates";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { createServer } from "http";

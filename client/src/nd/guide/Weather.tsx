@@ -1,18 +1,18 @@
-import { Cloud, CloudLightning, CloudMoon, CloudRain, CloudSun, Droplets, Gauge, Moon, Navigation2, Sun, Sunrise, Sunset, Umbrella, Waves, Wind, type LucideIcon } from "lucide-react";
+import { Clock, Cloud, CloudLightning, CloudMoon, CloudRain, CloudSun, Droplets, Gauge, Moon, Sun, Sunrise, Sunset, Umbrella, Waves, Wind, type LucideIcon } from "lucide-react";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../server/routers";
 import type { Locale } from "@/lib/i18n";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
-import { EmptyState, Skeleton } from "../listing";
-import { Page, Source, toMinutes, tunisMinutes, useNow } from "./Guide";
+import { Skeleton } from "../listing";
+import { Page, Source } from "./Guide";
 
-/* Météo : maintenant et course du soleil, courbe sur 24 h, semaine en barres, vent et mer. */
+/* Météo : maintenant, 5 jours, courbe des 12 prochaines heures, soleil, UV et mer. */
 type W = NonNullable<inferRouterOutputs<AppRouter>["catalog"]["weather"]>;
 const icon = (code: number, night = false): LucideIcon => (code === 0 ? (night ? Moon : Sun) : code <= 2 ? (night ? CloudMoon : CloudSun) : code <= 48 ? Cloud : code < 95 ? CloudRain : CloudLightning);
 const words = (code: number): T3 => (code === 0 ? ["Dégagé", "صافٍ", "Clear"] : code <= 2 ? ["Éclaircies", "غائم جزئيًا", "Partly cloudy"] : code === 3 ? ["Couvert", "غائم", "Overcast"] : code <= 48 ? ["Brume", "ضباب", "Mist"] : code < 95 ? ["Pluie", "أمطار", "Rain"] : ["Orages", "عواصف رعدية", "Storms"]);
 const COMPASS: T3[] = [["Nord", "شمالية", "North"], ["Nord-est", "شمالية شرقية", "North-east"], ["Est", "شرقية", "East"], ["Sud-est", "جنوبية شرقية", "South-east"], ["Sud", "جنوبية", "South"], ["Sud-ouest", "جنوبية غربية", "South-west"], ["Ouest", "غربية", "West"], ["Nord-ouest", "شمالية غربية", "North-west"]];
-const day = (date: string, i: number, l: Locale) => (i === 0 ? tr(["Aujourd'hui", "اليوم", "Today"], l) : new Intl.DateTimeFormat(l === "ar" ? "ar-TN" : l === "en" ? "en-GB" : "fr-FR", { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`)));
+const day = (date: string, l: Locale) => new Intl.DateTimeFormat(l === "ar" ? "ar-TN" : l === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
 /** Un seul conseil, le plus utile pour les prochaines heures. */
 function advice(w: W): T3 {
@@ -25,56 +25,65 @@ function advice(w: W): T3 {
   return ["Pas de pluie prévue dans les prochaines heures.", "لا أمطار متوقّعة في الساعات القادمة.", "No rain expected in the next few hours."];
 }
 
-/** Course du soleil : arc du lever au coucher, avec sa position actuelle. */
-function SunPath({ w, minutes, locale }: { w: W; minutes: number; locale: Locale }) {
-  if (!w.sunrise || !w.sunset) return null;
-  const a = toMinutes(w.sunrise); const b = toMinutes(w.sunset); const p = (minutes - a) / (b - a); const up = p >= 0 && p <= 1; const x = 120 - 100 * Math.cos(Math.PI * p); const y = 110 - 90 * Math.sin(Math.PI * p); const light = b - a;
-  return (
-    <figure className="m-0 w-full max-w-[320px]" dir="ltr"><svg viewBox="0 0 240 122" role="img" aria-label={tr([`Lever du soleil à ${w.sunrise}, coucher à ${w.sunset}`, `شروق الشمس ${w.sunrise}، الغروب ${w.sunset}`, `Sunrise at ${w.sunrise}, sunset at ${w.sunset}`], locale)} className="w-full"><path d="M20 110a100 90 0 0 1 200 0" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2" strokeDasharray="4 5" />{up && <path d={`M20 110A100 90 0 0 1 ${x} ${y}`} fill="none" stroke="#ffd27a" strokeWidth="3" strokeLinecap="round" />}<path d="M4 110h232" stroke="#fff" strokeOpacity=".4" />{up && <><circle cx={x} cy={y} r="15" fill="#ffd27a" opacity=".3" /><circle cx={x} cy={y} r="8" fill="#ffd27a" /></>}<text x="120" y="86" textAnchor="middle" fill="#fff" fontSize="21" fontWeight="800">{Math.floor(light / 60)} h {String(light % 60).padStart(2, "0")}</text><text x="120" y="102" textAnchor="middle" fill="#fff" fillOpacity=".8" fontSize="10.5">{tr(["de jour", "ساعات النهار", "of daylight"], locale)}</text></svg>
-      <figcaption className="flex justify-between text-[14px]"><span className="flex items-center gap-1.5"><Sunrise size={17} aria-hidden /><strong>{w.sunrise}</strong></span><span className="flex items-center gap-1.5"><strong>{w.sunset}</strong><Sunset size={17} aria-hidden /></span></figcaption></figure>
-  );
-}
-
+/** Courbe des 12 prochaines heures : occupe toute la largeur, défile sur mobile. */
 function Hours({ w, locale }: { w: W; locale: Locale }) {
-  const H = w.hourly; const step = 58; const lo = Math.min(...H.map(h => h.temp)); const hi = Math.max(...H.map(h => h.temp)); const y = (t: number) => 62 - ((t - lo) / Math.max(1, hi - lo)) * 38; const x = (i: number) => step / 2 + i * step; const width = H.length * step;
-  const night = (t: string) => !!w.sunrise && (toMinutes(t) < toMinutes(w.sunrise) || toMinutes(t) >= toMinutes(w.sunset));
+  const H = w.hourly.slice(0, 12); const temps = H.map(h => h.temp); const lo = Math.min(...temps); const hi = Math.max(...temps);
+  const x = (i: number) => ((i + 0.5) / H.length) * 100; const y = (temp: number) => 78 - ((temp - lo) / Math.max(1, hi - lo)) * 48; const line = H.map((h, i) => `${x(i)},${y(h.temp)}`).join("L");
   return (
-    <section className="nd-card p-5"><h2 className="mb-3 text-[19px] font-bold">{tr(["Les 24 prochaines heures", "الـ24 ساعة القادمة", "Next 24 hours"], locale)}</h2>
-      <div className="overflow-x-auto pb-2" dir="ltr" tabIndex={0} role="group" aria-label={tr(["Heure par heure", "ساعة بساعة", "Hour by hour"], locale)}><div style={{ width }} className="relative">
-        <ol className="flex">{H.map((h, i) => { const I = icon(h.code, night(h.time)); return <li key={i} style={{ width: step }} className="flex shrink-0 flex-col items-center gap-1.5 text-[13px]"><span className={i ? "text-[var(--nd-muted)]" : "font-bold text-[var(--nd-brand)]"}>{i ? h.time : tr(["Mainten.", "الآن", "Now"], locale)}</span><I size={22} className="text-[var(--nd-brand)]" aria-label={tr(words(h.code), locale)} /><span className="mt-[74px] font-bold">{h.temp}°</span><span aria-hidden className="flex h-8 w-6 items-end overflow-hidden rounded bg-[var(--nd-bg)]"><span className="w-full bg-[#7fb3bd]" style={{ height: `${h.rain}%` }} /></span><span className="text-[12px] text-[var(--nd-muted)]">{h.rain}%</span></li>; })}</ol>
-        <svg aria-hidden width={width} height="74" className="pointer-events-none absolute left-0 top-[52px]"><path d={`M${H.map((h, i) => `${x(i)},${y(h.temp)}`).join("L")}L${x(H.length - 1)},74L${x(0)},74Z`} fill="var(--nd-brand-soft)" /><path d={`M${H.map((h, i) => `${x(i)},${y(h.temp)}`).join("L")}`} fill="none" stroke="var(--nd-brand)" strokeWidth="2.5" strokeLinejoin="round" />{H.map((h, i) => <circle key={i} cx={x(i)} cy={y(h.temp)} r={i ? 3 : 5.5} fill={i ? "#fff" : "var(--nd-promo)"} stroke={i ? "var(--nd-brand)" : "#fff"} strokeWidth="2" />)}</svg>
-      </div></div><p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[var(--nd-muted)]"><Umbrella size={14} aria-hidden />{tr(["Les colonnes montrent la probabilité de pluie.", "الأعمدة تبيّن احتمال الأمطار.", "Bars show the chance of rain."], locale)}</p></section>
+    <section className="nd-card p-5 sm:p-6"><h2 className="mb-4 text-[19px] font-bold">{tr(["Température heure par heure", "الحرارة ساعة بساعة", "Temperature hour by hour"], locale)}</h2>
+      <div className="overflow-x-auto pb-1" dir="ltr" tabIndex={0} role="group" aria-label={tr(["Les 12 prochaines heures", "الساعات الـ12 القادمة", "Next 12 hours"], locale)}><div className="min-w-[660px]">
+        <div aria-hidden className="relative h-[170px]">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full"><defs><linearGradient id="nd-temp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0e5e6f" stopOpacity=".28" /><stop offset="1" stopColor="#0e5e6f" stopOpacity="0" /></linearGradient></defs><path d={`M${line}L${x(H.length - 1)},100L${x(0)},100Z`} fill="url(#nd-temp)" /><path d={`M${line}`} fill="none" stroke="var(--nd-brand)" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>
+          {H.map((h, i) => <span key={i} className="absolute" style={{ left: `${x(i)}%`, top: `${y(h.temp)}%` }}><span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[var(--nd-brand)]" style={{ width: i ? 12 : 16, height: i ? 12 : 16, background: i ? undefined : "var(--nd-promo)" }} /><strong className="absolute bottom-[11px] -translate-x-1/2 text-[15px]">{h.temp}°</strong></span>)}
+        </div>
+        <ol className="flex pt-2">{H.map((h, i) => <li key={i} className={`flex-1 text-center text-[13px] ${i ? "text-[var(--nd-muted)]" : "font-bold text-[var(--nd-brand)]"}`}><span className="sr-only">{h.temp}° · </span>{h.time}</li>)}</ol>
+      </div></div></section>
   );
 }
 
 export function NdWeather() {
-  const q = trpc.catalog.weather.useQuery(undefined, { staleTime: 900_000, refetchInterval: 900_000 }); const minutes = tunisMinutes(useNow(60_000));
+  // Sans réponse, on réessaie tout seul toutes les 20 secondes.
+  const q = trpc.catalog.weather.useQuery(undefined, { staleTime: 900_000, refetchInterval: query => (query.state.data ? 900_000 : 20_000) });
   return (
-    <Page here={["Météo", "الطقس", "Weather"]} title={["Météo à Ras Jebel", "الطقس في رأس الجبل", "Weather in Ras Jebel"]}>
+    <Page here={["Météo", "الطقس", "Weather"]} title={["Météo à Ras Jebel", "الطقس في رأس الجبل", "Weather in Ras Jebel"]} intro={["Le temps qu'il fait et les prévisions pour organiser votre journée.", "حالة الطقس والتوقعات لتنظيم يومك.", "Current conditions and forecast to plan your day."]}>
       {locale => {
         const t = (x: T3) => tr(x, locale); const w = q.data; if (q.isLoading) return <Skeleton h="h-96" />;
-        if (!w) return <EmptyState text={t(["La météo ne répond pas pour le moment. Réessayez dans quelques minutes.", "خدمة الطقس غير متاحة حاليًا. أعد المحاولة بعد دقائق.", "Weather is not responding right now. Try again in a few minutes."])} locale={locale} />;
-        const Now = icon(w.weatherCode, !w.isDay); const lo = Math.min(...w.forecast.map(f => f.minTemp)); const span = Math.max(1, Math.max(...w.forecast.map(f => f.maxTemp)) - lo);
+        if (!w) return <div role="status" className="nd-card flex flex-col items-center gap-4 p-10 text-center"><Cloud size={36} className="text-[var(--nd-brand)]" aria-hidden /><p className="font-bold">{t(["La météo ne répond pas pour le moment.", "خدمة الطقس غير متاحة حاليًا.", "Weather is not responding right now."])}</p><button type="button" className="nd-btn nd-btn--m" disabled={q.isFetching} onClick={() => q.refetch()}>{t(q.isFetching ? ["Chargement…", "جارٍ التحميل…", "Loading…"] : ["Réessayer", "إعادة المحاولة", "Try again"])}</button></div>;
+        const Now = icon(w.weatherCode, !w.isDay);
         const uv: T3 = w.uvMax >= 8 ? ["Très fort", "قوي جدًا", "Very high"] : w.uvMax >= 6 ? ["Fort", "قوي", "High"] : w.uvMax >= 3 ? ["Modéré", "متوسط", "Moderate"] : ["Faible", "ضعيف", "Low"]; const sea: T3 | null = w.sea && (w.sea.wave >= 2.5 ? ["Mer forte", "بحر هائج", "Rough sea"] : w.sea.wave >= 1.25 ? ["Mer agitée", "بحر مضطرب", "Moderate sea"] : w.sea.wave >= 0.5 ? ["Mer peu agitée", "بحر قليل الاضطراب", "Slight sea"] : ["Mer calme", "بحر هادئ", "Calm sea"]);
-        const tile = (Icon: LucideIcon, label: T3, value: string, note: string) => <div className="nd-card flex flex-col gap-1 p-4"><span className="flex items-center gap-2 text-[13px] text-[var(--nd-muted)]"><Icon size={16} className="text-[var(--nd-brand)]" aria-hidden />{t(label)}</span><strong className="text-[21px]"><bdi dir="ltr">{value}</bdi></strong><span className="text-[13px] text-[var(--nd-ink-2)]">{note}</span></div>;
+        const stat = (Icon: LucideIcon, label: T3, value: string, note?: string) => <div className="flex items-start gap-3"><Icon size={20} className="mt-0.5 shrink-0 text-white/80" aria-hidden /><div><dt className="text-[13.5px] text-white/80">{t(label)}</dt><dd className="text-[17px] font-bold"><bdi dir="ltr">{value}</bdi></dd>{note && <dd className="text-[12.5px] text-white/80">{note}</dd>}</div></div>;
+        const card = (Icon: LucideIcon, label: T3, value: string, note?: string) => <section className="nd-card flex items-center gap-4 p-5"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nd-brand-soft)] text-[var(--nd-brand)]"><Icon size={24} aria-hidden /></span><div><h2 className="text-[13.5px] text-[var(--nd-muted)]">{t(label)}</h2><p className="text-[21px] font-extrabold leading-tight">{value}</p>{note && <p className="text-[13px] text-[var(--nd-ink-2)]">{note}</p>}</div></section>;
         return (
           <>
-            <section className={`grid items-center gap-8 rounded-2xl p-6 text-white sm:p-9 lg:grid-cols-[1fr_auto] ${w.isDay ? "bg-[linear-gradient(120deg,#0b4a57,#1b7f92)]" : "bg-[linear-gradient(120deg,#0a2a33,#123f4a)]"}`}>
-              <div><p className="text-[14px] font-semibold text-white/80">{t(["En ce moment", "الآن", "Right now"])}</p><div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2"><strong dir="ltr" className="text-[84px] font-extrabold leading-none sm:text-[104px]">{w.temperature}°</strong><div><Now size={48} strokeWidth={1.5} aria-hidden /><p className="mt-1 text-[21px] font-bold">{locale === "ar" ? w.conditionAr : locale === "en" ? w.conditionEn : w.conditionFr}</p><p className="text-[15px] text-white/85">{t(["Ressenti", "المحسوسة", "Feels like"])} <bdi dir="ltr">{w.feelsLike}°</bdi> · <bdi dir="ltr">{w.minTemp}° / {w.maxTemp}°</bdi></p></div></div><p className="mt-5 inline-flex items-center gap-2.5 rounded-xl bg-white/15 px-4 py-3 text-[15px] font-semibold"><Umbrella size={18} className="shrink-0" aria-hidden />{t(advice(w))}</p></div>
-              <SunPath {...{ w, minutes, locale }} />
-            </section>
-            {w.hourly.length > 1 && <Hours w={w} locale={locale} />}
-            <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
-              <section className="nd-card p-5"><h2 className="mb-1 text-[19px] font-bold">{t(["La semaine", "هذا الأسبوع", "This week"])}</h2><ul className="divide-y divide-[var(--nd-line-soft)]">{w.forecast.map((f, i) => { const I = icon(f.code); return <li key={f.date} className="grid grid-cols-[minmax(84px,1fr)_auto_minmax(90px,1.6fr)] items-center gap-3 py-3 sm:grid-cols-[130px_120px_1fr]"><span className={`text-[14.5px] first-letter:uppercase ${i ? "" : "font-bold"}`}>{day(f.date, i, locale)}</span><span className="flex items-center gap-2 text-[13px]"><I size={22} className="shrink-0 text-[var(--nd-brand)]" aria-hidden /><span className="hidden sm:inline">{t(words(f.code))}</span>{f.rain >= 20 && <bdi dir="ltr" className="font-semibold text-[#2d7f90]">{f.rain}%</bdi>}</span><span dir="ltr" className="flex items-center gap-2 text-[14px]"><span className="w-7 text-end text-[var(--nd-muted)]">{f.minTemp}°</span><span aria-hidden className="relative h-2 flex-1 rounded-full bg-[var(--nd-line-soft)]"><span className="absolute inset-y-0 rounded-full bg-[linear-gradient(90deg,#7fb3bd,#e8a15c)]" style={{ left: `${((f.minTemp - lo) / span) * 100}%`, right: `${100 - ((f.maxTemp - lo) / span) * 100}%` }} /></span><strong className="w-7">{f.maxTemp}°</strong></span></li>; })}</ul></section>
-              <div className="grid grid-cols-2 gap-4">
-                {w.sea && sea && <section className="col-span-2 flex items-center gap-4 rounded-2xl bg-[var(--nd-brand-soft)] p-5"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nd-brand)] text-white"><Waves size={24} aria-hidden /></span><div><h2 className="text-[13px] text-[var(--nd-muted)]">{t(["Au large de Ras Jebel", "قبالة رأس الجبل", "Off Ras Jebel"])}</h2><p className="text-[19px] font-extrabold">{t(sea)}</p><p className="text-[14px]">{t(["Vagues", "الأمواج", "Waves"])} <bdi dir="ltr">{w.sea.wave} m</bdi> · {t(["eau", "الماء", "water"])} <bdi dir="ltr">{w.sea.temperature}°</bdi></p></div></section>}
-                <div className="nd-card flex flex-col gap-1 p-4"><span className="flex items-center gap-2 text-[13px] text-[var(--nd-muted)]"><Wind size={16} className="text-[var(--nd-brand)]" aria-hidden />{t(["Vent", "الرياح", "Wind"])}</span><span className="flex items-center justify-between"><strong className="text-[21px]"><bdi dir="ltr">{w.windSpeed} km/h</bdi></strong><Navigation2 size={20} aria-hidden className="text-[var(--nd-promo)]" style={{ transform: `rotate(${w.windDirection + 180}deg)` }} /></span><span className="text-[13px] text-[var(--nd-ink-2)]">{t(COMPASS[Math.round(w.windDirection / 45) % 8])} · {t(["rafales", "هبّات", "gusts"])} <bdi dir="ltr">{w.windGusts}</bdi></span></div>
-                {tile(Droplets, ["Humidité", "الرطوبة", "Humidity"], `${w.humidity}%`, t(w.humidity >= 80 ? ["Air très humide", "هواء رطب جدًا", "Very humid"] : w.humidity >= 50 ? ["Normale", "عادية", "Normal"] : ["Air sec", "هواء جاف", "Dry air"]))}
-                {tile(Sun, ["Indice UV du jour", "مؤشر الأشعة اليوم", "UV index today"], String(w.uvMax), t(uv))}
-                {tile(Gauge, ["Pression", "الضغط", "Pressure"], `${w.pressure} hPa`, t(w.pressure >= 1018 ? ["Haute, temps stable", "مرتفع، طقس مستقر", "High, settled"] : w.pressure >= 1005 ? ["Normale", "عادي", "Normal"] : ["Basse, temps variable", "منخفض، طقس متقلّب", "Low, unsettled"]))}
+            <section className={`rounded-2xl p-6 text-white sm:p-8 ${w.isDay ? "bg-[linear-gradient(120deg,#0b4a57,#1b7f92)]" : "bg-[linear-gradient(120deg,#0a2a33,#123f4a)]"}`}>
+              <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+                <div className="flex items-center gap-5"><Now size={72} strokeWidth={1.4} aria-hidden /><strong dir="ltr" className="text-[76px] font-extrabold leading-none sm:text-[92px]">{w.temperature}°</strong></div>
+                <div className="sm:text-end"><p className="text-[23px] font-bold">{locale === "ar" ? w.conditionAr : locale === "en" ? w.conditionEn : w.conditionFr}</p><p className="text-[15px] text-white/85">{t(["Ressenti", "المحسوسة", "Feels like"])} <bdi dir="ltr">{w.feelsLike}°</bdi> · {t(["min", "الدنيا", "low"])} <bdi dir="ltr">{w.minTemp}°</bdi> · {t(["max", "القصوى", "high"])} <bdi dir="ltr">{w.maxTemp}°</bdi></p></div>
               </div>
+              <p className="mt-5 inline-flex items-center gap-2.5 rounded-xl bg-white/15 px-4 py-2.5 text-[15px] font-semibold"><Umbrella size={18} className="shrink-0" aria-hidden />{t(advice(w))}</p>
+              <dl className="mt-6 grid grid-cols-2 gap-5 border-t border-white/25 pt-5 lg:grid-cols-4">
+                {stat(Wind, ["Vent", "الرياح", "Wind"], `${w.windSpeed} km/h`, `${t(COMPASS[Math.round(w.windDirection / 45) % 8])} · ${t(["rafales", "هبّات", "gusts"])} ${w.windGusts}`)}
+                {stat(Droplets, ["Humidité", "الرطوبة", "Humidity"], `${w.humidity}%`)}
+                {stat(Gauge, ["Pression", "الضغط", "Pressure"], `${w.pressure} hPa`)}
+                {stat(Umbrella, ["Pluie aujourd'hui", "أمطار اليوم", "Rain today"], `${w.forecast[0]?.rain ?? 0}%`)}
+              </dl>
+              <p className="mt-5 flex items-center gap-2 text-[13px] text-white/80"><Clock size={15} aria-hidden />{t(["Mis à jour à", "آخر تحديث", "Updated at"])} <bdi dir="ltr">{new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" }).format(new Date(w.updatedAt))}</bdi></p>
+            </section>
+            <section className="nd-card p-5 sm:p-6"><h2 className="mb-4 text-[19px] font-bold">{t(["Prévisions sur 5 jours", "توقعات 5 أيام", "5-day forecast"])}</h2>
+              <ul className="grid gap-3 sm:grid-cols-5">{w.forecast.slice(1, 6).map(f => { const I = icon(f.code); return (
+                <li key={f.date} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 rounded-2xl border border-[var(--nd-line)] bg-[var(--nd-bg)] px-4 py-3 sm:flex sm:flex-col sm:gap-2 sm:py-5 sm:text-center">
+                  <h3 className="text-[15px] font-bold first-letter:uppercase">{day(f.date, locale)}</h3><I size={36} strokeWidth={1.6} className="text-[var(--nd-brand)]" aria-hidden />
+                  <p dir="ltr" className="text-[17px]"><strong>{f.maxTemp}°</strong> <span className="text-[var(--nd-muted)]">{f.minTemp}°</span></p>
+                  <p className="text-[14px] text-[var(--nd-ink-2)]">{t(words(f.code))}</p><p className="col-start-3 flex items-center gap-1 text-[13.5px] font-semibold text-[var(--nd-brand)]"><Droplets size={14} aria-hidden /><span className="sr-only">{t(["Risque de pluie", "احتمال المطر", "Chance of rain"])}</span><bdi dir="ltr">{f.rain}%</bdi></p>
+                </li>); })}</ul></section>
+            {w.hourly.length > 1 && <Hours w={w} locale={locale} />}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {w.sunrise && card(Sunrise, ["Lever du soleil", "شروق الشمس", "Sunrise"], w.sunrise)}
+              {w.sunset && card(Sunset, ["Coucher du soleil", "غروب الشمس", "Sunset"], w.sunset)}
+              {card(Sun, ["Indice UV du jour", "مؤشر الأشعة اليوم", "UV index today"], t(uv), `${t(["Indice", "المؤشر", "Index"])} : ${w.uvMax}`)}
+              {w.sea && sea && card(Waves, ["Au large de Ras Jebel", "قبالة رأس الجبل", "Off Ras Jebel"], t(sea), `${t(["Vagues", "الأمواج", "Waves"])} ${w.sea.wave} m · ${t(["eau", "الماء", "water"])} ${w.sea.temperature}°`)}
             </div>
-            <Source><span>{t(["Source", "المصدر", "Source"])} : <a href={w.sourceUrl} target="_blank" rel="noreferrer" className="nd-link">Open-Meteo</a> · {t(["mis à jour à", "آخر تحديث", "updated at"])} <bdi dir="ltr">{new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" }).format(new Date(w.updatedAt))}</bdi></span></Source>
+            <Source><span>{t(["Source", "المصدر", "Source"])} : <a href={w.sourceUrl} target="_blank" rel="noreferrer" className="nd-link">Open-Meteo</a></span></Source>
           </>
         );
       }}

@@ -39,7 +39,13 @@ export function parseWeather(json: any, sea: any, now = new Date()): WeatherData
   };
 }
 
-const get = async (url: string) => { const res = await fetch(url, { signal: AbortSignal.timeout(5000) }); if (!res.ok) throw new Error(String(res.status)); return res.json(); };
+const TIMEOUT = 6000;
+const get = async (url: string) => {
+  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+};
+const explain = (error: unknown) => { const e = error as Error & { cause?: { code?: string; message?: string } }; return [e?.message ?? String(error), e?.cause?.code, e?.cause?.message].filter(Boolean).join(" | "); };
 const FRESH = 15 * 60_000; const USABLE = 3 * 3_600_000;
 let last: { data: WeatherData; at: number } | null = null; let retryAt = 0;
 
@@ -50,8 +56,8 @@ export async function getRasJebelWeather(): Promise<WeatherData | null> {
     try {
       const [land, sea] = await Promise.all([get(LAND), get(SEA).catch(() => null)]); const data = parseWeather(land, sea);
       if (data) { last = { data, at: now }; return data; }
-    } catch (error) { console.warn("[Weather] unavailable:", error instanceof Error ? error.message : error); }
-    retryAt = now + 60_000;
+    } catch (error) { console.warn("[Weather] unavailable:", explain(error)); }
+    retryAt = Date.now() + 15_000;
   }
   // Un relevé récent (moins de 3 h) reste utile ; l'heure de mise à jour est affichée.
   return last && now - last.at < USABLE ? last.data : null;
