@@ -20,6 +20,13 @@ export function isPrayerSendDue(prayerTime: string, offsetMinutes: number, now: 
   return hour * 60 + minute === targetMinutes;
 }
 
+const ARABIC: Record<string, string> = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+export function prayerMessage(prayer: string, offsetMinutes: number, locale: string) {
+  if (locale === "ar") return { title: `🕌 صلاة ${ARABIC[prayer] ?? prayer}`, body: offsetMinutes ? `بعد ${offsetMinutes} دقيقة في رأس الجبل.` : "حان وقت الصلاة في رأس الجبل." };
+  if (locale === "en") return { title: `🕌 ${prayer} prayer`, body: offsetMinutes ? `In ${offsetMinutes} minutes in Ras Jebel.` : "It is prayer time in Ras Jebel." };
+  return { title: `🕌 Prière de ${prayer}`, body: offsetMinutes ? `Dans ${offsetMinutes} minutes à Ras Jebel.` : "C'est l'heure de la prière à Ras Jebel." };
+}
+
 const sentKeys = new Set<string>();
 
 export function claimPrayerNotificationKey(key: string) {
@@ -84,12 +91,9 @@ export function startPrayerPushScheduler() {
         if (persistedClaim === null && !claimPrayerNotificationKey(key)) continue;
 
         const payload = JSON.stringify({
-          title: "🕌 Ras Jebel Digital",
-          body: prayer === "Maghrib"
-            ? "C'est l'heure de la prière de Maghrib à Ras Jebel."
-            : `C'est l'heure de la prière de ${prayer} à Ras Jebel.`,
+          ...prayerMessage(prayer, subscription.offsetMinutes, subscription.locale),
           tag: key,
-          url: "/prieres",
+          url: subscription.offsetMinutes ? "/prieres" : `/prieres?adhan=${prayer}`,
         });
         try {
           await webpush.sendNotification(
@@ -107,8 +111,10 @@ export function startPrayerPushScheduler() {
     }
   };
 
-  void run();
-  const timer = setInterval(() => void run(), 60_000);
+  // Une erreur (base ou réseau) ne doit pas arrêter le serveur. Deux passages par minute : aucune minute sautée, l'envoi reste unique.
+  const tick = () => void run().catch(error => console.warn("[Prayer Push] run failed:", error instanceof Error ? error.message : error));
+  tick();
+  const timer = setInterval(tick, 30_000);
   timer.unref();
   return timer;
 }

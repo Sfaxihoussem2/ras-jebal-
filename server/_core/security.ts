@@ -46,7 +46,7 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
   const isDevelopment = process.env.NODE_ENV !== "production";
   const scriptSources = isDevelopment ? "'self' 'unsafe-inline' https:" : "'self' https:";
   const connectSources = isDevelopment ? "'self' ws: wss: https:" : "'self' https:";
-  res.setHeader("Content-Security-Policy", `default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; script-src ${scriptSources}; connect-src ${connectSources}; form-action 'self' https:`);
+  res.setHeader("Content-Security-Policy", `default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; script-src ${scriptSources}; connect-src ${connectSources}; form-action 'self' https:`);
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-Content-Type-Options", "nosniff");

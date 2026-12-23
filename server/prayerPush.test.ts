@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
+import { prayerDue } from "../client/src/lib/prayerPrefs";
 import { describe, expect, it } from "vitest";
 import {
   claimPrayerNotificationKey,
   isPrayerSendDue,
+  prayerMessage,
   prayerNotificationKey,
   shouldRemoveExpiredSubscription,
 } from "./prayerPush";
@@ -40,6 +42,21 @@ describe("prayer PWA assets", () => {
 
     it("does not mark a wrong minute as due", () => {
       expect(isPrayerSendDue("18:40", 10, new Date("2026-12-12T18:31:00+01:00"), "Africa/Tunis")).toBe(false);
+    });
+
+    it("announces the delay instead of the prayer when the reminder is early", () => {
+      expect(prayerMessage("Asr", 10, "fr").body).toContain("10 minutes");
+      expect(prayerMessage("Asr", 0, "fr").body).toContain("C'est l'heure");
+      expect(prayerMessage("Asr", 0, "ar").title).toContain("العصر");
+    });
+
+    it("plays the adhan at prayer time, for chosen prayers only", () => {
+      const timings = { Fajr: "05:57", Sunrise: "07:30", Dhuhr: "12:19", Asr: "14:51", Maghrib: "17:08", Isha: "18:36" };
+      expect(prayerDue(timings, 17 * 60 + 7, ["Maghrib"])).toBeNull();
+      expect(prayerDue(timings, 17 * 60 + 8, ["Maghrib"])).toBe("Maghrib");
+      expect(prayerDue(timings, 17 * 60 + 10, ["Maghrib"])).toBe("Maghrib");
+      expect(prayerDue(timings, 17 * 60 + 11, ["Maghrib"])).toBeNull();
+      expect(prayerDue(timings, 17 * 60 + 8, ["Isha"])).toBeNull();
     });
 
     it("claims a notification key only once", () => {

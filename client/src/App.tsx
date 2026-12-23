@@ -24,6 +24,7 @@ import { PartnerSpace } from "./nd/delivery/Partner";
 import { NdPublicServices } from "./nd/guide/CityServices";
 import { NdPharmacies } from "./nd/guide/Pharmacies";
 import { NdPrayers } from "./nd/guide/Prayers";
+import { Adhan } from "./nd/guide/Adhan";
 import { NdWeather } from "./nd/guide/Weather";
 import { NdGuide, NdNews, NdUsefulNumbers } from "./nd/guide/Guide";
 import { AlertsPage, DriverPage, LiveMapPage, LouagesPage, TaxiPage } from "./pages/transport/Transport";
@@ -236,6 +237,6 @@ function Router() {
 
 function App() {
   useEffect(() => { const locale = localStorage.getItem("rj-locale") || "ar"; document.documentElement.lang = locale; document.documentElement.dir = locale === "ar" ? "rtl" : "ltr"; }, []);
-  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><CartProvider><Toaster/><Router/></CartProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><CartProvider><Toaster/><Router/><Adhan/></CartProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
 export default App;

@@ -20,6 +20,7 @@
 .nd-btn--outline { background: var(--nd-white); color: var(--nd-brand); }
 .nd-btn--outline:hover:not(:disabled) { background: var(--nd-brand-soft); color: var(--nd-brand); }
 .nd-btn--soft { background: var(--nd-brand-soft); border-color: var(--nd-brand-soft); color: var(--nd-brand); }
+.nd-btn--soft:hover:not(:disabled) { background: #cfe5e9; border-color: #cfe5e9; }
 .nd-btn:disabled { opacity: .55; cursor: not-allowed; }
 .nd-label { font-size: 14px; font-weight: 600; color: var(--nd-ink); }
 .nd-input { width: 100%; height: 48px; padding-inline: 14px; border: 1.5px solid var(--nd-field); border-radius: 10px; background: var(--nd-white); color: var(--nd-ink); font-size: 15px; outline: none; }
