@@ -15,8 +15,8 @@ export function describeWeather(code: number): { icon: WeatherIcon; fr: string; 
   if (code <= 2) return { icon: "cloud-sun", fr: "Partiellement nuageux", ar: "غائم جزئياً", en: "Partly cloudy" };
   if (code === 3) return { icon: "cloud", fr: "Couvert", ar: "غائم", en: "Overcast" };
   if (code <= 48) return { icon: "cloud", fr: "Brume ou brouillard", ar: "ضباب", en: "Mist or fog" };
-  if (code <= 82) return { icon: "rain", fr: "Pluie", ar: "أمطار", en: "Rain" };
-  if (code < 95) return { icon: "rain", fr: "Neige ou grésil", ar: "ثلوج", en: "Snow" };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: "rain", fr: "Neige", ar: "ثلوج", en: "Snow" };
+  if (code < 95) return { icon: "rain", fr: "Pluie", ar: "أمطار", en: "Rain" };
   return { icon: "storm", fr: "Orages", ar: "عواصف رعدية", en: "Thunderstorms" };
 }
 

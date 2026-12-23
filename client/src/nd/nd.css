@@ -41,3 +41,23 @@
 .nd-nav-item { display: flex; height: 40px; align-items: center; gap: 6px; padding-inline: 16px; border-radius: 8px; font-size: 16px; font-weight: 600; color: var(--nd-ink); white-space: nowrap; }
 .nd-nav-item:hover, .nd-nav-item[aria-current="page"] { background: var(--nd-brand-soft); color: var(--nd-brand); }
 }
+
+/* Ciel animé de la météo. Immobile si la personne a demandé moins d'animations. */
+.nd-sky-cloud { animation: nd-sky-drift 30s ease-in-out infinite alternate; }
+.nd-sky-sun { box-shadow: 0 0 0 14px rgb(255 201 31 / .18), 0 0 70px 20px rgb(255 201 31 / .35); animation: nd-sky-glow 5s ease-in-out infinite alternate; }
+.nd-sky-star { opacity: .8; animation: nd-sky-twinkle 4s ease-in-out infinite alternate; }
+.nd-sky-rain { top: 0; translate: 0 -60px; animation: nd-sky-fall 1s linear infinite; }
+.nd-sky-flash { opacity: 0; animation: nd-sky-flash 9s linear infinite; }
+.nd-sky-bolt { opacity: 0; animation: nd-sky-bolt 9s linear infinite; }
+.nd-sky-wave { animation: nd-sky-wave 12s linear infinite; }
+@keyframes nd-sky-drift { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+@keyframes nd-sky-glow { to { box-shadow: 0 0 0 22px rgb(255 201 31 / .12), 0 0 90px 30px rgb(255 201 31 / .4); } }
+@keyframes nd-sky-twinkle { to { opacity: .25; } }
+@keyframes nd-sky-fall { to { translate: -40px 460px; } }
+@keyframes nd-sky-flash { 0%, 90%, 100% { opacity: 0; } 92% { opacity: .22; } }
+@keyframes nd-sky-bolt { 0%, 90%, 100% { opacity: 0; } 92%, 95% { opacity: 1; } }
+@keyframes nd-sky-wave { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  [class*="nd-sky-"] { animation: none !important; }
+  .nd-sky-rain { translate: 0 0; top: var(--nd-rest); }
+}
