@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ArrowLeft, BookOpen, Building, ChevronDown, CloudSun, Compass, Gift, Moon, ShoppingBag, Store, Tag, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bike, BookOpen, Building, ChevronDown, CloudSun, Compass, Gift, Moon, ShoppingBag, Store, Tag, Wrench, type LucideIcon } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getNextPrayer } from "@/lib/prayerTimes";
 import { useSiteSettings } from "@/lib/siteSettings";
@@ -20,6 +20,10 @@ export const SECTIONS: Section[] = [
     { title: ["Maison et électronique", "البيت والإلكترونيات", "Home and electronics"], all: HOME, links: [[find("mobilier"), ["Meubles et déco", "الأثاث والديكور", "Furniture and decor"]], [find("électroménager"), ["Électroménager", "الأجهزة المنزلية", "Appliances"]], [find("téléphon"), ["Téléphones", "الهواتف", "Phones"]], [find("quincaillerie"), ["Quincaillerie", "مواد البناء والعقاقير", "Hardware"]]] },
     { title: ["Quotidien et local", "اليومي والمحلي", "Everyday and local"], all: cat("alimentation-et-commerces-alimentaires-1"), links: [[find("épicerie"), ["Épiceries", "المواد الغذائية", "Groceries"]], [find("supérette"), ["Supérettes", "السوبيرات", "Minimarkets"]], [find("boulangerie"), ["Boulangeries", "المخابز", "Bakeries"]], [find("bureautique"), ["Bureautique", "اللوازم المكتبية", "Office supplies"]]] },
     { title: ["Tout parcourir", "تصفّح الكل", "Browse all"], all: "/a-proximite", links: [["/commerces", ["Tous les commerces", "جميع المحلات التجارية", "All businesses"]], ["/marketplace", ["Tous les produits", "جميع المنتجات", "All products"]], ["/commerces?vue=carte", ["Commerces sur la carte", "المحلات على الخريطة", "Businesses on the map"]]] },
+  ] },
+  { href: "/livraison", label: ["Livraison", "التوصيل", "Delivery"], icon: Bike, columns: [
+    { title: ["Commander", "اطلب", "Order"], all: "/livraison", links: [["/livraison", ["Restaurants et pâtisseries", "مطاعم ومرطبات", "Restaurants and pastry shops"]], ["/livraison/commandes", ["Mes livraisons", "طلبات التوصيل", "My deliveries"]]] },
+    { title: ["Travailler avec nous", "اعمل معنا", "Work with us"], all: "/livraison/inscription", links: [["/livraison/livreur", ["Espace livreur", "فضاء الموصّل", "Courier space"]], ["/livraison/etablissement", ["Espace établissement", "فضاء المحل", "Business space"]]] },
   ] },
   { href: "/offres", label: ["Offres", "العروض", "Offers"], icon: Tag, tile: "offers", columns: [
     { title: ["Par période", "حسب الفترة", "By period"], all: "/offres", links: [["/offres", ["Toutes les offres", "جميع العروض", "All offers"]], ["/offres?tri=remise", ["Plus fortes réductions", "أكبر التخفيضات", "Biggest discounts"]]] },
@@ -81,10 +85,10 @@ export function DesktopMenu({ locale }: { locale: Locale }) {
   return (
     <div ref={root} className="hidden lg:block" onMouseLeave={() => later(null, 220)} onMouseEnter={() => clearTimeout(timer.current)} onBlur={e => { if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) setOpen(null); }}
       onKeyDown={e => { if (e.key === "Escape" && open) { const back = root.current?.querySelector<HTMLElement>(`[data-section="${open}"]`); setOpen(null); back?.focus(); } }} onClick={e => { if ((e.target as Element).closest("a")) { clearTimeout(timer.current); setOpen(null); } }}>
-      <ul className="nd-container flex h-14 items-center gap-1">{sections.map(s => { const on = open === s.href; const here = location === s.href || location.startsWith(`${s.href}/`); return (
+      <ul className="nd-container flex h-14 items-center gap-0.5 xl:gap-1">{sections.map(s => { const on = open === s.href; const here = location === s.href || location.startsWith(`${s.href}/`); return (
         <li key={s.href} className={`relative flex h-14 items-center ${on ? "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-[var(--nd-brand)]" : ""}`} onMouseEnter={() => later(s.columns.length ? s.href : null, open ? 60 : 140)}>
-          <span className={`flex h-10 items-center rounded-lg ${on || here ? "bg-[var(--nd-brand-soft)] text-[var(--nd-brand)]" : "hover:bg-[var(--nd-brand-soft)] hover:text-[var(--nd-brand)]"}`}><Link href={s.href} aria-current={here ? "page" : undefined} className={`flex h-10 items-center text-[16px] font-semibold ${s.columns.length ? "pe-1 ps-3.5" : "px-3.5"}`}>{tr(s.label, locale)}</Link>
-            {s.columns.length > 0 && <button type="button" data-section={s.href} aria-expanded={on} aria-controls="nd-mega" aria-label={tr([`Sous-menu ${s.label[0]}`, `قائمة ${s.label[1]}`, `${s.label[2]} submenu`], locale)} onClick={() => { clearTimeout(timer.current); setOpen(on ? null : s.href); }} className="grid h-10 w-8 place-items-center pe-1.5"><ChevronDown size={16} aria-hidden className={`transition-transform motion-reduce:transition-none ${on ? "rotate-180" : ""}`} /></button>}</span>
+          <span className={`flex h-10 items-center rounded-lg ${on || here ? "bg-[var(--nd-brand-soft)] text-[var(--nd-brand)]" : "hover:bg-[var(--nd-brand-soft)] hover:text-[var(--nd-brand)]"}`}><Link href={s.href} aria-current={here ? "page" : undefined} className={`flex h-10 items-center whitespace-nowrap text-[14.5px] font-semibold xl:text-[16px] ${s.columns.length ? "pe-0.5 ps-2 xl:pe-1 xl:ps-3.5" : "px-2 xl:px-3.5"}`}>{tr(s.label, locale)}</Link>
+            {s.columns.length > 0 && <button type="button" data-section={s.href} aria-expanded={on} aria-controls="nd-mega" aria-label={tr([`Sous-menu ${s.label[0]}`, `قائمة ${s.label[1]}`, `${s.label[2]} submenu`], locale)} onClick={() => { clearTimeout(timer.current); setOpen(on ? null : s.href); }} className="grid h-10 w-6 place-items-center pe-1 xl:w-8 xl:pe-1.5"><ChevronDown size={16} aria-hidden className={`transition-transform motion-reduce:transition-none ${on ? "rotate-180" : ""}`} /></button>}</span>
         </li>); })}</ul>
       {section && <><div aria-hidden className="absolute inset-x-0 top-full z-30 h-screen bg-black/35" onMouseEnter={() => later(null, 80)} onClick={() => setOpen(null)} />
         <div id="nd-mega" role="group" aria-label={tr(section.label, locale)} className="absolute inset-x-0 top-full z-40 border-t border-[var(--nd-line)] bg-white shadow-[0_8px_24px_#00000014]"><div className="nd-container flex items-start justify-between gap-8 pb-9 pt-8">

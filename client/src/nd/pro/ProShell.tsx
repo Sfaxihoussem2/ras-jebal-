@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BarChart3, Bell, CalendarDays, ChevronDown, FilePlus2, Inbox, LayoutGrid, Lock, Menu, Scissors, ShoppingBag, Store, Tag, User, Users, X, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Bike, CalendarDays, ChevronDown, FilePlus2, Inbox, LayoutGrid, Lock, Menu, Scissors, ShoppingBag, Store, Tag, User, Users, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocale } from "@/components/marketplace";
 import { useBusinessName } from "@/lib/businessName";
@@ -20,6 +20,7 @@ const NAV: [string, LucideIcon, T3][] = [
   ["/pro", LayoutGrid, ["Tableau de bord", "لوحة التحكم", "Dashboard"]],
   ["/pro/fiche", Store, ["Ma page", "صفحتي", "My page"]],
   ["/pro/menu", ShoppingBag, ["Produits et carte", "المنتجات والقائمة", "Products & menu"]],
+  ["/livraison/etablissement", Bike, ["Livraison", "التوصيل", "Delivery"]],
   ["/pro/offres", Tag, ["Offres", "العروض", "Offers"]],
   ["/pro/statistiques", BarChart3, ["Statistiques", "الإحصائيات", "Statistics"]],
   ["/pro/demandes", Inbox, ["Demandes reçues", "الطلبات", "Requests"]],

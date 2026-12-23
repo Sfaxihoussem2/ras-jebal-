@@ -17,6 +17,10 @@ import { NdEvents as EventsPage } from "./nd/verticals/Events";
 import { NdProperties, NdPropertyAdd, NdPropertyDetail } from "./nd/verticals/RealEstate";
 import { NdDiscover, NdPlaceDetail, NdPlaces } from "./nd/verticals/Tourism";
 import { NdBuses } from "./nd/guide/Buses";
+import { AdminDelivery } from "./nd/delivery/AdminDelivery";
+import { CourierSpace } from "./nd/delivery/Courier";
+import { DeliveryCart, DeliveryHome, DeliveryJoin, DeliveryOrders, DeliveryStore, DeliveryTrack } from "./nd/delivery/Customer";
+import { PartnerSpace } from "./nd/delivery/Partner";
 import { NdPublicServices } from "./nd/guide/CityServices";
 import { NdPharmacies } from "./nd/guide/Pharmacies";
 import { NdPrayers } from "./nd/guide/Prayers";
@@ -84,6 +88,15 @@ function Router() {
         <Route path="/commerces/:slug" component={NdBusinessDetail} />
         <Route path="/marketplace" component={NdProducts} />
         <Route path="/panier" component={NdCart} />
+        <Route path="/livraison" component={DeliveryHome} />
+        <Route path="/livraison/inscription" component={DeliveryJoin} />
+        <Route path="/livraison/panier" component={DeliveryCart} />
+        <Route path="/livraison/commandes" component={DeliveryOrders} />
+        <Route path="/livraison/suivi/:reference" component={DeliveryTrack} />
+        <Route path="/livraison/livreur" component={CourierSpace} />
+        <Route path="/livraison/etablissement" component={PartnerSpace} />
+        <Route path="/livraison/:slug" component={DeliveryStore} />
+        <Route path="/admin/livraison" component={AdminDelivery} />
         <Route path="/commandes/:reference" component={NdOrders} />
         <Route path="/commandes" component={NdOrders} />
         <Route path="/compte/reservations" component={NdReservations} />

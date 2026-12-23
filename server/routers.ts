@@ -89,6 +89,7 @@ import { announceOrder, listOrders, setOrderStatus } from "./orderAdmin";
 import { ORDER_STATUSES } from "../shared/orders";
 import { moderateProperty, openPropertyReports, pendingProperties, resolvePropertyReport, withdrawProperty } from "./propertyModeration";
 import { salonRouter } from "./salonRouter";
+import { deliveryRouter } from "./deliveryRouter";
 import { ROLES } from "@shared/const";
 import { TRPCError } from "@trpc/server";
 
@@ -441,6 +442,7 @@ export const appRouter = router({
     pending: moderatorProcedure.query(() => community.pendingReviews()),
     moderate: moderatorProcedure.input(z.object({ id: z.number().int().positive(), action: z.enum(["approved", "rejected"]) })).mutation(({ input }) => community.moderateReview(input.id, input.action)),
   }),
+  delivery: deliveryRouter,
   admin: adminRouter,
   users: router({
     list: adminProcedure.input(z.object({ q: searchText, role: z.enum(ROLES).optional() }).merge(pageInput)).query(({ input }) => roles.listUsers(input)),

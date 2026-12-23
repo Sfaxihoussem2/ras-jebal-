@@ -780,3 +780,114 @@ export const salonSlides = mysqlTable("salon_slides", {
   active: int("active").default(1).notNull(),
   position: int("position").default(0).notNull(),
 }, table => ({ byEntry: index("salon_slides_entry").on(table.entryId) }));
+
+// ---------------------------------------------------------------------------
+// Livraison de repas : une commande peut réunir plusieurs établissements, un seul livreur les collecte.
+// ---------------------------------------------------------------------------
+
+export const deliveryStores = mysqlTable("delivery_stores", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 160 }).notNull().unique(),
+  businessId: int("businessId"), // fiche de l'annuaire : ses gérants gèrent aussi la livraison
+  ownerId: int("ownerId"), // compte qui a demandé l'inscription
+  name: varchar("name", { length: 160 }).notNull(),
+  kind: mysqlEnum("kind", ["restaurant", "patisserie"]).default("restaurant").notNull(),
+  tagline: varchar("tagline", { length: 200 }),
+  cover: varchar("cover", { length: 500 }),
+  phone: varchar("phone", { length: 80 }),
+  address: varchar("address", { length: 500 }),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  prepMin: int("prepMin").default(20).notNull(),
+  prepMax: int("prepMax").default(35).notNull(),
+  hours: text("hours").notNull(), // JSON WeekHours
+  options: text("options").notNull(), // JSON OptionGroup[]
+  accepting: int("accepting").default(1).notNull(), // pause décidée par l'établissement
+  status: mysqlEnum("status", ["pending", "approved", "suspended"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const deliveryItems = mysqlTable("delivery_items", {
+  id: int("id").autoincrement().primaryKey(),
+  storeId: int("storeId").notNull(),
+  section: varchar("section", { length: 80 }).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  ingredients: text("ingredients").notNull(), // JSON string[] : le client peut les retirer
+  price: decimal("price", { precision: 10, scale: 3 }).notNull(),
+  image: varchar("image", { length: 500 }),
+  imageCredit: varchar("imageCredit", { length: 400 }),
+  popular: int("popular").default(0).notNull(),
+  available: int("available").default(1).notNull(),
+  position: int("position").default(0).notNull(),
+}, table => ({ byStore: index("delivery_items_store").on(table.storeId) }));
+
+export const deliveryCouriers = mysqlTable("delivery_couriers", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().unique(),
+  name: varchar("name", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  vehicle: mysqlEnum("vehicle", ["scooter", "bike", "car"]).default("scooter").notNull(),
+  plate: varchar("plate", { length: 40 }),
+  status: mysqlEnum("status", ["pending", "approved", "suspended"]).default("pending").notNull(),
+  online: int("online").default(0).notNull(),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  locationUpdatedAt: timestamp("locationUpdatedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const deliveryAddresses = mysqlTable("delivery_addresses", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  kind: mysqlEnum("kind", ["home", "apartment", "work", "other"]).default("home").notNull(),
+  address: varchar("address", { length: 300 }).notNull(),
+  details: varchar("details", { length: 500 }),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }).notNull(),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ byUser: index("delivery_addresses_user").on(table.userId) }));
+
+export const deliveryOrders = mysqlTable("delivery_orders", {
+  id: int("id").autoincrement().primaryKey(),
+  reference: varchar("reference", { length: 40 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  courierId: int("courierId"),
+  customerName: varchar("customerName", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 80 }).notNull(),
+  address: varchar("address", { length: 300 }).notNull(),
+  addressDetails: varchar("addressDetails", { length: 500 }),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }).notNull(),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }).notNull(),
+  status: mysqlEnum("status", ["placed", "assigned", "delivering", "delivered", "cancelled"]).default("placed").notNull(),
+  subtotal: decimal("subtotal", { precision: 12, scale: 3 }).notNull(),
+  deliveryFee: decimal("deliveryFee", { precision: 12, scale: 3 }).notNull(),
+  total: decimal("total", { precision: 12, scale: 3 }).notNull(), // payé en espèces au livreur
+  cancelReason: varchar("cancelReason", { length: 300 }),
+  rating: int("rating"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  assignedAt: timestamp("assignedAt"),
+  deliveredAt: timestamp("deliveredAt"),
+}, table => ({ byUser: index("delivery_orders_user").on(table.userId), byStatus: index("delivery_orders_status").on(table.status), byCourier: index("delivery_orders_courier").on(table.courierId) }));
+
+/** Part d'une commande préparée par un établissement. */
+export const deliveryParts = mysqlTable("delivery_parts", {
+  id: int("id").autoincrement().primaryKey(),
+  orderId: int("orderId").notNull(),
+  storeId: int("storeId").notNull(),
+  status: mysqlEnum("status", ["new", "accepted", "ready", "collected", "rejected"]).default("new").notNull(),
+  subtotal: decimal("subtotal", { precision: 12, scale: 3 }).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ onePerStore: uniqueIndex("delivery_parts_order_store").on(table.orderId, table.storeId), byStore: index("delivery_parts_store").on(table.storeId, table.status) }));
+
+export const deliveryLines = mysqlTable("delivery_lines", {
+  id: int("id").autoincrement().primaryKey(),
+  partId: int("partId").notNull(),
+  itemId: int("itemId").notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  image: varchar("image", { length: 500 }),
+  quantity: int("quantity").notNull(),
+  unitPrice: decimal("unitPrice", { precision: 10, scale: 3 }).notNull(), // suppléments compris
+  extras: text("extras").notNull(), // JSON OptionChoice[]
+  removed: text("removed").notNull(), // JSON string[]
+  note: varchar("note", { length: 300 }),
+}, table => ({ byPart: index("delivery_lines_part").on(table.partId) }));

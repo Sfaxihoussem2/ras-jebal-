@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BarChart3, Bell, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Eye, LayoutGrid, Lock, MapPin, Package, Settings, ShieldCheck, Tag, Flag, Info, LayoutDashboard, Megaphone, MessageSquare, Newspaper, Search, ShoppingBag, Store, Truck, Type, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Bike, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Eye, LayoutGrid, Lock, MapPin, Package, Settings, ShieldCheck, Tag, Flag, Info, LayoutDashboard, Megaphone, MessageSquare, Newspaper, Search, ShoppingBag, Store, Truck, Type, Users, type LucideIcon } from "lucide-react";
 import { ROLE_LABELS, type Role } from "@shared/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocale } from "@/components/marketplace";
@@ -24,6 +24,7 @@ export function AdminShell({ children, title, intro, action }: { children: (loca
     ["/admin/signalements", Flag, ["Signalements", "البلاغات", "Reports"], undefined, t?.reports],
     ["/admin/demandes", MessageSquare, ["Demandes", "الطلبات", "Requests"], undefined, t?.requests],
     ["/admin/commandes", ShoppingBag, ["Commandes", "طلبات الشراء", "Orders"], "admin", t?.orders],
+    ["/admin/livraison", Bike, ["Livraison", "التوصيل", "Delivery"], "admin"],
     ["/admin/commercants", ClipboardCheck, ["Inscriptions et commerçants", "طلبات التسجيل", "Sign-ups & merchants"], "admin", t?.registrations],
     ["/admin/utilisateurs", Users, ["Utilisateurs", "المستخدمون", "Users"], "admin"],
     ["/admin/professionnels", Store, ["Professionnels", "المهنيون", "Businesses"], "admin"],
