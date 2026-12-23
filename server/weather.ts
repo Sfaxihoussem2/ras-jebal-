@@ -46,7 +46,7 @@ const get = async (url: string) => {
   return res.json();
 };
 const explain = (error: unknown) => { const e = error as Error & { cause?: { code?: string; message?: string } }; return [e?.message ?? String(error), e?.cause?.code, e?.cause?.message].filter(Boolean).join(" | "); };
-const FRESH = 15 * 60_000; const USABLE = 3 * 3_600_000;
+const FRESH = 5 * 60_000; const USABLE = 3 * 3_600_000;
 let last: { data: WeatherData; at: number } | null = null; let retryAt = 0;
 
 export async function getRasJebelWeather(): Promise<WeatherData | null> {

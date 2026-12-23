@@ -6,7 +6,8 @@ import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { Skeleton } from "../listing";
 import { Page, Source, toMinutes, tunisMinutes, useNow } from "./Guide";
-import { Sky, isSnow, weatherTint } from "./Sky";
+import { Sky, isSnow, skyKind, weatherTint } from "./Sky";
+import { skyTime } from "./skyTime";
 
 /* Météo : ciel animé, 5 jours, courbe des 12 prochaines heures, soleil, UV et mer. */
 type W = NonNullable<inferRouterOutputs<AppRouter>["catalog"]["weather"]>;
@@ -16,12 +17,13 @@ const COMPASS: T3[] = [["Nord", "شمالية", "North"], ["Nord-est", "شمال
 const day = (date: string, l: Locale) => new Intl.DateTimeFormat(l === "ar" ? "ar-TN" : l === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
 /** Un seul conseil, le plus utile pour les prochaines heures. */
-function advice(w: W): T3 {
+function advice(w: W, isDay: boolean): T3 {
   const soon = w.hourly.slice(0, 12); const wet = soon.find(h => h.rain >= 50);
   if (soon.some(h => h.code >= 95)) return ["Risque d'orage dans les prochaines heures : restez à l'abri.", "احتمال عواصف رعدية في الساعات القادمة: ابقَ في مكان آمن.", "Storms possible in the next hours: stay under cover."];
+  if (skyKind(w.weatherCode) === "rain") return ["Il pleut en ce moment : prenez un parapluie.", "المطر يهطل الآن: خذ مظلّتك.", "It is raining now: take an umbrella."];
   if (wet) return [`Pluie probable vers ${wet.time} : prenez un parapluie.`, `أمطار محتملة حوالي ${wet.time}: خذ مظلّتك.`, `Rain likely around ${wet.time}: take an umbrella.`];
   if (w.windGusts >= 50) return [`Rafales jusqu'à ${w.windGusts} km/h : prudence au bord de la mer.`, `هبّات رياح تصل إلى ${w.windGusts} كم/س: احذر قرب البحر.`, `Gusts up to ${w.windGusts} km/h: take care by the sea.`];
-  if (w.isDay && w.uvMax >= 6) return ["Soleil fort : protégez-vous entre 11 h et 16 h.", "شمس قوية: احمِ نفسك بين 11 و16.", "Strong sun: protect yourself between 11:00 and 16:00."];
+  if (isDay && w.uvMax >= 6) return ["Soleil fort : protégez-vous entre 11 h et 16 h.", "شمس قوية: احمِ نفسك بين 11 و16.", "Strong sun: protect yourself between 11:00 and 16:00."];
   if (w.feelsLike <= 8) return ["Il fait froid : couvrez-vous bien.", "الطقس بارد: ارتدِ ملابس دافئة.", "It is cold: wrap up."];
   return ["Pas de pluie prévue dans les prochaines heures.", "لا أمطار متوقّعة في الساعات القادمة.", "No rain expected in the next few hours."];
 }
@@ -43,22 +45,23 @@ function Hours({ w, locale }: { w: W; locale: Locale }) {
 }
 
 export function NdWeather() {
-  // Sans réponse, on réessaie tout seul toutes les 20 secondes.
-  const q = trpc.catalog.weather.useQuery(undefined, { staleTime: 900_000, refetchInterval: query => (query.state.data ? 900_000 : 20_000) });
-  const minutes = tunisMinutes(useNow(60_000));
+  // Relevé redemandé toutes les 3 minutes et au retour sur l'onglet ; sans réponse, toutes les 20 secondes.
+  const q = trpc.catalog.weather.useQuery(undefined, { staleTime: 60_000, refetchOnWindowFocus: true, refetchInterval: query => (query.state.data ? 180_000 : 20_000) });
+  const minutes = tunisMinutes(useNow(10_000));
   return (
     <Page here={["Météo", "الطقس", "Weather"]} title={["Météo à Ras Jebel", "الطقس في رأس الجبل", "Weather in Ras Jebel"]} intro={["Le temps qu'il fait et les prévisions pour organiser votre journée.", "حالة الطقس والتوقعات لتنظيم يومك.", "Current conditions and forecast to plan your day."]}>
       {locale => {
         const t = (x: T3) => tr(x, locale); const w = q.data; if (q.isLoading) return <Skeleton h="h-96" />;
         if (!w) return <div role="status" className="nd-card flex flex-col items-center gap-4 p-10 text-center"><Cloud size={36} className="text-[var(--nd-brand)]" aria-hidden /><p className="font-bold">{t(["La météo ne répond pas pour le moment.", "خدمة الطقس غير متاحة حاليًا.", "Weather is not responding right now."])}</p><button type="button" className="nd-btn nd-btn--m" disabled={q.isFetching} onClick={() => q.refetch()}>{t(q.isFetching ? ["Chargement…", "جارٍ التحميل…", "Loading…"] : ["Réessayer", "إعادة المحاولة", "Try again"])}</button></div>;
         const rise = toMinutes(w.sunrise || "06:30"); const set = toMinutes(w.sunset || "18:30");
-        const progress = w.isDay ? (minutes - rise) / (set - rise) : ((minutes - set + 1440) % 1440) / (1440 - set + rise);
+        const time = skyTime(minutes, rise, set); const clock = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+        const wind = -Math.sin((w.windDirection * Math.PI) / 180) * w.windSpeed;
         const uv: T3 = w.uvMax >= 8 ? ["Très fort", "قوي جدًا", "Very high"] : w.uvMax >= 6 ? ["Fort", "قوي", "High"] : w.uvMax >= 3 ? ["Modéré", "متوسط", "Moderate"] : ["Faible", "ضعيف", "Low"]; const sea: T3 | null = w.sea && (w.sea.wave >= 2.5 ? ["Mer forte", "بحر هائج", "Rough sea"] : w.sea.wave >= 1.25 ? ["Mer agitée", "بحر مضطرب", "Moderate sea"] : w.sea.wave >= 0.5 ? ["Mer peu agitée", "بحر قليل الاضطراب", "Slight sea"] : ["Mer calme", "بحر هادئ", "Calm sea"]);
         const stat = (Icon: LucideIcon, label: T3, value: string, note?: string) => <div className="flex items-start gap-3"><Icon size={20} className="mt-0.5 shrink-0 text-white/80" aria-hidden /><div><dt className="text-[13.5px] text-white/80">{t(label)}</dt><dd className="text-[17px] font-bold"><bdi dir="ltr">{value}</bdi></dd>{note && <dd className="text-[12.5px] text-white/80">{note}</dd>}</div></div>;
         const card = (Icon: LucideIcon, color: string, soft: string, label: T3, value: string, note?: string) => <section className="nd-card flex items-center gap-4 p-5" style={{ borderColor: `${color}40` }}><span className="grid size-12 shrink-0 place-items-center rounded-full" style={{ background: soft, color }}><Icon size={26} aria-hidden /></span><div><h2 className="text-[13.5px] text-[var(--nd-muted)]">{t(label)}</h2><p className="text-[21px] font-extrabold leading-tight">{value}</p>{note && <p className="text-[13px] text-[var(--nd-ink-2)]">{note}</p>}</div></section>;
         return (
           <>
-            <Sky code={w.weatherCode} day={w.isDay} progress={progress} wave={w.sea?.wave ?? 0.5} footer={<>
+            <Sky code={w.weatherCode} time={time} wind={wind} wave={w.sea?.wave ?? 0.5} footer={<>
               <dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">
                 {stat(Wind, ["Vent", "الرياح", "Wind"], `${w.windSpeed} km/h`, `${t(COMPASS[Math.round(w.windDirection / 45) % 8])} · ${t(["rafales", "هبّات", "gusts"])} ${w.windGusts}`)}
                 {stat(Droplets, ["Humidité", "الرطوبة", "Humidity"], `${w.humidity}%`)}
@@ -67,11 +70,11 @@ export function NdWeather() {
               </dl>
               <p className="mt-5 flex items-center gap-2 text-[13px] text-white/80"><Clock size={15} aria-hidden />{t(["Mis à jour à", "آخر تحديث", "Updated at"])} <bdi dir="ltr">{new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" }).format(new Date(w.updatedAt))}</bdi></p>
             </>}>
-              <p className="text-[14px] font-semibold text-white/90">{t(["En ce moment", "الآن", "Right now"])}</p>
+              <p className="text-[14px] font-semibold text-white/90">{t(["En ce moment", "الآن", "Right now"])} · {t(time.name)} · <bdi dir="ltr">{clock}</bdi></p>
               <strong dir="ltr" className="mt-1 block w-fit text-[88px] font-extrabold leading-none sm:text-[120px]">{w.temperature}°</strong>
               <p className="mt-3 text-[26px] font-bold leading-tight">{locale === "ar" ? w.conditionAr : locale === "en" ? w.conditionEn : w.conditionFr}</p>
               <p className="mt-1 text-[15px]">{t(["Ressenti", "المحسوسة", "Feels like"])} <bdi dir="ltr">{w.feelsLike}°</bdi> · {t(["min", "الدنيا", "low"])} <bdi dir="ltr">{w.minTemp}°</bdi> · {t(["max", "القصوى", "high"])} <bdi dir="ltr">{w.maxTemp}°</bdi></p>
-              <p className="mt-5 inline-flex items-center gap-2.5 rounded-xl bg-[#0b3f9c]/60 px-4 py-2.5 text-[15px] font-semibold"><Umbrella size={18} className="shrink-0" aria-hidden />{t(advice(w))}</p>
+              <p className="mt-5 inline-flex items-center gap-2.5 rounded-xl bg-[#0b3f9c]/60 px-4 py-2.5 text-[15px] font-semibold"><Umbrella size={18} className="shrink-0" aria-hidden />{t(advice(w, time.day))}</p>
             </Sky>
             <section className="nd-card p-5 sm:p-6"><h2 className="mb-4 text-[19px] font-bold">{t(["Prévisions sur 5 jours", "توقعات 5 أيام", "5-day forecast"])}</h2>
               <ul className="grid gap-3 sm:grid-cols-5">{w.forecast.slice(1, 6).map(f => { const I = icon(f.code); const c = weatherTint(f.code); return (
