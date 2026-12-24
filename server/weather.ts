@@ -39,26 +39,38 @@ export function parseWeather(json: any, sea: any, now = new Date()): WeatherData
   };
 }
 
-const TIMEOUT = 6000;
-const get = async (url: string) => {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+/** Une réponse 4xx ne changera pas au deuxième essai. */
+class Refused extends Error {}
+const get = async (url: string, timeout: number) => {
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeout) });
+  if (!res.ok) { const text = `HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`; throw res.status < 500 ? new Refused(text) : new Error(text); }
   return res.json();
 };
 const explain = (error: unknown) => { const e = error as Error & { cause?: { code?: string; message?: string } }; return [e?.message ?? String(error), e?.cause?.code, e?.cause?.message].filter(Boolean).join(" | "); };
-const FRESH = 5 * 60_000; const USABLE = 3 * 3_600_000;
-let last: { data: WeatherData; at: number } | null = null; let retryAt = 0;
+const MINUTE = 60_000; const FRESH = 5 * MINUTE; const RECENT = 30 * MINUTE; const USABLE = 180 * MINUTE;
+let last: { data: WeatherData; at: number } | null = null; let retryAt = 0; let pending: Promise<void> | null = null;
+
+/** La connexion peut être lente : 10 s, puis un second essai. La mer est facultative et ne bloque pas longtemps. */
+async function refresh() {
+  try {
+    const sea = get(SEA, 6000).catch(() => null);
+    const land = await get(LAND, 10_000).catch(error => { if (error instanceof Refused) throw error; return get(LAND, 10_000); });
+    const data = parseWeather(land, await sea);
+    if (!data) throw new Error("incomplete answer");
+    // La mer change lentement : sans réponse, on garde son dernier relevé récent.
+    if (!data.sea && last && Date.now() - last.at < USABLE) data.sea = last.data.sea;
+    last = { data, at: Date.now() };
+  } catch (error) {
+    retryAt = Date.now() + 15_000;
+    console.warn(`[Weather] ${last && Date.now() - last.at < USABLE ? "refresh failed, last reading still shown" : "unavailable"}:`, explain(error));
+  }
+}
 
 export async function getRasJebelWeather(): Promise<WeatherData | null> {
-  const now = Date.now();
-  if (last && now - last.at < FRESH) return last.data;
-  if (now >= retryAt) {
-    try {
-      const [land, sea] = await Promise.all([get(LAND), get(SEA).catch(() => null)]); const data = parseWeather(land, sea);
-      if (data) { last = { data, at: now }; return data; }
-    } catch (error) { console.warn("[Weather] unavailable:", explain(error)); }
-    retryAt = Date.now() + 15_000;
-  }
-  // Un relevé récent (moins de 3 h) reste utile ; l'heure de mise à jour est affichée.
-  return last && now - last.at < USABLE ? last.data : null;
+  const age = () => (last ? Date.now() - last.at : Infinity);
+  if (age() >= FRESH && !pending && Date.now() >= retryAt) pending = refresh().finally(() => { pending = null; });
+  // Relevé récent : on répond tout de suite, la mise à jour se fait derrière. Sinon on l'attend.
+  if (age() >= RECENT && pending) await pending;
+  // Un relevé de moins de 3 h reste utile ; l'heure de mise à jour est affichée.
+  return last && age() < USABLE ? last.data : null;
 }
