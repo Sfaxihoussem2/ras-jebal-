@@ -61,19 +61,22 @@ export default function Home() {
         const counters: [keyof NonNullable<typeof stats.data>, T3][] = [["businesses", ["Commerces", "المحلات", "Businesses"]], ["products", ["Produits", "المنتجات", "Products"]], ["services", ["Services", "الخدمات", "Services"]], ["catalogues", ["Catalogues", "الكتالوجات", "Catalogues"]]];
         return (
           <>
-            <section className="relative flex min-h-[520px] items-center justify-center px-4 text-center">
+            {/* Hero immersif : 611 px à 1440 */}
+            <section className="relative flex min-h-[460px] items-center justify-center px-4 text-center lg:min-h-[611px]">
               <img src="/figma/hero.png" alt="" className="absolute inset-0 size-full object-cover" />
-              <div aria-hidden className="absolute inset-0 bg-[#07131f]/55" />
-              <div className="relative w-full max-w-[640px]">
-                {weather.data && <Link href="/meteo" className="mb-4 inline-flex rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[14px] font-bold text-white backdrop-blur">{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
-                <h1 className="text-[36px] font-extrabold leading-tight text-white sm:text-[52px]">{tr(["Votre ville,", "مدينتك", "Your town,"], locale)} <span className="text-[var(--rj-neon,#2ef59a)]">{tr(["plus proche", "أقرب إليك", "closer to you"], locale)}</span></h1>
-                <p className="mt-3 text-[17px] text-white/85">{tr(["Commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Shops, offers and services in Ras Jebel"], locale)}</p>
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#07131f]/30 via-[#07131f]/55 to-[#07131f]/80" />
+              <div className="relative w-full max-w-[760px]">
+                {weather.data && <Link href="/meteo" className="mb-4 inline-flex rounded-2xl border border-white/30 bg-white/15 px-4 py-2 text-[14px] font-bold text-white backdrop-blur">{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
+                <h1 className="text-[38px] font-extrabold leading-tight text-white sm:text-[56px]">{tr(["Votre ville,", "مدينتك", "Your town,"], locale)} <span className="text-[#3d8bff]">{tr(["plus proche", "أقرب إليك", "closer to you"], locale)}</span></h1>
+                <p className="mt-2 text-[18px] text-white/90">{tr(["Découvrez les commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Discover shops, offers and services in Ras Jebel"], locale)}</p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2.5">{([["/commerces?q=restaurant", ["Restaurants", "مطاعم", "Restaurants"]], ["/evenementiel/salles", ["Salles des fêtes", "قاعات أفراح", "Wedding venues"]], ["/immobilier", ["Immobilier", "عقار", "Real estate"]], ["/prestataires", ["Artisans", "حرفيين", "Craftsmen"]]] as [string, T3][]).map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[13.5px] font-semibold text-white backdrop-blur">{tr(label, locale)}</Link>)}</div>
               </div>
             </section>
 
             {stats.data?.available && (
-              <div className="nd-container grid grid-cols-2 gap-4 py-6 lg:grid-cols-4">
-                {counters.map(([key, label]) => <div key={key} className="nd-card p-4 text-center"><p className="text-[28px] font-extrabold">{String(stats.data![key])}</p><p className="text-[13px] text-[var(--nd-muted)]">{tr(label, locale)}</p></div>)}
+              <div className="nd-container grid grid-cols-2 gap-4 py-6 lg:grid-cols-5">
+                {counters.map(([key, label]) => <div key={key} className="nd-card p-4 text-center"><p className="text-[30px] font-extrabold">{String(stats.data![key])}</p><p className="text-[13px] text-[var(--nd-muted)]">{tr(label, locale)}</p></div>)}
+                <p className="col-span-2 self-center text-[15px] font-extrabold text-[#0f7a5c] lg:col-span-1">{tr(["Des informations publiques vérifiées, sans prix ni avis inventés.", "معلومات عامة متحققة، من غير أسعار ولا تقييمات مخترعة.", "Checked public information, with no invented prices or reviews."], locale)}</p>
               </div>
             )}
 
