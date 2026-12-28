@@ -4,7 +4,6 @@ import { BedDouble, BookOpen, Building2, CalendarDays, HeartPulse, LucideIcon, M
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { NdShell } from "@/nd/Layout";
-import { SearchSuggest } from "@/nd/SearchSuggest";
 import { OfferCard, ProCard, ProductCard, SectionTitle, known } from "@/nd/listing";
 import { businessCard, offerCard } from "@/nd/pages/shared";
 
@@ -50,9 +49,13 @@ export default function Home() {
   const shops = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 4 });
   const products = trpc.catalog.products.useQuery({ page: 1, pageSize: 4 });
   const names = trpc.catalog.names.useQuery();
+  const weather = trpc.catalog.weather.useQuery();
+  const events = trpc.directory.list.useQuery({ vertical: "events", filters: {}, page: 1, pageSize: 50 });
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = ((events.data?.items ?? []) as any[]).filter(e => String(e.attrs?.date ?? "").slice(0, 10) >= today).sort((a, b) => String(a.attrs.date).localeCompare(String(b.attrs.date))).slice(0, 4);
 
   return (
-    <NdShell>
+    <NdShell hideSearch>
       {({ locale }) => {
         const business = (b: any) => <ProCard key={b.id} locale={locale} data={businessCard(b, (names.data as any)?.[b.id]?.[locale] ?? b.name, locale)} />;
         const counters: [keyof NonNullable<typeof stats.data>, T3][] = [["businesses", ["Commerces", "المحلات", "Businesses"]], ["products", ["Produits", "المنتجات", "Products"]], ["services", ["Services", "الخدمات", "Services"]], ["catalogues", ["Catalogues", "الكتالوجات", "Catalogues"]]];
@@ -62,9 +65,9 @@ export default function Home() {
               <img src="/figma/hero.png" alt="" className="absolute inset-0 size-full object-cover" />
               <div aria-hidden className="absolute inset-0 bg-[#07131f]/55" />
               <div className="relative w-full max-w-[640px]">
+                {weather.data && <Link href="/meteo" className="mb-4 inline-flex rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[14px] font-bold text-white backdrop-blur">{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
                 <h1 className="text-[36px] font-extrabold leading-tight text-white sm:text-[52px]">{tr(["Votre ville,", "مدينتك", "Your town,"], locale)} <span className="text-[var(--rj-neon,#2ef59a)]">{tr(["plus proche", "أقرب إليك", "closer to you"], locale)}</span></h1>
-                <p className="mb-6 mt-3 text-[17px] text-white/85">{tr(["Commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Shops, offers and services in Ras Jebel"], locale)}</p>
-                <SearchSuggest locale={locale} />
+                <p className="mt-3 text-[17px] text-white/85">{tr(["Commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Shops, offers and services in Ras Jebel"], locale)}</p>
               </div>
             </section>
 
@@ -113,6 +116,11 @@ export default function Home() {
             {!!products.data?.items.length && <Section>
               <SectionTitle locale={locale} href="/marketplace" title={tr(["Achetez dans les boutiques de la ville", "تسوّق من محلات مدينتك", "Shop from local stores"], locale)} />
               <Grid>{products.data.items.map((p: any) => <ProductCard key={p.id} locale={locale} data={{ href: `/produits/${p.slug}`, slug: p.slug, title: p.name, price: known(p.price), store: p.storeName, image: p.image }} />)}</Grid>
+            </Section>}
+
+            {!!upcoming.length && <Section>
+              <SectionTitle locale={locale} href="/evenements" title={tr(["Que se passe-t-il à Ras Jebel ?", "شنوة فما في رأس الجبل؟", "What’s on in Ras Jebel?"], locale)} />
+              <Grid>{upcoming.map(e => <Link key={e.id} href="/evenements" className="nd-card p-4"><bdi className="text-[13px] font-bold text-[var(--nd-brand)]">{String(e.attrs.date).slice(0, 10)}</bdi><h3 className="mt-1 text-[16px] font-bold"><bdi>{e.title}</bdi></h3></Link>)}</Grid>
             </Section>}
 
             <section className="bg-[#0f2942] py-12 text-white">

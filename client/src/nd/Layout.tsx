@@ -51,7 +51,7 @@ function Logo({ locale }: { locale: Locale }) {
   );
 }
 
-function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
+function Header({ locale, setLocale, hideSearch }: { locale: Locale; setLocale: (l: Locale) => void; hideSearch?: boolean }) {
   const cart = useCart();
   const [open, setOpen] = useState(false);
   const action = "flex items-center gap-1.5 px-2 text-[14px] font-medium whitespace-nowrap hover:text-[var(--nd-brand)]";
@@ -60,7 +60,7 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
       <TopBar locale={locale} setLocale={setLocale} />
       <div className="nd-container flex h-14 items-center justify-between gap-4 lg:h-20">
         <Logo locale={locale} />
-        <SearchSuggest locale={locale} className="hidden w-[520px] max-w-full lg:flex" />
+        {!hideSearch && <SearchSuggest locale={locale} className="hidden w-[520px] max-w-full lg:flex" />}
         <div className="flex items-center gap-3">
           <Link href="/compte" className={action}><Icon name="user" /><span className="hidden sm:inline">{tr(["Mon compte", "حسابي", "My account"], locale)}</span></Link>
           <Link href="/compte/favoris" className={action}><Icon name="heart" /><span className="hidden sm:inline">{tr(["Favoris", "المفضلة", "Favourites"], locale)}</span></Link>
@@ -71,7 +71,7 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
       </div>
       <nav id="nd-menu" aria-label={tr(["Menu principal", "القائمة الرئيسية", "Main menu"], locale)} className={`relative border-b border-[var(--nd-line)] ${open ? "block" : "hidden"} lg:block`}>
         <DesktopMenu locale={locale} />
-        <div className="nd-container py-3 lg:hidden"><SearchSuggest locale={locale} className="mb-2" /><MobileMenu locale={locale} setLocale={setLocale} onNavigate={() => setOpen(false)} /></div>
+        <div className="nd-container py-3 lg:hidden">{!hideSearch && <SearchSuggest locale={locale} className="mb-2" />}<MobileMenu locale={locale} setLocale={setLocale} onNavigate={() => setOpen(false)} /></div>
       </nav>
     </header>
   );
@@ -102,12 +102,12 @@ function Footer({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
 }
 
 /** Gabarit des pages internes du nouveau design. */
-export function NdShell({ children }: { children: (ctx: { locale: Locale }) => ReactNode }) {
+export function NdShell({ children, hideSearch }: { children: (ctx: { locale: Locale }) => ReactNode; hideSearch?: boolean }) {
   const { locale, setLocale } = useLocale();
   return (
     <div className="nd" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       <a href="#nd-main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">{tr(["Aller au contenu", "انتقل إلى المحتوى", "Skip to content"], locale)}</a>
-      <Header locale={locale} setLocale={setLocale} />
+      <Header locale={locale} setLocale={setLocale} hideSearch={hideSearch} />
       <main id="nd-main">{children({ locale })}</main>
       <Footer locale={locale} setLocale={setLocale} />
     </div>
