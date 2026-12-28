@@ -9,7 +9,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import BusinessSiteRouter from "./pages/BusinessSite";
 import { MyAlertsPage } from "./pages/Account";
-import { AboutPage, ContactPage, LegalPage } from "./pages/InfoPages";
+import { AboutPage, ContactPage, FaqPage, PrivacyPage, TermsPage } from "./pages/InfoPages";
 import PublishPage from "./pages/directory/PublishPage";
 import { NdHubPage as HubPage, NdVerticalDetail as VerticalDetail, NdVerticalList as VerticalList } from "./nd/verticals/Verticals";
 import { BookingPage, CandidatePage, QuotePage } from "./pages/directory/FlowPages";
@@ -133,7 +133,10 @@ function Router() {
         <Route path="/pro/inscription" component={NdMerchantRegistration} />
         <Route path="/a-propos" component={AboutPage} />
         <Route path="/contact" component={ContactPage} />
-        <Route path="/mentions-legales" component={LegalPage} />
+        <Route path="/mentions-legales" component={TermsPage} />
+        <Route path="/conditions" component={TermsPage} />
+        <Route path="/faq" component={FaqPage} />
+        <Route path="/confidentialite" component={PrivacyPage} />
         <Route path="/offres" component={NdOffers} />
         <Route path="/immobilier/:id" component={NdPropertyDetail} />
         <Route path="/annonces/publier"><PublishPage preset="classifieds" /></Route>
