@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
-import { Banknote, Bike, Cake, Clock, Phone, Search, ShoppingBasket, Star, Store, User } from "lucide-react";
+import { Banknote, Bike, Cake, Clock, Phone, Plus, Search, ShoppingBasket, Sparkles, Star, Store, User } from "lucide-react";
 import { toast } from "sonner";
 import { DELIVERY_RULES, deliveryFee, groupsFor, inZone, resolveChoices, round3, type StoreKind } from "@shared/delivery";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -20,27 +20,125 @@ const HOME = { href: "/livraison", label: ["Livraison", "التوصيل", "Deliv
 /** Rappel du panier, collé en bas de l'écran pendant qu'on parcourt les cartes. */
 function CartBar({ locale }: { locale: Locale }) {
   const c = useDeliveryCart(); if (!c.count) return null;
-  return <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[var(--nd-line)] bg-white p-3 lg:mx-0 lg:mb-4 lg:rounded-xl lg:border"><Link href="/livraison/panier" className="nd-btn w-full !justify-between"><span className="flex items-center gap-2"><ShoppingBasket size={19} aria-hidden />{tr([`Voir le panier (${c.count})`, `عرض السلة (${c.count})`, `View basket (${c.count})`], locale)}</span><bdi>{dt(c.subtotal, locale)}</bdi></Link></div>;
+  return <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[var(--nd-line)] bg-white/95 p-3 backdrop-blur lg:hidden"><Link href="/livraison/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl"><span className="flex items-center gap-2"><ShoppingBasket size={19} aria-hidden />{tr([`Voir le panier (${c.count})`, `عرض السلة (${c.count})`, `View basket (${c.count})`], locale)}</span><bdi>{dt(c.subtotal, locale)}</bdi></Link></div>;
+}
+
+/** Panier latéral fixe sur ordinateur, aligné sur M5.DV2 dans Figma. */
+function SideCart({ locale }: { locale: Locale }) {
+  const c = useDeliveryCart();
+  return (
+    <aside className="nd-card sticky top-4 hidden flex-col gap-4 rounded-[20px] p-5 lg:flex" aria-label={tr(["Votre panier", "سلّتك", "Your basket"], locale)}>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--nd-line-soft)] pb-3">
+        <h2 className="text-[19px] font-extrabold">{tr(["Votre panier", "سلّتك", "Your basket"], locale)}</h2>
+        <span className="rounded-full bg-[var(--rj-lime,#dcfce9)] px-2.5 py-0.5 text-[12.5px] font-extrabold text-[var(--rj-forest,#123d2f)]">{c.count}</span>
+      </div>
+      {!c.lines.length ? (
+        <div className="flex flex-col items-center gap-2 py-8 text-center text-[var(--nd-muted)]">
+          <ShoppingBasket size={28} aria-hidden className="text-[var(--nd-field)]" />
+          <p className="text-[14px]">{tr(["Ajoutez un plat pour commencer.", "أضف طبقًا للبدء.", "Add a dish to get started."], locale)}</p>
+        </div>
+      ) : (
+        <>
+          <ul className="flex max-h-[420px] flex-col divide-y divide-[var(--nd-line-soft)] overflow-y-auto pe-1">
+            {c.lines.map(l => (
+              <li key={l.key} className="flex items-center gap-3 py-3">
+                <DishPhoto src={l.image} className="size-12 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1">
+                  <bdi className="block truncate text-[14px] font-bold">{l.name}</bdi>
+                  <bdi className="text-[13px] font-extrabold text-[var(--nd-brand)]">{dt(round3(l.unit * l.quantity), locale)}</bdi>
+                </div>
+                <Stepper min={0} value={l.quantity} onChange={n => cart.setQuantity(l.key, n)} label={l.name} locale={locale} />
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center justify-between border-t border-[var(--nd-line)] pt-3 text-[17px] font-extrabold tabular-nums">
+            <span>{tr(["Sous-total", "المجموع الفرعي", "Subtotal"], locale)}</span>
+            <bdi className="text-[var(--nd-brand)]">{dt(c.subtotal, locale)}</bdi>
+          </div>
+          <Link href="/livraison/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl">
+            <span>{tr(["Finaliser la commande", "إتمام الطلب", "Checkout"], locale)}</span>
+            <bdi>{dt(c.subtotal, locale)}</bdi>
+          </Link>
+        </>
+      )}
+    </aside>
+  );
 }
 
 export function DeliveryHome() {
-  const [q, setQ] = useState(""); const [kind, setKind] = useState<StoreKind | null>(null);
+  const [q, setQ] = useState(""); const [kind, setKind] = useState<StoreKind | null>(null); const [openOnly, setOpenOnly] = useState(false);
+  const c = useDeliveryCart();
   const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const needle = q.trim().toLowerCase();
-  const shown = (stores.data?.items ?? []).filter(s => (!kind || s.kind === kind) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle))).sort((a, b) => Number(b.open) - Number(a.open));
+  const shown = (stores.data?.items ?? [])
+    .filter(s => (!kind || s.kind === kind) && (!openOnly || s.open) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle)))
+    .sort((a, b) => Number(b.open) - Number(a.open));
   return (
     <Shell>
       {({ locale }) => (
         <>
-          <section className="mb-7 flex flex-col gap-5 rounded-2xl bg-[var(--nd-brand)] p-5 text-white sm:p-8">
-            <div><h1 className="max-w-2xl text-[30px] font-extrabold leading-tight sm:text-[40px]">{tr(["Une pizza ici, un gâteau là : un seul livreur", "بيتزا من هنا وقاطو من غادي: موصّل واحد", "Pizza here, cake there: one courier"], locale)}</h1><p className="mt-2 text-[16px] text-white/85">{tr(["Commandez dans plusieurs établissements de Ras Jebel en une fois. Vous payez en espèces à la réception.", "اطلب من عدة محلات في رأس الجبل دفعة واحدة. الدفع نقدًا عند الاستلام.", "Order from several Ras Jebel places at once. Pay cash on arrival."], locale)}</p></div>
-            <div className="flex flex-col gap-3 text-[var(--nd-ink)] sm:flex-row"><AddressButton locale={locale} /><label className="flex min-h-12 flex-1 items-center gap-2 rounded-[10px] bg-white px-4"><Search size={18} aria-hidden /><input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tr(["Chercher un plat ou un établissement", "ابحث عن طبق أو محل", "Search a dish or place"], locale)} placeholder={tr(["Pizza, makloub, tiramisu…", "بيتزا، مقلوب، تيراميسو…", "Pizza, makloub, tiramisu…"], locale)} className="h-11 min-w-0 flex-1 bg-transparent outline-none" /></label></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 sm:max-w-sm"><AddressButton locale={locale} /></div>
+            <div className="flex items-center gap-2.5">
+              <Link href="/livraison/commandes" className="nd-link rounded-full bg-white px-4 py-2 text-[14px] border border-[var(--nd-line)] hover:border-[var(--nd-brand)]">{tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale)}</Link>
+              <Link href="/livraison/panier" aria-label={tr([`Panier (${c.count})`, `السلة (${c.count})`, `Basket (${c.count})`], locale)} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-[var(--rj-ink,#07131f)] text-white transition hover:bg-[var(--rj-ink-700,#0f2942)]">
+                <ShoppingBasket size={20} aria-hidden />
+                {c.count > 0 && <span className="absolute -end-1 -top-1 grid min-w-[20px] h-5 place-items-center rounded-full bg-[var(--rj-orange,#ff7a3d)] px-1 text-[11px] font-extrabold text-white">{c.count}</span>}
+              </Link>
+            </div>
+          </div>
+
+          <section className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--rj-ink,#07131f)] p-5 text-white sm:p-8">
+            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 size-72 rounded-full bg-[var(--rj-neon,#2ef59a)]/20 blur-3xl" />
+            <div className="relative flex flex-col gap-5">
+              <div>
+                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--rj-neon,#2ef59a)] px-3 py-1 text-[12.5px] font-extrabold text-[var(--rj-ink,#07131f)]"><Sparkles size={14} aria-hidden />{tr(["Multi-établissements · Espèces", "عدة محلات · الدفع نقدًا", "Multi-store · Cash on arrival"], locale)}</span>
+                <h1 className="max-w-2xl text-[28px] font-extrabold leading-tight sm:text-[40px]">{tr(["Une pizza ici, un gâteau là : un seul livreur", "بيتزا من هنا وقاطو من غادي: موصّل واحد", "Pizza here, cake there: one courier"], locale)}</h1>
+                <p className="mt-2 max-w-xl text-[15.5px] text-white/75">{tr(["Commandez dans plusieurs établissements de Ras Jebel en une fois. Vous payez en espèces à la réception.", "اطلب من عدة محلات في رأس الجبل دفعة واحدة. الدفع نقدًا عند الاستلام.", "Order from several Ras Jebel places at once. Pay cash on arrival."], locale)}</p>
+              </div>
+              <label className="flex min-h-12 w-full max-w-2xl items-center gap-2.5 rounded-2xl bg-white px-4 text-[var(--rj-ink,#07131f)] shadow-sm">
+                <Search size={19} aria-hidden className="shrink-0 text-[var(--nd-muted)]" />
+                <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tr(["Chercher un plat ou un établissement", "ابحث عن طبق أو محل", "Search a dish or place"], locale)} placeholder={tr(["Pizza, makloub, tiramisu…", "بيتزا، مقلوب، تيراميسو…", "Pizza, makloub, tiramisu…"], locale)} className="h-12 min-w-0 flex-1 bg-transparent outline-none" />
+              </label>
+            </div>
           </section>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div role="group" aria-label={tr(["Type d'établissement", "نوع المحل", "Type of place"], locale)} className="flex flex-wrap gap-2">{([[null, ["Tout", "الكل", "All"], Store], ["restaurant", ["Restaurants", "مطاعم", "Restaurants"], Store], ["patisserie", ["Pâtisseries", "مرطبات", "Pastry shops"], Cake]] as [StoreKind | null, T3, typeof Store][]).map(([k, l, Icon]) => <button key={l[0]} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="nd-chip gap-2 !bg-white aria-pressed:!bg-[var(--nd-brand)]"><Icon size={16} aria-hidden />{tr(l, locale)}</button>)}</div><Link href="/livraison/commandes" className="nd-link text-[14.5px]">{tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale)}</Link></div>
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div role="group" aria-label={tr(["Type d'établissement", "نوع المحل", "Type of place"], locale)} className="flex flex-wrap gap-2">
+              {([[null, ["Tout", "الكل", "All"], Store], ["restaurant", ["Restaurants", "مطاعم", "Restaurants"], Store], ["patisserie", ["Pâtisseries", "مرطبات", "Pastry shops"], Cake]] as [StoreKind | null, T3, typeof Store][]).map(([k, l, Icon]) => (
+                <button key={l[0]} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="nd-chip nd-chip--neon gap-2 !bg-white border border-[var(--nd-line)] aria-pressed:!border-[var(--rj-neon,#2ef59a)]"><Icon size={16} aria-hidden />{tr(l, locale)}</button>
+              ))}
+              <button type="button" aria-pressed={openOnly} onClick={() => setOpenOnly(v => !v)} className="nd-chip gap-2 !bg-white border border-[var(--nd-line)] aria-pressed:!bg-[var(--rj-ink,#07131f)] aria-pressed:!border-[var(--rj-ink,#07131f)] aria-pressed:!text-white">{tr(["Ouverts maintenant", "مفتوح الآن", "Open now"], locale)}</button>
+            </div>
+            {!stores.isLoading && <span className="text-[13.5px] font-semibold text-[var(--nd-muted)]">{shown.length} {tr(["résultat(s)", "نتيجة", "place(s)"], locale)}</span>}
+          </div>
+
           {stores.isLoading ? <Skeleton h="h-64" /> : !shown.length ? <Empty text={stores.isError || !stores.data?.available ? tr(["Livraison indisponible pour le moment.", "التوصيل غير متاح حاليًا.", "Delivery is unavailable right now."], locale) : tr(["Aucun établissement ne correspond.", "لا يوجد محل مطابق.", "No matching place."], locale)} /> : (
-            <ul className="grid gap-5 md:grid-cols-2">{shown.map(s => <li key={s.id}><Link href={`/livraison/${s.slug}`} className="nd-card flex h-full overflow-hidden hover:border-[var(--nd-brand)]">
-              <DishPhoto src={s.cover} className={`w-32 shrink-0 self-stretch sm:w-48 ${s.open ? "" : "grayscale"}`} />
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[19px] font-extrabold"><bdi>{s.name}</bdi></h2><Badge tone={s.open ? "ok" : "off"}>{s.open ? tr(["Ouvert", "مفتوح", "Open"], locale) : tr(["Fermé", "مغلق", "Closed"], locale)}</Badge></div><p className="text-[14px] text-[var(--nd-muted)]">{tr(KINDS[s.kind], locale)}{s.tagline && <> · <bdi>{s.tagline}</bdi></>}</p><p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-[14px] font-semibold"><span className="flex items-center gap-1.5"><Clock size={15} aria-hidden /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span><span className="flex items-center gap-1.5"><Bike size={15} aria-hidden />{tr(["dès", "ابتداءً من", "from"], locale)} <bdi>{dt(DELIVERY_RULES.baseFee, locale)}</bdi></span></p></div>
-            </Link></li>)}</ul>)}
+            <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{shown.map(s => (
+              <li key={s.id}>
+                <Link href={`/livraison/${s.slug}`} className="nd-card group flex h-full flex-col overflow-hidden transition hover:border-[var(--nd-brand)] hover:shadow-md">
+                  <div className="relative h-44 w-full overflow-hidden">
+                    <DishPhoto src={s.cover} className={`h-full w-full transition duration-300 group-hover:scale-105 ${s.open ? "" : "grayscale"}`} />
+                    <span className="absolute start-3 top-3"><Badge tone={s.open ? "neon" : "off"}>{s.open ? tr(["Ouvert", "مفتوح", "Open"], locale) : tr(["Fermé", "مغلق", "Closed"], locale)}</Badge></span>
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-[19px] font-extrabold leading-snug"><bdi>{s.name}</bdi></h2>
+                    </div>
+                    <p className="line-clamp-1 text-[14px] text-[var(--nd-muted)]">{tr(KINDS[s.kind], locale)}{s.tagline && <> · <bdi>{s.tagline}</bdi></>}</p>
+                    {s.sections.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {s.sections.slice(0, 3).map(sec => <span key={sec} className="rounded-full bg-[var(--rj-mist,#f4f7fa)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--nd-ink-2)]"><bdi>{sec}</bdi></span>)}
+                      </div>
+                    )}
+                    <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--nd-line-soft)] pt-3 text-[13.5px] font-bold">
+                      <span className="flex items-center gap-1.5 text-[var(--nd-ink)]"><Clock size={15} aria-hidden className="text-[var(--rj-orange,#ff7a3d)]" /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span>
+                      <span className="flex items-center gap-1.5 text-[var(--nd-brand)]"><Bike size={15} aria-hidden />{tr(["dès", "ابتداءً من", "from"], locale)} <bdi>{dt(DELIVERY_RULES.baseFee, locale)}</bdi></span>
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}</ul>
+          )}
           <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/livraison/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses et vos horaires.", "اختر طلباتك وأوقاتك.", "Pick your deliveries and hours."], locale)} /><JoinCard href="/livraison/etablissement" icon={Store} title={tr(["Inscrire mon établissement", "سجّل محلّك", "Register my business"], locale)} text={tr(["Recevez des commandes en ligne et gérez votre carte.", "استقبل الطلبات عبر الإنترنت وأدر قائمتك.", "Take online orders and manage your menu."], locale)} /></section>
           <CartBar locale={locale} />
           <AskAddress locale={locale} />
@@ -60,7 +158,7 @@ export function DeliveryJoin() {
 /* ------------------------------------ Carte ------------------------------------ */
 export function DeliveryStore() {
   const [, params] = useRoute("/livraison/:slug"); const slug = params?.slug ?? "";
-  const query = trpc.delivery.store.useQuery({ slug }, { enabled: Boolean(slug) }); const [dish, setDish] = useState<Dish | null>(null); const [info, setInfo] = useState(false);
+  const query = trpc.delivery.store.useQuery({ slug }, { enabled: Boolean(slug) }); const [dish, setDish] = useState<Dish | null>(null); const [info, setInfo] = useState(false); const [activeSec, setActiveSec] = useState<string>("top");
   const s = query.data;
   return (
     <Shell>
@@ -70,13 +168,63 @@ export function DeliveryStore() {
         const popular = s.items.filter(i => i.popular && i.available); const sections = Array.from(new Set(s.items.map(i => i.section)));
         const groups: [string, string, Dish[]][] = [...(popular.length ? [["top", tr(["Les plus demandés", "الأكثر طلبًا", "Most ordered"], locale), popular] as [string, string, Dish[]]] : []), ...sections.map((x, n) => [`s${n}`, x, s.items.filter(i => i.section === x)] as [string, string, Dish[]])];
         const credits = s.items.filter(i => i.imageCredit);
+        const currentSec = groups.some(([id]) => id === activeSec) ? activeSec : groups[0]?.[0] ?? "";
         return (
           <>
             <Link href="/livraison" className="nd-link mb-3 inline-flex items-center gap-1.5 text-[14px]"><span aria-hidden className="rtl:rotate-180">←</span>{tr(["Tous les établissements", "كل المحلات", "All places"], locale)}</Link>
-            <header className="nd-card mb-5 grid overflow-hidden md:grid-cols-[1fr_340px]"><div className="flex flex-col gap-2 p-5 sm:p-7"><div className="flex flex-wrap items-center gap-3"><h1 className="text-[30px] font-extrabold leading-tight"><bdi>{s.name}</bdi></h1><Badge tone={s.open ? "ok" : "off"}>{s.open ? tr(["Ouvert", "مفتوح", "Open"], locale) : tr(["Fermé", "مغلق", "Closed"], locale)}</Badge></div><p className="text-[var(--nd-muted)]">{tr(KINDS[s.kind], locale)}{s.tagline && <> · <bdi>{s.tagline}</bdi></>}</p><p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[14.5px] font-semibold"><span className="flex items-center gap-1.5"><Clock size={16} aria-hidden /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span><span className="flex items-center gap-1.5"><Banknote size={16} aria-hidden />{tr(["Espèces à la réception", "نقدًا عند الاستلام", "Cash on arrival"], locale)}</span><button type="button" onClick={() => setInfo(true)} className="nd-link">{tr(["Horaires et contact", "الأوقات والاتصال", "Hours and contact"], locale)}</button></p></div><DishPhoto src={s.cover} className="h-40 w-full md:h-full" /></header>
-            {!s.open && <p role="status" className="mb-5 rounded-[10px] bg-[#fef6e4] p-3 text-[14.5px] font-semibold text-[#8a4b05]">{tr(["Fermé pour le moment : vous pouvez parcourir la carte, pas commander.", "مغلق حاليًا: يمكنك تصفح القائمة دون الطلب.", "Closed right now: you can browse, not order."], locale)}</p>}
-            <nav aria-label={tr(["Rubriques de la carte", "أقسام القائمة", "Menu sections"], locale)} className="sticky top-0 z-10 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-[var(--nd-line)] bg-[var(--nd-bg)] [scrollbar-width:none] px-4 py-3 lg:mx-0 lg:px-0">{groups.map(([id, label]) => <a key={id} href={`#${id}`} className="nd-chip shrink-0 !bg-white hover:text-[var(--nd-brand)]"><bdi>{label}</bdi></a>)}</nav>
-            <div className="flex flex-col gap-9">{groups.map(([id, label, items]) => <section key={id} id={id} className="scroll-mt-20"><h2 className="mb-3 text-[22px] font-extrabold"><bdi>{label}</bdi></h2><ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map(i => <li key={i.id}><button type="button" disabled={!i.available || !s.open} onClick={() => setDish(i)} className="nd-card flex h-full w-full items-stretch gap-3 overflow-hidden p-3 text-start enabled:hover:border-[var(--nd-brand)] disabled:cursor-default"><span className="flex min-w-0 flex-1 flex-col"><bdi className="font-bold leading-snug">{i.name}</bdi><bdi className="mt-0.5 line-clamp-2 text-[13.5px] text-[var(--nd-muted)]">{i.ingredients.join(", ")}</bdi><span className="mt-auto pt-2 font-extrabold text-[var(--nd-brand)]">{i.available ? <bdi>{dt(i.price, locale)}</bdi> : <span className="text-[13px] text-[var(--nd-danger)]">{tr(["Épuisé", "نفد", "Sold out"], locale)}</span>}</span></span><DishPhoto src={i.image} className={`size-28 shrink-0 rounded-[10px] ${i.available ? "" : "grayscale"}`} /></button></li>)}</ul></section>)}</div>
+            <header className="nd-card mb-5 grid overflow-hidden md:grid-cols-[1fr_360px]">
+              <div className="flex flex-col gap-2.5 p-5 sm:p-7">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-[30px] font-extrabold leading-tight"><bdi>{s.name}</bdi></h1>
+                  <Badge tone={s.open ? "neon" : "off"}>{s.open ? tr(["Ouvert", "مفتوح", "Open"], locale) : tr(["Fermé", "مغلق", "Closed"], locale)}</Badge>
+                </div>
+                <p className="text-[var(--nd-muted)]">{tr(KINDS[s.kind], locale)}{s.tagline && <> · <bdi>{s.tagline}</bdi></>}</p>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[14.5px] font-bold">
+                  <span className="flex items-center gap-1.5"><Clock size={16} aria-hidden className="text-[var(--rj-orange,#ff7a3d)]" /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span>
+                  <span className="flex items-center gap-1.5"><Banknote size={16} aria-hidden className="text-[var(--nd-brand)]" />{tr(["Espèces à la réception", "نقدًا عند الاستلام", "Cash on arrival"], locale)}</span>
+                  <button type="button" onClick={() => setInfo(true)} className="nd-link">{tr(["Horaires et contact", "الأوقات والاتصال", "Hours and contact"], locale)}</button>
+                </p>
+              </div>
+              <DishPhoto src={s.cover} className={`h-44 w-full md:h-full ${s.open ? "" : "grayscale"}`} />
+            </header>
+            {!s.open && <p role="status" className="mb-5 rounded-xl bg-[#fff1e8] p-3.5 text-[14.5px] font-semibold text-[#b54708]">{tr(["Fermé pour le moment : vous pouvez parcourir la carte, pas commander.", "مغلق حاليًا: يمكنك تصفح القائمة دون الطلب.", "Closed right now: you can browse, not order."], locale)}</p>}
+            <nav aria-label={tr(["Rubriques de la carte", "أقسام القائمة", "Menu sections"], locale)} className="sticky top-0 z-10 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-[var(--nd-line)] bg-[var(--nd-bg)]/95 [scrollbar-width:none] px-4 py-3 backdrop-blur lg:mx-0 lg:px-0">
+              {groups.map(([id, label]) => (
+                <a key={id} href={`#${id}`} onClick={() => setActiveSec(id)} aria-current={currentSec === id ? "true" : undefined} className={`nd-chip shrink-0 border transition ${currentSec === id ? "!border-[var(--rj-neon,#2ef59a)] !bg-[var(--rj-neon,#2ef59a)] !text-[var(--rj-ink,#07131f)] shadow-sm" : "border-[var(--nd-line)] !bg-white hover:border-[var(--nd-brand)]"}`}>
+                  <bdi>{label}</bdi>
+                </a>
+              ))}
+            </nav>
+            <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+              <div className="flex min-w-0 flex-col gap-9">
+                {groups.map(([id, label, items]) => (
+                  <section key={id} id={id} className="scroll-mt-20">
+                    <div className="mb-3 flex items-baseline justify-between gap-2">
+                      <h2 className="text-[22px] font-extrabold"><bdi>{label}</bdi></h2>
+                      <span className="text-[13px] font-semibold text-[var(--nd-muted)]">{items.length}</span>
+                    </div>
+                    <ul className="grid gap-3.5 md:grid-cols-2">
+                      {items.map(i => (
+                        <li key={i.id}>
+                          <button type="button" disabled={!i.available || !s.open} onClick={() => setDish(i)} className="nd-card group flex h-full w-full items-stretch gap-3 overflow-hidden p-3.5 text-start transition enabled:hover:border-[var(--nd-brand)] enabled:hover:shadow-sm disabled:cursor-default">
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <bdi className="text-[16px] font-extrabold leading-snug">{i.name}</bdi>
+                              <bdi className="mt-1 line-clamp-2 text-[13.5px] text-[var(--nd-muted)]">{i.ingredients.join(", ")}</bdi>
+                              <span className="mt-auto flex items-center justify-between gap-2 pt-3">
+                                <span className="text-[15.5px] font-extrabold text-[var(--nd-brand)]">{i.available ? <bdi>{dt(i.price, locale)}</bdi> : <span className="text-[13px] text-[var(--nd-danger)]">{tr(["Épuisé", "نفد", "Sold out"], locale)}</span>}</span>
+                                {i.available && s.open && <span aria-hidden className="grid size-8 place-items-center rounded-full bg-[var(--rj-neon,#2ef59a)] text-[var(--rj-ink,#07131f)] transition group-hover:scale-105"><Plus size={18} strokeWidth={2.5} /></span>}
+                              </span>
+                            </span>
+                            <DishPhoto src={i.image} className={`size-28 shrink-0 rounded-xl ${i.available ? "" : "grayscale"}`} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              <SideCart locale={locale} />
+            </div>
             {credits.length > 0 && <details className="mt-10 text-[13px] text-[var(--nd-muted)]"><summary className="cursor-pointer font-semibold">{tr(["Photos d'illustration : auteurs et licences", "صور توضيحية: المؤلفون والتراخيص", "Illustrative photos: authors and licences"], locale)}</summary><ul className="mt-2 grid gap-1 sm:grid-cols-2" dir="ltr">{credits.map(i => { const [by, licence, url] = i.imageCredit!.split(" | "); return <li key={i.id}>{i.name} : <a href={url} target="_blank" rel="noreferrer" className="underline">{by}</a>, {licence}</li>; })}</ul></details>}
             <CartBar locale={locale} />
             {dish && <DishDialog store={s} dish={dish} locale={locale} onClose={() => setDish(null)} />}
@@ -102,9 +250,9 @@ function DishDialog({ store, dish, locale, onClose }: { store: StoreFull; dish: 
   };
   const row = "flex min-h-12 cursor-pointer items-center gap-3 border-b border-[var(--nd-line-soft)] py-2 last:border-0";
   return (
-    <Modal title={dish.name} onClose={onClose} locale={locale} footer={<div className="flex items-center gap-3"><Stepper value={quantity} onChange={setQuantity} label={dish.name} locale={locale} /><button type="button" onClick={add} disabled={Boolean(missing)} className="nd-btn flex-1 !px-3">{missing ? tr([`Choisissez : ${missing.name}`, `اختر: ${missing.name}`, `Choose: ${missing.name}`], locale) : <>{tr(["Ajouter", "أضف", "Add"], locale)} · <bdi>{dt(round3(unit * quantity), locale)}</bdi></>}</button></div>}>
-      <DishPhoto src={dish.image} className="mb-4 h-52 w-full rounded-xl" />
-      <p className="text-[20px] font-extrabold text-[var(--nd-brand)]"><bdi>{dt(dish.price, locale)}</bdi></p>
+    <Modal title={dish.name} onClose={onClose} locale={locale} footer={<div className="flex items-center gap-3"><Stepper variant="dark" value={quantity} onChange={setQuantity} label={dish.name} locale={locale} /><button type="button" onClick={add} disabled={Boolean(missing)} className="nd-btn nd-btn--neon flex-1 rounded-xl !px-3">{missing ? tr([`Choisissez : ${missing.name}`, `اختر: ${missing.name}`, `Choose: ${missing.name}`], locale) : <>{tr(["Ajouter", "أضف", "Add"], locale)} · <bdi>{dt(round3(unit * quantity), locale)}</bdi></>}</button></div>}>
+      <div className="mb-4 overflow-hidden rounded-2xl bg-[var(--rj-lime,#dcfce9)] p-2"><DishPhoto src={dish.image} className="h-52 w-full rounded-xl" /></div>
+      <p className="text-[22px] font-extrabold text-[var(--nd-brand)]"><bdi>{dt(dish.price, locale)}</bdi></p>
       {groups.map(g => <fieldset key={g.id} className="mt-5"><legend className="flex w-full items-baseline justify-between gap-3"><span className="text-[17px] font-bold"><bdi>{g.name}</bdi></span><span className="text-[13px] text-[var(--nd-muted)]">{g.min ? tr(["Obligatoire", "إجباري", "Required"], locale) : tr([`Jusqu'à ${g.max}`, `إلى حد ${g.max}`, `Up to ${g.max}`], locale)}</span></legend>{g.choices.map(c => { const on = chosen.includes(`${g.id}:${c.id}`); const full = !on && g.max > 1 && chosen.filter(k => k.startsWith(`${g.id}:`)).length >= g.max; return <label key={c.id} className={`${row} ${full ? "opacity-45" : ""}`}><input type="checkbox" className="nd-check" checked={on} disabled={full} onChange={() => toggle(g, c.id)} /><bdi className="flex-1">{c.name}</bdi>{c.price > 0 && <bdi className="text-[14px] font-semibold">+ {dt(c.price, locale)}</bdi>}</label>; })}</fieldset>)}
       {dish.ingredients.length > 1 && <fieldset className="mt-5"><legend className="text-[17px] font-bold">{tr(["Ingrédients", "المكوّنات", "Ingredients"], locale)}</legend><p className="text-[13.5px] text-[var(--nd-muted)]">{tr(["Décochez ce que vous ne voulez pas.", "أزل العلامة عمّا لا تريده.", "Untick what you don't want."], locale)}</p>{dish.ingredients.map(x => <label key={x} className={row}><input type="checkbox" className="nd-check" checked={!removed.includes(x)} onChange={() => setRemoved(removed.includes(x) ? removed.filter(r => r !== x) : [...removed, x])} /><bdi className={removed.includes(x) ? "text-[var(--nd-muted)] line-through" : ""}>{x}</bdi></label>)}</fieldset>}
       <label className="mt-5 flex flex-col gap-1.5"><span className="nd-label">{tr(["Remarque pour la cuisine (facultatif)", "ملاحظة للمطبخ (اختياري)", "Note for the kitchen (optional)"], locale)}</span><textarea value={note} onChange={e => setNote(e.target.value)} maxLength={300} rows={2} className="nd-input h-auto py-2" /></label>
@@ -124,17 +272,63 @@ export function DeliveryCart() {
         <>
           <Hero title={tr(["Votre commande", "طلبك", "Your order"], locale)} back={{ href: HOME.href, label: tr(["Ajouter d'autres plats", "أضف أطباقًا أخرى", "Add more dishes"], locale) }} />
           {!c.lines.length ? <div className={`${card} flex flex-col items-center gap-3 !p-10 text-center`}><ShoppingBasket size={32} aria-hidden className="text-[var(--nd-brand)]" /><p className="font-bold">{tr(["Votre panier est vide.", "سلتك فارغة.", "Your basket is empty."], locale)}</p><Link href="/livraison" className="nd-btn">{tr(["Choisir un établissement", "اختر محلًا", "Choose a place"], locale)}</Link></div> : (
-            <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
-              <section className={card}><Route stops={[
-                ...c.stores.map(s => ({ key: s.id, icon: s.kind, state: "now" as const, title: <Link href={`/livraison/${s.slug}`} className="hover:underline"><bdi>{s.name}</bdi></Link>, children: <ul className="mt-2 divide-y divide-[var(--nd-line-soft)]">{c.lines.filter(l => l.storeId === s.id).map(l => <li key={l.key} className="flex flex-wrap items-center gap-3 py-3"><DishPhoto src={l.image} className="size-16 shrink-0 rounded-[10px]" /><div className="min-w-[130px] flex-1"><bdi className="font-semibold">{l.name}</bdi>{l.extraNames.length > 0 && <p className="text-[13px] text-[var(--nd-muted)]">+ <bdi>{l.extraNames.join(", ")}</bdi></p>}{l.removed.length > 0 && <p className="text-[13px] text-[var(--nd-danger)]">{tr(["Sans", "بدون", "No"], locale)} <bdi>{l.removed.join(", ")}</bdi></p>}{l.note && <p className="text-[13px] italic text-[var(--nd-muted)]"><bdi>{l.note}</bdi></p>}<p className="font-bold text-[var(--nd-brand)]"><bdi>{dt(round3(l.unit * l.quantity), locale)}</bdi></p></div><Stepper min={0} value={l.quantity} onChange={n => cart.setQuantity(l.key, n)} label={l.name} locale={locale} /></li>)}</ul> })),
-                { key: "home", icon: "home" as const, state: ok ? "done" as const : "todo" as const, title: place ? <bdi>{place.address}</bdi> : tr(["Votre adresse", "عنوانك", "Your address"], locale), note: place?.details || undefined, children: <><button type="button" onClick={() => setPick(true)} className="nd-link mt-1 min-h-10 text-[14.5px]">{place ? tr(["Changer l'adresse", "تغيير العنوان", "Change address"], locale) : tr(["Placer sur la carte", "حدّد على الخريطة", "Pin on the map"], locale)}</button>{place && !ok && <p role="alert" className="text-[14px] font-semibold text-[var(--nd-danger)]">{tr(["Cette adresse est hors zone.", "هذا العنوان خارج المنطقة.", "This address is out of area."], locale)}</p>}</> },
-              ]} /></section>
-              <aside className={`${card} flex flex-col gap-4 lg:sticky lg:top-4`}>
-                <dl className="flex flex-col gap-2 text-[15px]"><div className="flex justify-between"><dt>{tr(["Plats", "الأطباق", "Dishes"], locale)}</dt><dd><bdi>{dt(c.subtotal, locale)}</bdi></dd></div><div className="flex justify-between"><dt>{tr(["Livraison", "التوصيل", "Delivery"], locale)}{c.stores.length > 1 && <span className="block text-[13px] text-[var(--nd-muted)]">{tr([`${c.stores.length} arrêts`, `${c.stores.length} محطات`, `${c.stores.length} stops`], locale)}</span>}</dt><dd>{fee === null ? tr(["selon l'adresse", "حسب العنوان", "depends on address"], locale) : <bdi>{dt(fee, locale)}</bdi>}</dd></div><div className="flex justify-between border-t border-[var(--nd-line)] pt-3 text-[20px] font-extrabold"><dt>{tr(["Total", "المجموع", "Total"], locale)}</dt><dd className="text-[var(--nd-brand)]"><bdi>{dt(total, locale)}</bdi></dd></div></dl>
-                <p className="flex items-center gap-2 rounded-[10px] bg-[var(--nd-brand-soft)] p-3 text-[14px] font-semibold"><Banknote size={19} aria-hidden className="shrink-0 text-[var(--nd-brand)]" />{tr(["Vous payez en espèces quand le livreur arrive.", "تدفع نقدًا عند وصول الموصّل.", "You pay cash when the courier arrives."], locale)}</p>
-                {auth.loading ? <Skeleton h="h-24" /> : !auth.isAuthenticated ? <div className="flex flex-col gap-2"><p className="text-[14.5px]">{tr(["Un compte est nécessaire pour suivre votre commande. Votre panier est gardé.", "تحتاج إلى حساب لتتبع طلبك. سلتك محفوظة.", "You need an account to track your order. Your basket is kept."], locale)}</p><Link href="/inscription?next=/livraison/panier" className="nd-btn">{tr(["Créer un compte", "إنشاء حساب", "Create an account"], locale)}</Link><Link href="/connexion?next=/livraison/panier" className="nd-btn nd-btn--outline">{tr(["J'ai déjà un compte", "لدي حساب", "I have an account"], locale)}</Link></div> : (
+            <div className="grid items-start gap-6 lg:grid-cols-[1fr_390px]">
+              <section className="nd-cart-dark p-5 sm:p-6">
+                <div className="mb-5 flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <h2 className="text-[18px] font-extrabold text-white">{tr(["Votre panier", "سلّتك", "Your basket"], locale)}</h2>
+                  <span className="rounded-full bg-[var(--rj-neon,#2ef59a)] px-2.5 py-0.5 text-[12.5px] font-extrabold text-[var(--rj-ink,#07131f)]">{c.count}</span>
+                </div>
+                <Route dark stops={[
+                  ...c.stores.map(s => ({
+                    key: s.id,
+                    icon: s.kind,
+                    state: "now" as const,
+                    title: <Link href={`/livraison/${s.slug}`} className="text-white hover:text-[var(--rj-neon,#2ef59a)] hover:underline"><bdi>{s.name}</bdi></Link>,
+                    children: (
+                      <ul className="mt-2 divide-y divide-white/10">
+                        {c.lines.filter(l => l.storeId === s.id).map(l => (
+                          <li key={l.key} className="flex flex-wrap items-center gap-3 py-3">
+                            <DishPhoto src={l.image} className="size-16 shrink-0 rounded-xl bg-white/10" />
+                            <div className="min-w-[130px] flex-1">
+                              <bdi className="font-bold text-white">{l.name}</bdi>
+                              {l.extraNames.length > 0 && <p className="text-[13px] text-white/70">+ <bdi>{l.extraNames.join(", ")}</bdi></p>}
+                              {l.removed.length > 0 && <p className="text-[13px] text-[#ff9b8a]">{tr(["Sans", "بدون", "No"], locale)} <bdi>{l.removed.join(", ")}</bdi></p>}
+                              {l.note && <p className="text-[13px] italic text-white/65"><bdi>{l.note}</bdi></p>}
+                              <p className="mt-0.5 font-extrabold text-[var(--rj-neon,#2ef59a)]"><bdi>{dt(round3(l.unit * l.quantity), locale)}</bdi></p>
+                            </div>
+                            <Stepper variant="dark" min={0} value={l.quantity} onChange={n => cart.setQuantity(l.key, n)} label={l.name} locale={locale} />
+                          </li>
+                        ))}
+                      </ul>
+                    ),
+                  })),
+                  {
+                    key: "home",
+                    icon: "home" as const,
+                    state: ok ? "done" as const : "todo" as const,
+                    title: place ? <bdi>{place.address}</bdi> : tr(["Votre adresse", "عنوانك", "Your address"], locale),
+                    note: place?.details || undefined,
+                    children: (
+                      <>
+                        <button type="button" onClick={() => setPick(true)} className="mt-1.5 inline-flex min-h-11 items-center font-bold text-[var(--rj-neon,#2ef59a)] hover:underline text-[14px]">
+                          {place ? tr(["Changer l'adresse", "تغيير العنوان", "Change address"], locale) : tr(["Placer sur la carte", "حدّد على الخريطة", "Pin on the map"], locale)}
+                        </button>
+                        {place && !ok && <p role="alert" className="text-[14px] font-semibold text-[#ff9b8a]">{tr(["Cette adresse est hors zone.", "هذا العنوان خارج المنطقة.", "This address is out of area."], locale)}</p>}
+                      </>
+                    ),
+                  },
+                ]} />
+              </section>
+              <aside className={`${card} flex flex-col gap-4 rounded-[20px] p-5 sm:p-6 lg:sticky lg:top-4`}>
+                <dl className="flex flex-col gap-2.5 text-[15px]">
+                  <div className="flex justify-between"><dt className="text-[var(--nd-muted)]">{tr(["Plats", "الأطباق", "Dishes"], locale)}</dt><dd className="font-semibold"><bdi>{dt(c.subtotal, locale)}</bdi></dd></div>
+                  <div className="flex justify-between"><dt className="text-[var(--nd-muted)]">{tr(["Livraison", "التوصيل", "Delivery"], locale)}{c.stores.length > 1 && <span className="block text-[13px]">{tr([`${c.stores.length} arrêts`, `${c.stores.length} محطات`, `${c.stores.length} stops`], locale)}</span>}</dt><dd className="font-semibold">{fee === null ? tr(["selon l'adresse", "حسب العنوان", "depends on address"], locale) : <bdi>{dt(fee, locale)}</bdi>}</dd></div>
+                  <div className="flex justify-between border-t border-[var(--nd-line)] pt-3 text-[20px] font-extrabold"><dt>{tr(["Total", "المجموع", "Total"], locale)}</dt><dd className="text-[var(--nd-brand)]"><bdi>{dt(total, locale)}</bdi></dd></div>
+                </dl>
+                <p className="flex items-center gap-2.5 rounded-xl bg-[var(--rj-lime,#dcfce9)] p-3.5 text-[14px] font-semibold text-[var(--rj-forest,#123d2f)]"><Banknote size={19} aria-hidden className="shrink-0" />{tr(["Vous payez en espèces quand le livreur arrive.", "تدفع نقدًا عند وصول الموصّل.", "You pay cash when the courier arrives."], locale)}</p>
+                {auth.loading ? <Skeleton h="h-24" /> : !auth.isAuthenticated ? <div className="flex flex-col gap-2"><p className="text-[14.5px]">{tr(["Un compte est nécessaire pour suivre votre commande. Votre panier est gardé.", "تحتاج إلى حساب لتتبع طلبك. سلتك محفوظة.", "You need an account to track your order. Your basket is kept."], locale)}</p><Link href="/inscription?next=/livraison/panier" className="nd-btn nd-btn--neon rounded-xl">{tr(["Créer un compte", "إنشاء حساب", "Create an account"], locale)}</Link><Link href="/connexion?next=/livraison/panier" className="nd-btn nd-btn--outline rounded-xl">{tr(["J'ai déjà un compte", "لدي حساب", "I have an account"], locale)}</Link></div> : (
                   <form onSubmit={submit} className="flex flex-col gap-3"><Label text={tr(["Nom", "الاسم", "Name"], locale)}><input name="name" required minLength={2} maxLength={160} autoComplete="name" defaultValue={auth.user?.name ?? ""} className={inputCls} /></Label><Label text={tr(["Téléphone", "الهاتف", "Phone"], locale)}><input name="phone" type="tel" required pattern="\+?[0-9 \(\)\-]{8,20}" autoComplete="tel" dir="ltr" className={inputCls} /></Label>
-                    {ok ? <button disabled={order.isPending} className="nd-btn">{order.isPending ? "…" : tr(["Confirmer la commande", "تأكيد الطلب", "Confirm order"], locale)}</button> : <button type="button" onClick={() => setPick(true)} className="nd-btn">{tr(["Indiquer l'adresse", "حدّد العنوان", "Set the address"], locale)}</button>}</form>)}
+                    {ok ? <button disabled={order.isPending} className="nd-btn nd-btn--neon rounded-xl">{order.isPending ? "…" : tr(["Confirmer la commande", "تأكيد الطلب", "Confirm order"], locale)}</button> : <button type="button" onClick={() => setPick(true)} className="nd-btn nd-btn--ink rounded-xl">{tr(["Indiquer l'adresse", "حدّد العنوان", "Set the address"], locale)}</button>}</form>)}
               </aside>
             </div>)}
           {pick && <AddressDialog locale={locale} onClose={() => setPick(false)} />}
@@ -158,11 +352,30 @@ export function DeliveryTrack() {
         const o = query.data; if (!o) return <><Hero title={tr(["Suivi", "التتبع", "Tracking"], locale)} back={{ href: "/livraison/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} /><Empty text={tr(["Commande introuvable.", "الطلب غير موجود.", "Order not found."], locale)} /></>;
         const live = o.status !== "delivered" && o.status !== "cancelled"; const over = o.status === "cancelled"; const untouched = o.parts.every(p => p.status === "new" || p.status === "rejected") && (o.status === "placed" || o.status === "assigned");
         const pins = [{ id: 1, lat: o.lat, lng: o.lng, label: tr(["Chez vous", "عندك", "Your place"], locale) }, ...(o.courier?.point ? [{ id: 2, ...o.courier.point, label: o.courier.name }] : [])];
+        const stepIndex = o.status === "placed" ? 1 : o.status === "assigned" ? 2 : o.status === "delivering" ? 3 : o.status === "delivered" ? 4 : 0;
         return (
           <>
             <Hero title={tr(ORDER_STATUS[o.status], locale)} intro={over && o.cancelReason ? o.cancelReason : undefined} back={{ href: "/livraison/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} />
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
-              <section className={card} aria-live="polite"><p className="mb-5 text-[14px] text-[var(--nd-muted)]"><span dir="ltr">{o.reference}</span> · {formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)}</p><Route stops={trackStops(o, locale)} /></section>
+              <section className={`${card} rounded-[20px] p-5 sm:p-6`} aria-live="polite">
+                <p className="mb-4 text-[14px] text-[var(--nd-muted)]"><span dir="ltr">{o.reference}</span> · {formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)}</p>
+                {!over && (
+                  <div className="mb-5">
+                    <div className="grid grid-cols-4 gap-2" aria-hidden>
+                      {[1, 2, 3, 4].map(n => (
+                        <span key={n} className={`h-2 rounded-full transition ${n <= stepIndex ? "bg-[var(--rj-neon,#2ef59a)]" : "bg-[var(--nd-line)]"}`} />
+                      ))}
+                    </div>
+                    {o.status === "delivering" && o.courier && (
+                      <p className="mt-3 flex items-center gap-2 rounded-xl bg-[#e8f0ff] px-3.5 py-2.5 text-[14px] font-bold text-[var(--rj-blue,#1e6bff)]">
+                        <Bike size={17} aria-hidden />
+                        <bdi>{o.courier.name}</bdi> — {tr(["est en route vers vous", "في الطريق إليك", "is on the way to you"], locale)}
+                      </p>
+                    )}
+                  </div>
+                )}
+                <Route stops={trackStops(o, locale)} />
+              </section>
               <aside className="flex flex-col gap-5">
                 {live && <div className={`${card} flex flex-col gap-3`}><TileMap locale={locale} className="h-60" pins={pins} selected={o.courier?.point ? 2 : null} />{o.courier && <p className="text-[13.5px] text-[var(--nd-muted)]">{o.courier.point && o.courier.seenAt ? <>{tr(["Position du livreur à", "موقع الموصّل على الساعة", "Courier position at"], locale)} {clock(o.courier.seenAt, locale)}</> : tr(["Le livreur ne partage pas encore sa position.", "لم يشارك الموصّل موقعه بعد.", "The courier is not sharing their position yet."], locale)}</p>}</div>}
                 <div className={card}><p className="flex items-center justify-between text-[20px] font-extrabold"><span>{o.status === "delivered" ? tr(["Payé en espèces", "دُفع نقدًا", "Paid in cash"], locale) : tr(["À payer en espèces", "المبلغ نقدًا", "To pay in cash"], locale)}</span><bdi className="text-[var(--nd-brand)]">{dt(o.total, locale)}</bdi></p><p className="mt-1 text-[14px] text-[var(--nd-muted)]">{tr(["dont livraison", "منها التوصيل", "including delivery"], locale)} <bdi>{dt(o.deliveryFee, locale)}</bdi></p>
@@ -186,8 +399,53 @@ function trackStops(o: Order, locale: Locale) {
 }
 
 export function DeliveryOrders() {
+  const [tab, setTab] = useState<"active" | "history" | "all">("all");
   const auth = useAuth(); const query = trpc.delivery.orders.useQuery(undefined, { enabled: auth.isAuthenticated });
-  return <Shell>{({ locale }) => <><Hero title={tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale)} back={{ href: HOME.href, label: tr(HOME.label, locale) }} />{!auth.loading && !auth.isAuthenticated ? <LoginPrompt locale={locale} /> : auth.loading || query.isLoading ? <Skeleton h="h-48" /> : query.data?.length ? <ul className="flex max-w-3xl flex-col gap-3">{query.data.map(o => <li key={o.id}><Link href={`/livraison/suivi/${o.reference}`} className={`${card} flex flex-wrap items-center justify-between gap-3 hover:border-[var(--nd-brand)]`}><span className="min-w-0"><bdi className="block font-bold">{o.parts.map(p => p.storeName).join(" + ")}</bdi><span className="text-[13.5px] text-[var(--nd-muted)]">{formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)} · <span dir="ltr">{o.reference}</span></span></span><span className="flex items-center gap-3"><bdi className="font-bold">{dt(o.total, locale)}</bdi><Badge tone={orderTone(o.status)}>{tr(ORDER_STATUS[o.status], locale)}</Badge></span></Link></li>)}</ul> : <Empty text={query.isError ? tr(["Commandes indisponibles pour le moment.", "الطلبات غير متاحة حاليًا.", "Orders unavailable right now."], locale) : tr(["Aucune livraison pour le moment.", "لا توجد طلبات بعد.", "No deliveries yet."], locale)} />}</>}</Shell>;
+  const list = query.data ?? [];
+  const activeCount = list.filter(o => o.status !== "delivered" && o.status !== "cancelled").length;
+  const shown = list.filter(o => tab === "all" ? true : tab === "active" ? (o.status !== "delivered" && o.status !== "cancelled") : (o.status === "delivered" || o.status === "cancelled"));
+  return (
+    <Shell>
+      {({ locale }) => (
+        <>
+          <Hero title={tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale)} back={{ href: HOME.href, label: tr(HOME.label, locale) }} />
+          {!auth.loading && !auth.isAuthenticated ? <LoginPrompt locale={locale} /> : auth.loading || query.isLoading ? <Skeleton h="h-48" /> : list.length ? (
+            <div className="max-w-3xl">
+              <div role="tablist" aria-label={tr(["Filtrer les livraisons", "تصفية الطلبات", "Filter deliveries"], locale)} className="mb-5 flex flex-wrap gap-2 border-b border-[var(--nd-line)] pb-3">
+                {([["all", ["Toutes", "الكل", "All"], list.length], ["active", ["En cours", "جارية", "Ongoing"], activeCount], ["history", ["Historique", "السابقة", "History"], list.length - activeCount]] as const).map(([key, label, count]) => (
+                  <button key={key} role="tab" type="button" aria-selected={tab === key} onClick={() => setTab(key)} className={`nd-chip gap-2 border transition ${tab === key ? "!border-[var(--rj-neon,#2ef59a)] !bg-[var(--rj-neon,#2ef59a)] !text-[var(--rj-ink,#07131f)] shadow-sm" : "border-[var(--nd-line)] !bg-white hover:border-[var(--nd-brand)]"}`}>
+                    {tr(label, locale)} <span className="rounded-full bg-black/10 px-2 py-0.5 text-[12px] font-bold">{count}</span>
+                  </button>
+                ))}
+              </div>
+              {shown.length ? (
+                <ul className="flex flex-col gap-3">
+                  {shown.map(o => (
+                    <li key={o.id}>
+                      <Link href={`/livraison/suivi/${o.reference}`} className={`${card} flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-[var(--nd-brand)] hover:shadow-sm`}>
+                        <span className="min-w-0">
+                          <bdi className="block text-[16.5px] font-extrabold">{o.parts.map(p => p.storeName).join(" + ")}</bdi>
+                          <span className="text-[13.5px] text-[var(--nd-muted)]">{formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)} · <span dir="ltr">{o.reference}</span></span>
+                        </span>
+                        <span className="flex items-center gap-3">
+                          <bdi className="font-extrabold text-[var(--nd-brand)]">{dt(o.total, locale)}</bdi>
+                          <Badge tone={o.status === "delivering" ? "neon" : orderTone(o.status)}>{tr(ORDER_STATUS[o.status], locale)}</Badge>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty text={tr(["Aucune commande dans cet onglet.", "لا توجد طلبات في هذا القسم.", "No orders in this tab."], locale)} />
+              )}
+            </div>
+          ) : (
+            <Empty text={query.isError ? tr(["Commandes indisponibles pour le moment.", "الطلبات غير متاحة حاليًا.", "Orders unavailable right now."], locale) : tr(["Aucune livraison pour le moment.", "لا توجد طلبات بعد.", "No deliveries yet."], locale)} />
+          )}
+        </>
+      )}
+    </Shell>
+  );
 }
 
 /** Après l'inscription (`?adresse=1`), demande tout de suite la localisation. */

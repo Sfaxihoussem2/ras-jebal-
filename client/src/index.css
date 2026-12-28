@@ -2,18 +2,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
-@theme { --color-ink: #0c1514; --color-teal-700: #004e89; --color-teal-600: #004e89; --color-orange-600: #ff6b35; --color-sand: #f3f8f2; --color-mist: #f3f8f2; --font-sans: 'Noto Sans Arabic', 'Inter', sans-serif; }
-:root { --background: #fff; --foreground: #0c1514; --border: #dee2d6; --radius: 1rem; font-family: 'Noto Sans Arabic', 'Inter', sans-serif; color: var(--foreground); background: var(--background); }
+@theme { --color-ink: #07131f; --color-teal-700: #0fa968; --color-teal-600: #0fa968; --color-orange-600: #ff7a3d; --color-sand: #f4f7fa; --color-mist: #f4f7fa; --font-sans: 'Noto Sans Arabic', 'Inter', sans-serif; }
+:root { --background: #fff; --foreground: #07131f; --border: #e3e8ef; --radius: 1rem; font-family: 'Noto Sans Arabic', 'Inter', sans-serif; color: var(--foreground); background: var(--background); }
 @layer base {
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; font-family: 'Noto Sans Arabic', 'Inter', sans-serif; }
-  body { margin: 0; min-width: 320px; background: #fff; color: #0c1514; font-family: 'Noto Sans Arabic', 'Inter', sans-serif; }
+  body { margin: 0; min-width: 320px; background: #fff; color: #07131f; font-family: 'Noto Sans Arabic', 'Inter', sans-serif; }
   button, input, select { font: inherit; }
   a { color: inherit; text-decoration: none; }
 }
 .container { width: 100%; margin: 0 auto; padding-inline: 1.25rem; }
-.input { width: 100%; border: 1px solid #d8e1da; border-radius: .75rem; background: #fff; padding: .7rem .85rem; outline: none; font-weight: 400; }
-.input:focus { border-color: #004e89; box-shadow: 0 0 0 3px rgba(0, 78, 137, .1); }
+.input { width: 100%; border: 1px solid #e3e8ef; border-radius: .75rem; background: #fff; padding: .7rem .85rem; outline: none; font-weight: 400; }
+.input:focus { border-color: #0fa968; box-shadow: 0 0 0 3px rgba(15, 169, 104, .14); }
 @media (min-width: 640px) { .container { padding-inline: 2rem; } }
 @media (min-width: 1024px) { .container { max-width: 1320px; padding-inline: 3rem; } }
 .logo-mark { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 15px; overflow: hidden; color: #fff; background: #0F766E; font-size: 12px; font-weight: 800; letter-spacing: -.08em; }

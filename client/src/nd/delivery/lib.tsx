@@ -25,7 +25,7 @@ export const ORDER_STATUS: Record<DeliveryStatus, T3> = { placed: ["Recherche d'
 export const PART_STATUS: Record<PartStatus, T3> = { new: ["Commande reçue", "تم استلام الطلب", "Order received"], accepted: ["En préparation", "قيد التحضير", "Being prepared"], ready: ["Prête", "جاهزة", "Ready"], collected: ["Récupérée par le livreur", "استلمها الموصّل", "Picked up"], rejected: ["Refusée", "مرفوضة", "Declined"] };
 export const DAYS: T3[] = [["Lundi", "الاثنين", "Monday"], ["Mardi", "الثلاثاء", "Tuesday"], ["Mercredi", "الأربعاء", "Wednesday"], ["Jeudi", "الخميس", "Thursday"], ["Vendredi", "الجمعة", "Friday"], ["Samedi", "السبت", "Saturday"], ["Dimanche", "الأحد", "Sunday"]];
 
-const TONE = { wait: "bg-[#fef6e4] text-[#8a4b05]", ok: "bg-[#e7f6ec] text-[#05603a]", bad: "bg-[#fef3f2] text-[#b42318]", off: "bg-[#eef0f2] text-[#3a4249]" };
+const TONE = { wait: "bg-[#fff1e8] text-[#b54708]", ok: "bg-[var(--rj-lime,#dcfce9)] text-[var(--rj-forest,#123d2f)]", bad: "bg-[#fef3f2] text-[#b42318]", off: "bg-[#e3e8ef] text-[#475569]", neon: "bg-[var(--rj-neon,#2ef59a)] text-[var(--rj-ink,#07131f)]" };
 export const Badge = ({ children, tone }: { children: ReactNode; tone: keyof typeof TONE }) => <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-0.5 text-[13px] font-bold ${TONE[tone]}`}>{children}</span>;
 export const orderTone = (s: DeliveryStatus): keyof typeof TONE => (s === "cancelled" ? "bad" : s === "placed" ? "wait" : "ok");
 export const partTone = (s: PartStatus): keyof typeof TONE => (s === "rejected" ? "bad" : s === "new" || s === "accepted" ? "wait" : "ok");
@@ -65,13 +65,13 @@ export function useDeliveryCart() {
 export type Stop = { key: string | number; title: ReactNode; note?: ReactNode; state: "todo" | "now" | "done" | "bad"; icon: "restaurant" | "patisserie" | "courier" | "home"; children?: ReactNode };
 const ICON = { restaurant: Store, patisserie: Cake, courier: Bike, home: Home };
 /** Le trajet de la commande : chaque établissement, le livreur, puis la maison. */
-export function Route({ stops }: { stops: Stop[] }) {
+export function Route({ stops, dark = false }: { stops: Stop[]; dark?: boolean }) {
   return (
     <ol className="flex flex-col">{stops.map((s, i) => { const Icon = s.state === "done" ? Check : s.state === "bad" ? X : ICON[s.icon]; return (
       <li key={s.key} className="relative flex gap-4 pb-6 last:pb-0">
-        {i < stops.length - 1 && <span aria-hidden className={`absolute bottom-0 start-[19px] top-10 border-s-2 ${s.state === "done" ? "border-[var(--nd-brand)]" : "border-dashed border-[var(--nd-field)]"}`} />}
-        <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full ${s.state === "done" ? "bg-[var(--nd-brand)] text-white" : s.state === "now" ? "bg-[var(--nd-promo)] text-white" : s.state === "bad" ? "bg-[#fef3f2] text-[var(--nd-danger)]" : "border-2 border-[var(--nd-field)] bg-white text-[var(--nd-muted)]"}`}><Icon size={18} /></span>
-        <div className="min-w-0 flex-1 pt-1.5"><div className="font-bold leading-tight">{s.title}</div>{s.note && <div className="mt-0.5 text-[14px] text-[var(--nd-muted)]">{s.note}</div>}{s.children}</div>
+        {i < stops.length - 1 && <span aria-hidden className={`absolute bottom-0 start-[19px] top-10 border-s-2 ${s.state === "done" ? (dark ? "border-[var(--rj-neon,#2ef59a)]" : "border-[var(--nd-brand)]") : dark ? "border-dashed border-white/20" : "border-dashed border-[var(--nd-field)]"}`} />}
+        <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full ${s.state === "done" ? (dark ? "bg-[var(--rj-neon,#2ef59a)] text-[var(--rj-ink,#07131f)]" : "bg-[var(--nd-brand)] text-white") : s.state === "now" ? "bg-[var(--nd-promo)] text-white" : s.state === "bad" ? "bg-[#fef3f2] text-[var(--nd-danger)]" : dark ? "border-2 border-white/25 bg-[var(--rj-ink-700,#0f2942)] text-white/75" : "border-2 border-[var(--nd-field)] bg-white text-[var(--nd-muted)]"}`}><Icon size={18} /></span>
+        <div className="min-w-0 flex-1 pt-1.5"><div className={`font-bold leading-tight ${dark ? "text-white" : ""}`}>{s.title}</div>{s.note && <div className={`mt-0.5 text-[14px] ${dark ? "text-white/70" : "text-[var(--nd-muted)]"}`}>{s.note}</div>}{s.children}</div>
       </li>); })}</ol>
   );
 }
@@ -90,9 +90,12 @@ export function Modal({ title, onClose, locale, children, footer, wide }: { titl
     </dialog>
   );
 }
-export function Stepper({ value, onChange, min = 1, label, locale }: { value: number; onChange: (n: number) => void; min?: number; label: string; locale: Locale }) {
-  const b = "grid size-10 place-items-center rounded-lg text-[20px] font-bold text-[var(--nd-brand)] hover:bg-[var(--nd-brand-soft)] disabled:opacity-35";
-  return <div dir="ltr" className="inline-flex shrink-0 items-center rounded-[10px] border border-[var(--nd-line)] bg-white"><button type="button" className={b} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={tr([`Moins : ${label}`, `إنقاص: ${label}`, `Fewer: ${label}`], locale)}>−</button><span aria-live="polite" className="w-7 text-center font-bold">{value}</span><button type="button" className={b} disabled={value >= 20} onClick={() => onChange(value + 1)} aria-label={tr([`Plus : ${label}`, `زيادة: ${label}`, `More: ${label}`], locale)}>+</button></div>;
+export function Stepper({ value, onChange, min = 1, label, locale, variant = "light" }: { value: number; onChange: (n: number) => void; min?: number; label: string; locale: Locale; variant?: "light" | "dark" }) {
+  const dark = variant === "dark";
+  const b = dark
+    ? "grid size-9 place-items-center rounded-full bg-white/12 text-[19px] font-bold text-white transition hover:bg-[var(--rj-neon,#2ef59a)] hover:text-[var(--rj-ink,#07131f)] disabled:opacity-35"
+    : "grid size-10 place-items-center rounded-lg text-[20px] font-bold text-[var(--nd-brand)] hover:bg-[var(--nd-brand-soft)] disabled:opacity-35";
+  return <div dir="ltr" className={`inline-flex shrink-0 items-center gap-1 ${dark ? "rounded-full bg-white/10 p-1 text-white" : "rounded-[10px] border border-[var(--nd-line)] bg-white"}`}><button type="button" className={b} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={tr([`Moins : ${label}`, `إنقاص: ${label}`, `Fewer: ${label}`], locale)}>−</button><span aria-live="polite" className="w-7 text-center font-bold">{value}</span><button type="button" className={b} disabled={value >= 20} onClick={() => onChange(value + 1)} aria-label={tr([`Plus : ${label}`, `زيادة: ${label}`, `More: ${label}`], locale)}>+</button></div>;
 }
 export const DishPhoto = ({ src, className }: { src: string | null; className: string }) => src ? <img src={src} alt="" loading="lazy" className={`bg-[var(--nd-line-soft)] object-cover ${className}`} /> : <span aria-hidden className={`grid place-items-center bg-[var(--nd-line-soft)] text-[var(--nd-placeholder)] ${className}`}><Store size={24} /></span>;
 

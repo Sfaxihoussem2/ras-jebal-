@@ -1,9 +1,23 @@
 @layer theme, base, components, utilities;
-/* Nouveau design (maquette Figma « Page 3 ») : pages internes uniquement. L'accueil garde son style. */
+/* Nouveau design (maquette Figma « Page 3 » — palette « Méditerranée ») */
 .nd {
-  --nd-white: #ffffff; --nd-bg: #f5f6f7; --nd-line: #e1e4e8; --nd-line-soft: #f0f2f4; --nd-field: #c9ced4; --nd-placeholder: #8a939c;
-  --nd-muted: #5b636b; --nd-ink-2: #3a4249; --nd-ink: #1c2228; --nd-brand: #0e5e6f; --nd-brand-dark: #0b4a57; --nd-brand-soft: #e3f0f2;
-  --nd-promo: #c2410c; --nd-danger: #b42318; --nd-footer-text: #b6bdc4;
+  --rj-ink: #07131f;
+  --rj-ink-700: #0f2942;
+  --rj-neon: #2ef59a;
+  --rj-neon-700: #0fa968;
+  --rj-blue: #1e6bff;
+  --rj-blue-300: #6fb2ff;
+  --rj-orange: #ff7a3d;
+  --rj-mist: #f4f7fa;
+  --rj-line: #e3e8ef;
+  --rj-slate: #64748b;
+  --rj-forest: #123d2f;
+  --rj-mint: #b8f7cf;
+  --rj-lime: #dcfce9;
+
+  --nd-white: #ffffff; --nd-bg: var(--rj-mist); --nd-line: var(--rj-line); --nd-line-soft: #eef2f6; --nd-field: #cbd5e1; --nd-placeholder: #8a96a3;
+  --nd-muted: var(--rj-slate); --nd-ink-2: var(--rj-ink-700); --nd-ink: var(--rj-ink); --nd-brand: var(--rj-neon-700); --nd-brand-dark: var(--rj-forest); --nd-brand-soft: var(--rj-lime);
+  --nd-promo: var(--rj-orange); --nd-danger: #b42318; --nd-footer-text: #b6c2cf;
   min-height: 100vh; display: flex; flex-direction: column; background: var(--nd-bg); color: var(--nd-ink);
   font-family: "Cairo", "Noto Sans Arabic", "Inter", sans-serif; line-height: 1.4;
 }
@@ -20,7 +34,13 @@
 .nd-btn--outline { background: var(--nd-white); color: var(--nd-brand); }
 .nd-btn--outline:hover:not(:disabled) { background: var(--nd-brand-soft); color: var(--nd-brand); }
 .nd-btn--soft { background: var(--nd-brand-soft); border-color: var(--nd-brand-soft); color: var(--nd-brand); }
-.nd-btn--soft:hover:not(:disabled) { background: #cfe5e9; border-color: #cfe5e9; }
+.nd-btn--soft:hover:not(:disabled) { background: var(--rj-mint); border-color: var(--rj-mint); color: var(--rj-ink); }
+.nd-btn--neon { background: var(--rj-neon); border-color: var(--rj-neon); color: var(--rj-ink); font-weight: 800; }
+.nd-btn--neon:hover:not(:disabled) { background: #1ee48a; border-color: #1ee48a; color: var(--rj-ink); }
+.nd-btn--ink { background: var(--rj-ink); border-color: var(--rj-ink); color: #fff; }
+.nd-btn--ink:hover:not(:disabled) { background: var(--rj-ink-700); border-color: var(--rj-ink-700); color: #fff; }
+.nd-chip--neon[aria-pressed="true"] { background: var(--rj-neon); color: var(--rj-ink); box-shadow: 0 6px 18px rgb(46 245 154 / .28); }
+.nd-cart-dark { border: 1px solid rgb(255 255 255 / .08); border-radius: 20px; background: var(--rj-ink); color: #fff; }
 .nd-btn:disabled { opacity: .55; cursor: not-allowed; }
 .nd-label { font-size: 14px; font-weight: 600; color: var(--nd-ink); }
 .nd-input { width: 100%; height: 48px; padding-inline: 14px; border: 1.5px solid var(--nd-field); border-radius: 10px; background: var(--nd-white); color: var(--nd-ink); font-size: 15px; outline: none; }

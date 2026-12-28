@@ -216,7 +216,7 @@ function PillArrowButton({
   variant?: "blue" | "dark";
   onClick?: () => void;
 }) {
-  const bg = variant === "dark" ? "bg-[#0c1514] hover:bg-[#1a2b29]" : "bg-[#004e89] hover:bg-[#003d6b]";
+  const bg = variant === "dark" ? "bg-[#07131f] hover:bg-[#0f2942]" : "bg-[#0fa968] hover:bg-[#123d2f]";
   const arrowSrc = variant === "dark" ? "/figma/icon-arrow-light.svg" : "/figma/icon-arrow-dark.svg";
 
   return (
@@ -319,7 +319,7 @@ export default function Home() {
 
   return (
     <div
-      className="bg-white text-[#0c1514] flex flex-col items-start w-full overflow-x-hidden font-['Noto_Sans_Arabic','Inter',sans-serif]"
+      className="bg-white text-[#07131f] flex flex-col items-start w-full overflow-x-hidden font-['Noto_Sans_Arabic','Inter',sans-serif]"
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
       {/* ════════════════════════════════════════════════════════════════════
@@ -365,7 +365,7 @@ export default function Home() {
               className="flex flex-col items-start font-['Inter',sans-serif] font-bold leading-normal whitespace-nowrap"
               dir="ltr"
             >
-              <span className="text-[12px] text-[#fcb07e] tracking-[2px]">
+              <span className="text-[12px] text-[#dcfce9] tracking-[2px]">
                 {locale === "ar" ? "رأس الجبل" : "RAS JEBEL"}
               </span>
               <span className="text-[15px] text-white tracking-[1.5px]">DIGITAL</span>
@@ -377,7 +377,7 @@ export default function Home() {
             aria-label={t.menu}
             className="hidden lg:flex items-center gap-[18px] h-[44px] px-[28px] rounded-full bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.14)] backdrop-blur-[10px]"
           >
-            <a href="#home" className="text-[14px] font-bold text-[#fcb07e] whitespace-nowrap">
+            <a href="#home" className="text-[14px] font-bold text-[#dcfce9] whitespace-nowrap">
               {t.navHome}
             </a>
 
@@ -390,13 +390,13 @@ export default function Home() {
                   setProfessionalsOpen(false);
                   setDiscoverOpen(false);
                 }}
-                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>{t.navServices}</span>
                 <ChevronDown size={14} className={`transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
               </button>
               {servicesOpen && (
-                <div className="absolute top-[calc(100%+14px)] start-0 w-[235px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                <div className="absolute top-[calc(100%+14px)] start-0 w-[235px] rounded-[20px] bg-white p-2 text-[#07131f] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#e3e8ef] z-50">
                   {[
                     { href: "/services-publics", label: t.navPublicServices },
                     { href: "/prieres", label: t.navPrayerTimes },
@@ -411,7 +411,7 @@ export default function Home() {
                         setServicesOpen(false);
                         setLocation(item.href);
                       }}
-                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#07131f] hover:bg-[#f4f7fa] hover:text-[#0fa968] transition-colors text-start"
                     >
                       {item.label}
                     </button>
@@ -429,13 +429,13 @@ export default function Home() {
                   setServicesOpen(false);
                   setDiscoverOpen(false);
                 }}
-                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-white hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>{t.navLocalProfessionals}</span>
                 <ChevronDown size={14} className={`transition-transform ${professionalsOpen ? "rotate-180" : ""}`} />
               </button>
               {professionalsOpen && (
-                <div className="absolute top-[calc(100%+14px)] start-1/2 w-[250px] -translate-x-1/2 rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                <div className="absolute top-[calc(100%+14px)] start-1/2 w-[250px] -translate-x-1/2 rounded-[20px] bg-white p-2 text-[#07131f] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#e3e8ef] z-50">
                   {[
                     { href: "/commerces", label: t.navUsefulPlaces },
                     { href: "/prestataires", label: t.navServicesArtisans },
@@ -447,7 +447,7 @@ export default function Home() {
                         setProfessionalsOpen(false);
                         setLocation(item.href);
                       }}
-                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#07131f] hover:bg-[#f4f7fa] hover:text-[#0fa968] transition-colors text-start"
                     >
                       {item.label}
                     </button>
@@ -459,21 +459,21 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLocation("/commerces")}
-              className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              className="text-[14px] font-medium text-white hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t.navBusinesses}
             </button>
             <button
               type="button"
               onClick={() => setLocation("/marketplace")}
-              className="text-[14px] font-medium text-white hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              className="text-[14px] font-medium text-white hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
             >
               {t.navMarketplace}
             </button>
             <button
               type="button"
               onClick={() => setLocation("/immobilier")}
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-emerald-300 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-emerald-300 hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Building2 size={14} />
               <span>{t.navRealEstate}</span>
@@ -487,13 +487,13 @@ export default function Home() {
                   setDiscoverOpen((open) => !open);
                   setServicesOpen(false);
                 }}
-                className="inline-flex items-center gap-1 text-[14px] font-bold text-sky-200 hover:text-[#fcb07e] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-sky-200 hover:text-[#dcfce9] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>{t.navDiscover}</span>
                 <ChevronDown size={14} className={`transition-transform ${discoverOpen ? "rotate-180" : ""}`} />
               </button>
               {discoverOpen && (
-                <div className="absolute top-[calc(100%+14px)] end-0 w-[250px] rounded-[20px] bg-white p-2 text-[#0c1514] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#dee2d6] z-50">
+                <div className="absolute top-[calc(100%+14px)] end-0 w-[250px] rounded-[20px] bg-white p-2 text-[#07131f] shadow-[0_20px_50px_rgba(12,21,20,0.22)] border border-[#e3e8ef] z-50">
                   {[
                     { href: "/patrimoine", label: t.navHeritage },
                     { href: "/nature-tourisme", label: t.navNatureTourism },
@@ -507,7 +507,7 @@ export default function Home() {
                         setDiscoverOpen(false);
                         setLocation(item.href);
                       }}
-                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#0c1514] hover:bg-[#f3f8f2] hover:text-[#004e89] transition-colors text-start"
+                      className="flex w-full items-center rounded-[14px] px-3.5 py-2.5 text-sm font-semibold text-[#07131f] hover:bg-[#f4f7fa] hover:text-[#0fa968] transition-colors text-start"
                     >
                       {item.label}
                     </button>
@@ -525,9 +525,9 @@ export default function Home() {
               aria-label={t.language}
               className="h-[40px] rounded-full bg-[rgba(255,255,255,0.12)] border border-[rgba(255,255,255,0.25)] px-3.5 text-xs font-bold text-white outline-none cursor-pointer backdrop-blur-md"
             >
-              <option value="ar" className="text-[#0c1514]">عربي</option>
-              <option value="fr" className="text-[#0c1514]">FR</option>
-              <option value="en" className="text-[#0c1514]">EN</option>
+              <option value="ar" className="text-[#07131f]">عربي</option>
+              <option value="fr" className="text-[#07131f]">FR</option>
+              <option value="en" className="text-[#07131f]">EN</option>
             </select>
 
             <button
@@ -541,7 +541,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLocation("/commerces")}
-              className="bg-[#004e89] hover:bg-[#003d6b] transition-colors h-[42px] lg:h-[46px] px-[18px] lg:px-[24px] rounded-full text-[13.5px] lg:text-[14.5px] font-bold text-white whitespace-nowrap cursor-pointer"
+              className="bg-[#0fa968] hover:bg-[#123d2f] transition-colors h-[42px] lg:h-[46px] px-[18px] lg:px-[24px] rounded-full text-[13.5px] lg:text-[14.5px] font-bold text-white whitespace-nowrap cursor-pointer"
             >
               {t.addBusiness}
             </button>
@@ -561,9 +561,9 @@ export default function Home() {
         {menuOpen && (
           <nav
             aria-label={t.menu}
-            className="lg:hidden relative z-30 mx-5 mt-2 p-4 rounded-2xl bg-[#0c1514]/95 border border-white/15 backdrop-blur-md flex flex-col gap-3 text-white text-[15px] font-medium"
+            className="lg:hidden relative z-30 mx-5 mt-2 p-4 rounded-2xl bg-[#07131f]/95 border border-white/15 backdrop-blur-md flex flex-col gap-3 text-white text-[15px] font-medium"
           >
-            <a href="#home" onClick={() => setMenuOpen(false)} className="text-[#fcb07e] font-bold py-1">
+            <a href="#home" onClick={() => setMenuOpen(false)} className="text-[#dcfce9] font-bold py-1">
               {t.navHome}
             </a>
             <div className="border-t border-white/10 pt-2">
@@ -644,12 +644,12 @@ export default function Home() {
               title={t.weatherViewFull}
               className="inline-flex items-center gap-2 px-3.5 py-[5px] rounded-full bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] border border-[rgba(255,255,255,0.3)] backdrop-blur-md text-white transition-colors"
             >
-              <CloudSun size={16} className="text-[#fcb07e]" />
+              <CloudSun size={16} className="text-[#dcfce9]" />
               <span className="font-['Inter',sans-serif] font-extrabold text-[13px]">
                 {weather ? `${weather.temperature}°C` : "17°C"}
               </span>
               <span className="text-xs text-white/85">{t.weatherCity}</span>
-              <span className="hidden sm:inline text-[11px] text-[#fcb07e]">· {weatherCondition}</span>
+              <span className="hidden sm:inline text-[11px] text-[#dcfce9]">· {weatherCondition}</span>
             </a>
           </div>
 
@@ -661,7 +661,7 @@ export default function Home() {
             <span className="block text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.25)]">
               {t.heroTitleTop}
             </span>
-            <span className="block text-[#fcb07e]">{t.heroTitleAccent}</span>
+            <span className="block text-[#dcfce9]">{t.heroTitleAccent}</span>
           </h1>
 
           <div className="h-[12px]" />
@@ -678,7 +678,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLocation("/commerces")}
-              className="flex items-center gap-[10px] h-[52px] px-[24px] rounded-[14px] bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[15px] shadow-[0_10px_30px_rgba(240,247,140,0.28)] cursor-pointer"
+              className="flex items-center gap-[10px] h-[52px] px-[24px] rounded-[14px] bg-[#0fa968] hover:bg-[#123d2f] transition-colors text-white font-bold text-[15px] shadow-[0_10px_30px_rgba(240,247,140,0.28)] cursor-pointer"
             >
               <span>{t.exploreBusinesses}</span>
               <img src="/figma/icon-arrow.svg" alt="" className="size-[18px]" aria-hidden="true" />
@@ -701,7 +701,7 @@ export default function Home() {
               href="#offers"
               className="rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors"
             >
-              <span className="size-10 rounded-xl bg-[#004e89] text-white grid place-items-center shrink-0">
+              <span className="size-10 rounded-xl bg-[#0fa968] text-white grid place-items-center shrink-0">
                 <Tag size={18} />
               </span>
               <div className="min-w-0">
@@ -757,7 +757,7 @@ export default function Home() {
               aria-label={locale === "ar" ? "مقدّم خدمات" : locale === "fr" ? "Prestataires de services" : "Service providers"}
               className="rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors cursor-pointer"
             >
-              <span className="size-10 rounded-xl bg-[#ffb347] text-[#0c1514] grid place-items-center shrink-0">
+              <span className="size-10 rounded-xl bg-[#ffb347] text-[#07131f] grid place-items-center shrink-0">
                 <Wrench size={19} />
               </span>
               <div className="min-w-0 flex-1">
@@ -780,7 +780,7 @@ export default function Home() {
               rel="noreferrer"
               className="rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors"
             >
-              <span className="size-10 rounded-xl bg-[#ff6b35] text-white grid place-items-center shrink-0">
+              <span className="size-10 rounded-xl bg-[#ff7a3d] text-white grid place-items-center shrink-0">
                 <CloudSun size={18} />
               </span>
               <div className="min-w-0">
@@ -796,7 +796,7 @@ export default function Home() {
               onClick={() => setLocation("/commerces")}
               className="col-span-2 md:col-span-1 rounded-[16px] bg-white/10 hover:bg-white/18 border border-white/18 backdrop-blur-md p-4 flex items-center gap-3 text-start transition-colors cursor-pointer"
             >
-              <span className="size-10 rounded-xl bg-[#fcb07e] text-[#0c1514] grid place-items-center shrink-0">
+              <span className="size-10 rounded-xl bg-[#dcfce9] text-[#07131f] grid place-items-center shrink-0">
                 <Store size={18} />
               </span>
               <div className="min-w-0">
@@ -831,12 +831,12 @@ export default function Home() {
       <section
         id="partners"
         aria-label={t.partnersTitle}
-        className="w-full bg-white border-b border-[#dee2d6] py-[56px] flex flex-col items-center gap-[28px] overflow-hidden"
+        className="w-full bg-white border-b border-[#e3e8ef] py-[56px] flex flex-col items-center gap-[28px] overflow-hidden"
       >
         <div className="flex items-center gap-[12px] px-4">
-          <span className="h-px w-[48px] bg-[#dee2d6]" aria-hidden="true" />
+          <span className="h-px w-[48px] bg-[#e3e8ef]" aria-hidden="true" />
           <p className="text-[14px] font-medium text-[#5e6670] text-center">{t.partnersTitle}</p>
-          <span className="h-px w-[48px] bg-[#dee2d6]" aria-hidden="true" />
+          <span className="h-px w-[48px] bg-[#e3e8ef]" aria-hidden="true" />
         </div>
 
         <div className="relative h-[60px] w-full overflow-hidden flex items-center" dir="ltr">
@@ -847,7 +847,7 @@ export default function Home() {
                 className="flex items-center gap-[10px] opacity-55 hover:opacity-90 transition-opacity shrink-0"
               >
                 <img src={partner.mark} alt="" className="size-[30px]" aria-hidden="true" />
-                <span className="font-extrabold text-[21px] text-[#0c1514] tracking-[-0.5px] whitespace-nowrap">
+                <span className="font-extrabold text-[21px] text-[#07131f] tracking-[-0.5px] whitespace-nowrap">
                   {locale === "ar" ? partner.nameAr : partner.name}
                 </span>
               </div>
@@ -875,12 +875,12 @@ export default function Home() {
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 w-full">
           <div className="flex flex-col items-start gap-[20px]">
-            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#0c1514] text-[14px] font-medium text-[#0c1514]">
+            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#07131f] text-[14px] font-medium text-[#07131f]">
               {t.categories}
             </span>
             <h2
               id="cat-heading"
-              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#0c1514]"
+              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#07131f]"
             >
               {t.categoriesHeading1}
               <br />
@@ -900,20 +900,20 @@ export default function Home() {
           {categoryEntries.map((cat) => (
             <article
               key={cat.filterKey}
-              className="bg-[#f3f8f2] rounded-[20px] h-[316px] pt-[28px] px-[24px] pb-[24px] flex flex-col items-start transition-transform duration-200 hover:-translate-y-1"
+              className="bg-[#f4f7fa] rounded-[20px] h-[316px] pt-[28px] px-[24px] pb-[24px] flex flex-col items-start transition-transform duration-200 hover:-translate-y-1"
             >
               <div className="flex items-start justify-between w-full">
-                <div className="bg-[#ff6b35] size-[56px] rounded-[14px] flex items-center justify-center shrink-0">
+                <div className="bg-[#ff7a3d] size-[56px] rounded-[14px] flex items-center justify-center shrink-0">
                   <img src={cat.icon} alt="" className="size-[28px]" aria-hidden="true" />
                 </div>
-                <span className="bg-white border border-[#dee2d6] rounded-full px-[10px] py-[4px] text-[12px] font-medium text-[#5e6670]">
+                <span className="bg-white border border-[#e3e8ef] rounded-full px-[10px] py-[4px] text-[12px] font-medium text-[#5e6670]">
                   {cat.count[locale]}
                 </span>
               </div>
 
               <div className="h-[24px]" />
 
-              <h3 className="font-bold text-[24px] text-[#0c1514] leading-snug">
+              <h3 className="font-bold text-[24px] text-[#07131f] leading-snug">
                 {cat.title[locale]}
               </h3>
 
@@ -944,16 +944,16 @@ export default function Home() {
       <section
         id="offers"
         aria-labelledby="offers-heading"
-        className="w-full bg-[#f3f8f2] px-5 sm:px-10 lg:px-[108px] py-16 lg:py-[110px] flex flex-col gap-[40px]"
+        className="w-full bg-[#f4f7fa] px-5 sm:px-10 lg:px-[108px] py-16 lg:py-[110px] flex flex-col gap-[40px]"
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 w-full">
           <div className="flex flex-col items-start gap-[20px]">
-            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#0c1514] text-[14px] font-medium text-[#0c1514]">
+            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#07131f] text-[14px] font-medium text-[#07131f]">
               {t.offersEyebrow}
             </span>
             <h2
               id="offers-heading"
-              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#0c1514]"
+              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#07131f]"
             >
               {t.offersHeading}
             </h2>
@@ -968,7 +968,7 @@ export default function Home() {
             role="tab"
             aria-selected={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
-            className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#004e89] border-[#004e89] text-white" : "bg-white border-[#0c1514] text-[#0c1514] hover:bg-white/80"}`}
+            className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === "all" ? "bg-[#0fa968] border-[#0fa968] text-white" : "bg-white border-[#07131f] text-[#07131f] hover:bg-white/80"}`}
           >
             {locale === "ar" ? "كل التصنيفات" : locale === "fr" ? "Toutes les catégories" : "All categories"}
           </button>
@@ -979,7 +979,7 @@ export default function Home() {
               role="tab"
               aria-selected={activeCategory === category}
               onClick={() => setActiveCategory(category)}
-              className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === category ? "bg-[#004e89] border-[#004e89] text-white" : "bg-white border-[#0c1514] text-[#0c1514] hover:bg-white/80"}`}
+              className={`h-[50px] px-[20px] rounded-full border-[1.5px] font-bold text-[14.5px] transition-colors cursor-pointer ${activeCategory === category ? "bg-[#0fa968] border-[#0fa968] text-white" : "bg-white border-[#07131f] text-[#07131f] hover:bg-white/80"}`}
             >
               {category}
             </button>
@@ -993,16 +993,16 @@ export default function Home() {
             className="flex gap-[24px] overflow-x-auto no-scrollbar pb-2 scroll-smooth"
           >
             {offersQuery.isPending ? (
-              <p className="rounded-[20px] border border-[#dee2d6] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Chargement des offres…" : "Loading offers…"}</p>
+              <p className="rounded-[20px] border border-[#e3e8ef] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Chargement des offres…" : "Loading offers…"}</p>
             ) : offersQuery.isError ? (
               <p role="alert" className="rounded-[20px] border border-red-200 bg-red-50 p-8 text-red-800">{locale === "fr" ? "Impossible de charger les offres." : "Offers could not be loaded."}</p>
             ) : visibleOffers.length === 0 ? (
-              <p className="rounded-[20px] border border-[#dee2d6] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Aucune offre active pour le moment." : "No active offers are available right now."}</p>
+              <p className="rounded-[20px] border border-[#e3e8ef] bg-white p-8 text-[#5e6670]">{locale === "fr" ? "Aucune offre active pour le moment." : "No active offers are available right now."}</p>
             ) : visibleOffers.map((offer) => {
               return (
                 <article
                   key={offer.slug}
-                  className="w-[280px] shrink-0 bg-white border border-[#dee2d6] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.06)] flex flex-col"
+                  className="w-[280px] shrink-0 bg-white border border-[#e3e8ef] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.06)] flex flex-col"
                 >
                   <div
                     className="relative h-[150px] w-full flex items-center justify-center px-4"
@@ -1010,14 +1010,14 @@ export default function Home() {
                   >
                     {offer.image ? <img src={offer.image} alt="" className="absolute inset-0 size-full object-cover opacity-70" /> : null}
                     <span className="relative font-black text-[24px] leading-[30px] text-white text-center">{offer.merchantName}</span>
-                    {offer.discountPercentage ? <span className="absolute top-[14px] left-[14px] bg-[#004e89] text-white rounded-full px-[10px] py-[4px] font-extrabold text-[13px]">-{offer.discountPercentage}%</span> : null}
+                    {offer.discountPercentage ? <span className="absolute top-[14px] left-[14px] bg-[#0fa968] text-white rounded-full px-[10px] py-[4px] font-extrabold text-[13px]">-{offer.discountPercentage}%</span> : null}
                   </div>
 
                   <div className="p-[20px] flex flex-col items-center text-center gap-[10px] flex-1">
-                    <small className="font-bold text-[13px] text-[#0c1514] tracking-[1px]">
+                    <small className="font-bold text-[13px] text-[#07131f] tracking-[1px]">
                       {offer.category}
                     </small>
-                    <h3 className="font-bold text-[20px] leading-[28px] text-[#0c1514] h-[56px] flex items-center justify-center line-clamp-2">
+                    <h3 className="font-bold text-[20px] leading-[28px] text-[#07131f] h-[56px] flex items-center justify-center line-clamp-2">
                       {offer.title}
                     </h3>
                     <p className="text-[12.5px] text-[#5e6670] line-clamp-2">{offer.description}</p>
@@ -1027,7 +1027,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setLocation(offer.detailsUrl || `/offres/${offer.slug}`)}
-                      className="mt-auto w-full h-[48px] rounded-[12px] bg-[#0c1514] hover:bg-[#1a2b29] transition-colors text-white font-bold text-[14px] flex items-center justify-center gap-[8px] cursor-pointer"
+                      className="mt-auto w-full h-[48px] rounded-[12px] bg-[#07131f] hover:bg-[#0f2942] transition-colors text-white font-bold text-[14px] flex items-center justify-center gap-[8px] cursor-pointer"
                     >
                       <span>{t.viewDetails}</span>
                       <img src="/figma/icon-triangle.svg" alt="" className="size-[10px]" aria-hidden="true" />
@@ -1043,15 +1043,15 @@ export default function Home() {
             onClick={scrollCarouselNext}
             disabled={isOfferCarouselAtEnd || visibleOffers.length <= 1}
             aria-label={t.nextOffer}
-            className="hidden md:flex items-center justify-center absolute left-[-27px] top-[127px] size-[54px] rounded-full bg-white border border-[#dee2d6] shadow-[0_6px_18px_rgba(13,20,20,0.12)] hover:scale-105 transition-transform cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+            className="hidden md:flex items-center justify-center absolute left-[-27px] top-[127px] size-[54px] rounded-full bg-white border border-[#e3e8ef] shadow-[0_6px_18px_rgba(13,20,20,0.12)] hover:scale-105 transition-transform cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <img src="/figma/icon-chevron-slider.svg" alt="" className="size-[22px]" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="w-full h-[4px] bg-[#dee2d6] rounded-[2px] overflow-hidden relative">
+        <div className="w-full h-[4px] bg-[#e3e8ef] rounded-[2px] overflow-hidden relative">
           <div
-            className="h-full bg-[#004e89] rounded-[2px] transition-all duration-300"
+            className="h-full bg-[#0fa968] rounded-[2px] transition-all duration-300"
             style={{ width: `${scrollProgress}%` }}
           />
         </div>
@@ -1061,8 +1061,8 @@ export default function Home() {
           ZONE 6 · MISSION SPLIT BANNER
       ════════════════════════════════════════════════════════════════════ */}
       <section className="w-full grid grid-cols-1 lg:grid-cols-2" aria-label={t.missionTitle1}>
-        <div className="bg-[#fcb07e] flex flex-col justify-center items-start gap-[24px] px-6 sm:px-12 lg:ps-[108px] lg:pe-[72px] py-16 lg:py-[80px] min-h-[420px] lg:h-[520px]">
-          <h2 className="font-extrabold text-[34px] sm:text-[42px] lg:text-[46px] leading-[1.26] text-[#0c1514]">
+        <div className="bg-[#dcfce9] flex flex-col justify-center items-start gap-[24px] px-6 sm:px-12 lg:ps-[108px] lg:pe-[72px] py-16 lg:py-[80px] min-h-[420px] lg:h-[520px]">
+          <h2 className="font-extrabold text-[34px] sm:text-[42px] lg:text-[46px] leading-[1.26] text-[#07131f]">
             {t.missionTitle1}
             <br />
             {t.missionTitle2}
@@ -1092,10 +1092,10 @@ export default function Home() {
         aria-labelledby="about-heading"
         className="w-full bg-white px-5 sm:px-10 lg:px-[108px] py-16 lg:py-[120px] flex flex-col gap-[56px]"
       >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#dee2d6] pb-[56px] w-full">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#e3e8ef] pb-[56px] w-full">
           <h2
             id="about-heading"
-            className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#0c1514]"
+            className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#07131f]"
           >
             {t.howHeading1}
             <br />
@@ -1118,8 +1118,8 @@ export default function Home() {
                   <span
                     className={`px-[12px] py-[4px] rounded-full font-['Inter',sans-serif] font-medium text-[14px] shrink-0 transition-colors ${
                       isActive
-                        ? "bg-[#004e89] text-white"
-                        : "bg-[#fee7d4] text-[#004e89] group-hover:bg-[#fdd4b2]"
+                        ? "bg-[#0fa968] text-white"
+                        : "bg-[#fee7d4] text-[#0fa968] group-hover:bg-[#fdd4b2]"
                     }`}
                   >
                     {step.num}
@@ -1127,7 +1127,7 @@ export default function Home() {
                   <div className="flex flex-col gap-[10px]">
                     <h3
                       className={`font-bold text-[24px] sm:text-[30px] leading-snug transition-colors ${
-                        isActive ? "text-[#0c1514]" : "text-[#a3a9a2] group-hover:text-[#5e6670]"
+                        isActive ? "text-[#07131f]" : "text-[#a3a9a2] group-hover:text-[#5e6670]"
                       }`}
                     >
                       {step.title[locale]}
@@ -1165,7 +1165,7 @@ export default function Home() {
           <div className="flex flex-col items-start gap-[16px]">
             <h2
               id="products-heading"
-              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#0c1514]"
+              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#07131f]"
             >
               {t.products}
             </h2>
@@ -1182,7 +1182,7 @@ export default function Home() {
             ? liveProducts.map((item: any) => (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#dee2d6] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.05)] flex flex-col"
+                  className="bg-white border border-[#e3e8ef] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.05)] flex flex-col"
                 >
                   <div className="relative h-[210px] w-full bg-[#ebe9e9] flex flex-col items-center justify-center gap-[8px] overflow-hidden">
                     {item.image ? (
@@ -1190,7 +1190,7 @@ export default function Home() {
                     ) : (
                       <>
                         <img src="/figma/icon-tag.svg" alt="" className="size-[30px]" aria-hidden="true" />
-                        <span className="font-bold text-[12.5px] text-[#004e89]">
+                        <span className="font-bold text-[12.5px] text-[#0fa968]">
                           {t.localProduct}
                         </span>
                       </>
@@ -1206,13 +1206,13 @@ export default function Home() {
                   </div>
 
                   <div className="p-[20px] pb-[22px] flex flex-col items-start gap-[6px] flex-1">
-                    <small className="font-bold text-[11px] text-[#004e89] tracking-[1.2px] uppercase truncate w-full">
+                    <small className="font-bold text-[11px] text-[#0fa968] tracking-[1.2px] uppercase truncate w-full">
                       {item.storeName ?? t.merchant}
                     </small>
-                    <h3 className="font-bold text-[18px] text-[#0c1514] min-h-[50px] line-clamp-2">
+                    <h3 className="font-bold text-[18px] text-[#07131f] min-h-[50px] line-clamp-2">
                       {item.name}
                     </h3>
-                    <strong className="font-bold text-[18px] leading-[26px] text-[#004e89]">
+                    <strong className="font-bold text-[18px] leading-[26px] text-[#0fa968]">
                       {localizeField(item.price, locale, t.priceMissing)}
                     </strong>
                     <p className="text-[12px] text-[#5e6670] truncate w-full">
@@ -1226,7 +1226,7 @@ export default function Home() {
                       onClick={() =>
                         item.slug ? setLocation(`/produits/${item.slug}`) : setLocation("/marketplace")
                       }
-                      className="mt-auto w-full h-[46px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[14.5px] flex items-center justify-center gap-[8px] cursor-pointer"
+                      className="mt-auto w-full h-[46px] rounded-full bg-[#0fa968] hover:bg-[#123d2f] transition-colors text-white font-bold text-[14.5px] flex items-center justify-center gap-[8px] cursor-pointer"
                     >
                       <span>{t.cart}</span>
                       <img src="/figma/icon-bag-prod.svg" alt="" className="size-[17px]" aria-hidden="true" />
@@ -1237,11 +1237,11 @@ export default function Home() {
             : fallbackProducts.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#dee2d6] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.05)] flex flex-col"
+                  className="bg-white border border-[#e3e8ef] rounded-[20px] overflow-hidden shadow-[0_8px_24px_rgba(13,20,20,0.05)] flex flex-col"
                 >
                   <div className="relative h-[210px] w-full bg-[#ebe9e9] flex flex-col items-center justify-center gap-[8px] overflow-hidden">
                     <img src="/figma/icon-tag.svg" alt="" className="size-[30px]" aria-hidden="true" />
-                    <span className="font-bold text-[12.5px] text-[#004e89]">{t.localProduct}</span>
+                    <span className="font-bold text-[12.5px] text-[#0fa968]">{t.localProduct}</span>
                     <button
                       type="button"
                       aria-label={t.favorites}
@@ -1253,13 +1253,13 @@ export default function Home() {
                   </div>
 
                   <div className="p-[20px] pb-[22px] flex flex-col items-start gap-[6px] flex-1">
-                    <small className="font-bold text-[11px] text-[#004e89] tracking-[1px] truncate w-full">
+                    <small className="font-bold text-[11px] text-[#0fa968] tracking-[1px] truncate w-full">
                       {item.storeName[locale]}
                     </small>
-                    <h3 className="font-bold text-[18px] text-[#0c1514] min-h-[50px] line-clamp-2">
+                    <h3 className="font-bold text-[18px] text-[#07131f] min-h-[50px] line-clamp-2">
                       {item.name[locale]}
                     </h3>
-                    <strong className="font-bold text-[18px] leading-[26px] text-[#004e89]">
+                    <strong className="font-bold text-[18px] leading-[26px] text-[#0fa968]">
                       {item.price[locale]}
                     </strong>
                     <p className="text-[12px] text-[#5e6670] truncate w-full">{item.note[locale]}</p>
@@ -1269,7 +1269,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setLocation("/marketplace")}
-                      className="mt-auto w-full h-[46px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[14.5px] flex items-center justify-center gap-[8px] cursor-pointer"
+                      className="mt-auto w-full h-[46px] rounded-full bg-[#0fa968] hover:bg-[#123d2f] transition-colors text-white font-bold text-[14.5px] flex items-center justify-center gap-[8px] cursor-pointer"
                     >
                       <span>{t.cart}</span>
                       <img src="/figma/icon-bag-prod.svg" alt="" className="size-[17px]" aria-hidden="true" />
@@ -1317,12 +1317,12 @@ export default function Home() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-[64px] items-center w-full">
           <div className="flex flex-col items-start gap-[24px]">
-            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#0c1514] text-[14px] font-medium text-[#0c1514]">
+            <span className="inline-flex items-center px-[16px] py-[6px] rounded-full border border-[#07131f] text-[14px] font-medium text-[#07131f]">
               {t.whyUsPill}
             </span>
             <h2
               id="stats-heading"
-              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#0c1514]"
+              className="font-extrabold text-[36px] sm:text-[44px] lg:text-[54px] leading-[1.22] text-[#07131f]"
             >
               {t.trustHeading1}
               <br />
@@ -1332,24 +1332,24 @@ export default function Home() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[24px] w-full">
               <div className="bg-[#ebe9e9] rounded-[20px] px-[24px] py-[28px] flex flex-col items-start gap-[12px]">
-                <div className="bg-[#ff6b35] size-[56px] rounded-[14px] flex items-center justify-center">
+                <div className="bg-[#ff7a3d] size-[56px] rounded-[14px] flex items-center justify-center">
                   <img src="/figma/icon-cat-pro.svg" alt="" className="size-[28px]" aria-hidden="true" />
                 </div>
-                <strong className="font-['Inter',sans-serif] font-extrabold text-[44px] leading-none text-[#0c1514]">
+                <strong className="font-['Inter',sans-serif] font-extrabold text-[44px] leading-none text-[#07131f]">
                   {stats.data?.businesses ? `${stats.data.businesses}+` : "62+"}
                 </strong>
-                <span className="font-bold text-[18px] text-[#0c1514]">{t.nearbyServicesStat}</span>
+                <span className="font-bold text-[18px] text-[#07131f]">{t.nearbyServicesStat}</span>
                 <p className="text-[14px] leading-[22px] text-[#5e6670]">{t.nearbyServicesDesc}</p>
               </div>
 
               <div className="bg-[#ebe9e9] rounded-[20px] px-[24px] py-[28px] flex flex-col items-start gap-[12px]">
-                <div className="bg-[#ff6b35] size-[56px] rounded-[14px] flex items-center justify-center">
+                <div className="bg-[#ff7a3d] size-[56px] rounded-[14px] flex items-center justify-center">
                   <img src="/figma/icon-cat-food.svg" alt="" className="size-[28px]" aria-hidden="true" />
                 </div>
-                <strong className="font-['Inter',sans-serif] font-extrabold text-[44px] leading-none text-[#0c1514]">
+                <strong className="font-['Inter',sans-serif] font-extrabold text-[44px] leading-none text-[#07131f]">
                   {stats.data?.products ? `${stats.data.products}+` : "175+"}
                 </strong>
-                <span className="font-bold text-[18px] text-[#0c1514]">{t.refShopsStat}</span>
+                <span className="font-bold text-[18px] text-[#07131f]">{t.refShopsStat}</span>
                 <p className="text-[14px] leading-[22px] text-[#5e6670]">{t.refShopsDesc}</p>
               </div>
             </div>
@@ -1364,7 +1364,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="bg-[#0c1514] rounded-[28px] p-8 sm:p-12 lg:p-[56px] flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full">
+        <div className="bg-[#07131f] rounded-[28px] p-8 sm:p-12 lg:p-[56px] flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full">
           <h2 className="font-extrabold text-[28px] sm:text-[36px] lg:text-[42px] leading-[1.28] text-white">
             {t.bottomBanner1}
             <br />
@@ -1379,7 +1379,7 @@ export default function Home() {
       ════════════════════════════════════════════════════════════════════ */}
       <footer
         role="contentinfo"
-        className="w-full bg-[#0c1514] pt-[88px] pb-[32px] px-5 sm:px-10 lg:px-[108px] flex flex-col gap-[56px]"
+        className="w-full bg-[#07131f] pt-[88px] pb-[32px] px-5 sm:px-10 lg:px-[108px] flex flex-col gap-[56px]"
       >
         <div className="flex flex-col lg:flex-row items-start justify-between gap-10 w-full">
           <div className="flex flex-col items-start gap-[20px]">
@@ -1391,7 +1391,7 @@ export default function Home() {
                 className="flex flex-col items-start font-['Inter',sans-serif] font-bold leading-normal"
                 dir="ltr"
               >
-                <span className="text-[12px] text-[#fcb07e] tracking-[2px]">
+                <span className="text-[12px] text-[#dcfce9] tracking-[2px]">
                   {locale === "ar" ? "رأس الجبل" : "RAS JEBEL"}
                 </span>
                 <span className="text-[15px] text-white tracking-[1.5px]">DIGITAL</span>
@@ -1425,7 +1425,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={newsletter.isPending}
-                className="h-[46px] px-[22px] rounded-full bg-[#004e89] hover:bg-[#003d6b] transition-colors text-white font-bold text-[14px] shrink-0 cursor-pointer disabled:opacity-60"
+                className="h-[46px] px-[22px] rounded-full bg-[#0fa968] hover:bg-[#123d2f] transition-colors text-white font-bold text-[14px] shrink-0 cursor-pointer disabled:opacity-60"
               >
                 {newsletter.isPending ? "..." : t.subscribe}
               </button>
@@ -1437,31 +1437,31 @@ export default function Home() {
           aria-label={t.menu}
           className="border-y border-[rgba(255,255,255,0.1)] py-[32px] flex flex-wrap items-center justify-center gap-6 sm:gap-[40px] text-[15px] font-medium text-[rgba(255,255,255,0.85)]"
         >
-          <a href="#home" className="hover:text-[#fcb07e] transition-colors">
+          <a href="#home" className="hover:text-[#dcfce9] transition-colors">
             {t.navHome}
           </a>
-          <button type="button" onClick={() => setLocation("/commerces")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
+          <button type="button" onClick={() => setLocation("/commerces")} className="hover:text-[#dcfce9] transition-colors cursor-pointer">
             {t.navBusinesses}
           </button>
-          <button type="button" onClick={() => setLocation("/marketplace")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
+          <button type="button" onClick={() => setLocation("/marketplace")} className="hover:text-[#dcfce9] transition-colors cursor-pointer">
             {t.navMarketplace}
           </button>
-          <button type="button" onClick={() => setLocation("/pharmacies")} className="hover:text-[#fcb07e] transition-colors text-emerald-300 cursor-pointer">
+          <button type="button" onClick={() => setLocation("/pharmacies")} className="hover:text-[#dcfce9] transition-colors text-emerald-300 cursor-pointer">
             {t.navPharmacies}
           </button>
-          <button type="button" onClick={() => setLocation("/buses")} className="hover:text-[#fcb07e] transition-colors text-sky-300 cursor-pointer">
+          <button type="button" onClick={() => setLocation("/buses")} className="hover:text-[#dcfce9] transition-colors text-sky-300 cursor-pointer">
             {t.navBuses}
           </button>
-          <a href="#categories" className="hover:text-[#fcb07e] transition-colors">
+          <a href="#categories" className="hover:text-[#dcfce9] transition-colors">
             {t.navServices}
           </a>
-          <a href="#offers" className="hover:text-[#fcb07e] transition-colors">
+          <a href="#offers" className="hover:text-[#dcfce9] transition-colors">
             {t.navOffers}
           </a>
-          <button type="button" onClick={() => setLocation("/commerces")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
+          <button type="button" onClick={() => setLocation("/commerces")} className="hover:text-[#dcfce9] transition-colors cursor-pointer">
             {t.addBusiness}
           </button>
-          <button type="button" onClick={() => setLocation("/contact")} className="hover:text-[#fcb07e] transition-colors cursor-pointer">
+          <button type="button" onClick={() => setLocation("/contact")} className="hover:text-[#dcfce9] transition-colors cursor-pointer">
             {t.contactUs}
           </button>
         </nav>
