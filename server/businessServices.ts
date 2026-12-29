@@ -7,7 +7,7 @@ import {
   type BusinessServiceConfig,
 } from "../shared/businessServices";
 import { getDb } from "./db";
-import { getPracticalData, setPracticalData } from "./moderation";
+import { getPracticalData, setPracticalData } from "./modules";
 
 const configKey = (businessId: number) => `biz-services:${businessId}`;
 
