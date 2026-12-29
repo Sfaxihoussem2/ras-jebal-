@@ -23,7 +23,7 @@ function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
   const dhuhr = prayer.data?.timings?.Dhuhr;
   const info = "flex items-center gap-1.5 whitespace-nowrap hover:underline";
   return (
-    <div className="hidden h-9 bg-[var(--rj-ink,#07131f)] text-[13px] text-white md:block">
+    <div className="hidden h-9 bg-[#0f2942] text-[13px] text-white md:block">
       <div className="nd-container flex h-full items-center justify-between">
         <div className="flex items-center gap-7">
           {weather.data && <Link href="/meteo" className={info}><Icon name="sun" />{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
@@ -65,7 +65,7 @@ function Header({ locale, setLocale, hideSearch }: { locale: Locale; setLocale: 
           <Link href="/compte" className={action}><Icon name="user" /><span className="hidden sm:inline">{tr(["Mon compte", "حسابي", "My account"], locale)}</span></Link>
           <Link href="/compte/favoris" className={action}><Icon name="heart" /><span className="hidden sm:inline">{tr(["Favoris", "المفضلة", "Favourites"], locale)}</span></Link>
           {cart.count > 0 && <Link href="/panier" aria-label={tr([`Panier : ${cart.count} article(s)`, `السلّة: ${cart.count}`, `Cart: ${cart.count} item(s)`], locale)} className={action}><span className="relative"><ShoppingBag size={20} aria-hidden /><span className="absolute -end-2 -top-2 grid min-w-[18px] place-items-center rounded-full bg-[var(--nd-promo)] px-1 text-[11px] font-bold leading-[18px] text-white">{cart.count}</span></span></Link>}
-          <Link href="/pro/inscription" className="nd-btn nd-btn--m nd-btn--neon hidden rounded-full lg:inline-flex"><Icon name="plus" />{tr(["Ajouter mon activité", "أضف نشاطك التجاري", "Add my business"], locale)}</Link>
+          <Link href="/pro/inscription" className="nd-btn nd-btn--m nd-btn--neon hidden lg:inline-flex"><Icon name="plus" />{tr(["Ajouter mon activité", "أضف نشاطك التجاري", "Add my business"], locale)}</Link>
           <button type="button" className="grid size-10 place-items-center rounded-lg lg:hidden" aria-expanded={open} aria-controls="nd-menu" aria-label={tr(["Menu", "القائمة", "Menu"], locale)} onClick={() => setOpen(o => !o)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
       </div>

@@ -14,6 +14,7 @@ export type Section = { href: string; label: T3; icon: LucideIcon; columns: Colu
 const find = (q: string) => `/commerces?q=${encodeURIComponent(q)}`; const cat = (slug: string) => `/commerces/categorie/${slug}`;
 const FOOD = cat("restauration-et-cafes-a-ras-jebel-gouvernorat-de-bizerte-tunisie-8"); const HOME = cat("maison-construction-et-bricolage-a-ras-jebel-5");
 
+const rank = (href: string) => href === "/immobilier" ? 3 : href === "/guide" ? 2 : href === "/nature-tourisme" ? 1 : 0;
 export const SECTIONS: Section[] = [
   { href: "/commerces", label: ["Shopping", "التسوّق", "Shopping"], icon: ShoppingBag, tile: "shop", columns: [
     { title: ["Mode et beauté", "الموضة والجمال", "Fashion and beauty"], all: cat("vetements-et-accessoires-a-ras-jebel-2"), links: [[find("vêtement"), ["Vêtements", "الملابس", "Clothing"]], [find("bijoux"), ["Bijoux", "المجوهرات", "Jewellery"]], [find("accessoires"), ["Accessoires", "الإكسسوارات", "Accessories"]], [find("beauté"), ["Beauté", "الجمال", "Beauty"]]] },
@@ -85,8 +86,8 @@ export function DesktopMenu({ locale }: { locale: Locale }) {
   return (
     <div ref={root} className="hidden lg:block" onMouseLeave={() => later(null, 220)} onMouseEnter={() => clearTimeout(timer.current)} onBlur={e => { if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) setOpen(null); }}
       onKeyDown={e => { if (e.key === "Escape" && open) { const back = root.current?.querySelector<HTMLElement>(`[data-section="${open}"]`); setOpen(null); back?.focus(); } }} onClick={e => { if ((e.target as Element).closest("a")) { clearTimeout(timer.current); setOpen(null); } }}>
-      <ul className="nd-container flex h-14 items-center gap-0.5 xl:gap-1">{sections.map(s => { const on = open === s.href; const here = location === s.href || location.startsWith(`${s.href}/`); return (
-        <li key={s.href} className={`relative flex h-14 items-center ${on ? "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-[var(--nd-brand)]" : ""}`} onMouseEnter={() => later(s.columns.length ? s.href : null, open ? 60 : 140)}>
+      <ul className="nd-container flex h-14 items-center gap-0.5 xl:gap-1">{[...sections].sort((a, b) => rank(a.href) - rank(b.href)).map(s => { const on = open === s.href; const here = location === s.href || location.startsWith(`${s.href}/`); return (
+        <li key={s.href} className={`relative flex h-14 items-center ${s.href === "/immobilier" ? "ms-auto" : ""} ${on ? "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-[var(--nd-brand)]" : ""}`} onMouseEnter={() => later(s.columns.length ? s.href : null, open ? 60 : 140)}>
           <span className={`flex h-10 items-center rounded-lg ${on || here ? "bg-[var(--nd-brand-soft)] text-[var(--nd-brand)]" : "hover:bg-[var(--nd-brand-soft)] hover:text-[var(--nd-brand)]"}`}><Link href={s.href} aria-current={here ? "page" : undefined} className={`flex h-10 items-center whitespace-nowrap text-[14.5px] font-semibold xl:text-[16px] ${s.columns.length ? "pe-0.5 ps-2 xl:pe-1 xl:ps-3.5" : "px-2 xl:px-3.5"}`}>{tr(s.label, locale)}</Link>
             {s.columns.length > 0 && <button type="button" data-section={s.href} aria-expanded={on} aria-controls="nd-mega" aria-label={tr([`Sous-menu ${s.label[0]}`, `قائمة ${s.label[1]}`, `${s.label[2]} submenu`], locale)} onClick={() => { clearTimeout(timer.current); setOpen(on ? null : s.href); }} className="grid h-10 w-6 place-items-center pe-1 xl:w-8 xl:pe-1.5"><ChevronDown size={16} aria-hidden className={`transition-transform motion-reduce:transition-none ${on ? "rotate-180" : ""}`} /></button>}</span>
         </li>); })}</ul>

@@ -76,10 +76,10 @@ export default function Home() {
             </section>
 
             {stats.data?.available && (
-              <div className="nd-container grid grid-cols-2 gap-4 py-6 lg:grid-cols-5">
-                {counters.map(([key, label]) => <div key={key} className="nd-card p-4 text-center"><p className="text-[30px] font-extrabold">{String(stats.data![key])}</p><p className="text-[13px] text-[var(--nd-muted)]">{tr(label, locale)}</p></div>)}
-                <p className="col-span-2 self-center text-[15px] font-extrabold text-[#0f7a5c] lg:col-span-1">{tr(["Des informations publiques vérifiées, sans prix ni avis inventés.", "معلومات عامة متحققة، من غير أسعار ولا تقييمات مخترعة.", "Checked public information, with no invented prices or reviews."], locale)}</p>
-              </div>
+              <div className="nd-container pt-12"><div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--nd-line)] lg:grid-cols-5">
+                {counters.map(([key, label]) => <div key={key} className="border-e border-[var(--nd-line)] p-6 text-center"><p className="text-[30px] font-extrabold">{String(stats.data![key])}</p><p className="text-[13px] text-[var(--nd-muted)]">{tr(label, locale)}</p></div>)}
+                <p className="col-span-2 self-center px-6 py-4 text-[15px] font-extrabold text-[#0f7a5c] lg:col-span-1">{tr(["Des informations publiques vérifiées, sans prix ni avis inventés.", "معلومات عامة متحققة، من غير أسعار ولا تقييمات مخترعة.", "Checked public information, with no invented prices or reviews."], locale)}</p>
+              </div></div>
             )}
 
             <Section>
