@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Link } from "wouter";
-import { Check, Flag, Users } from "lucide-react";
+import { Check, Flag, LucideIcon, Mail, MapPin, Phone, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AlertSubscribe } from "@/components/AlertSubscribe";
 import { useSiteSettings } from "@/lib/siteSettings";
@@ -20,7 +20,7 @@ const PAGES: [string, T3][] = [
 const INFO: T3 = ["Informations", "معلومات", "Information"];
 
 /** Gabarit des pages d’information (Figma 12.01–12.05) : bandeau, article et sommaire. */
-function InfoLayout({ path, intro, children }: { path: string; intro: T3; children: (locale: Loc) => ReactNode }) {
+function InfoLayout({ path, intro, plain, children }: { path: string; intro: T3; plain?: boolean; children: (locale: Loc) => ReactNode }) {
   const title = PAGES.find(p => p[0] === path)![1];
   return (
     <NdShell>
@@ -34,10 +34,10 @@ function InfoLayout({ path, intro, children }: { path: string; intro: T3; childr
             </div>
           </header>
           <div className="nd-container flex flex-col gap-12 pb-[72px] pt-10 lg:flex-row lg:items-start">
-            <aside className="order-last shrink-0 rounded-2xl border border-[#e1e4e8] p-6 lg:w-[300px]">
+            {!plain && <aside className="order-last shrink-0 rounded-2xl border border-[#e1e4e8] p-6 lg:w-[300px]">
               <p className="mb-1 text-[16px] font-bold">{tr(INFO, locale)}</p>
-              {PAGES.map(([href, label]) => <Link key={href} href={href} className={`block rounded-[10px] px-3 py-2 text-[14.5px] ${href === path ? "bg-[#e3f0f2] font-bold text-[#0e5e6f]" : "text-[#1c2228]"}`}>{tr(label, locale)}</Link>)}
-            </aside>
+              {PAGES.map(([href, label]) => <Link key={href} href={href} className={`block rounded-[10px] px-3 py-2 text-[14.5px] ${href === path ? "bg-[#e8f0ff] font-bold text-[#1e6bff]" : "text-[#1c2228]"}`}>{tr(label, locale)}</Link>)}
+            </aside>}
             <article className="flex min-w-0 flex-1 flex-col gap-7">{children(locale)}</article>
           </div>
         </>
@@ -74,46 +74,53 @@ export function ContactPage() {
   const [done, setDone] = useState<string | null>(null); const { settings } = useSiteSettings();
   const create = trpc.requests.create.useMutation({ onSuccess: r => setDone(r.reference), onError: e => toast.error(e.message) });
   const submit = (ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); const f = new FormData(ev.currentTarget); create.mutate({ kind: "contact", name: String(f.get("name")), phone: String(f.get("phone")), email: String(f.get("email") ?? ""), message: String(f.get("message")), payload: { subject: String(f.get("subject")) } }); };
-  const ways: [T3, string | undefined | null, string][] = [[["E-mail", "البريد الإلكتروني", "Email"], settings?.contactEmail, `mailto:${settings?.contactEmail}`], [["Téléphone", "الهاتف", "Phone"], settings?.contactPhone, `tel:${settings?.contactPhone?.replace(/\s+/g, "")}`]];
+  const ways: [LucideIcon, T3, string | undefined | null, string?][] = [[Mail, ["E-mail", "البريد الإلكتروني", "Email"], settings?.contactEmail, `mailto:${settings?.contactEmail}`], [Phone, ["Téléphone", "الهاتف", "Phone"], settings?.contactPhone, `tel:${settings?.contactPhone?.replace(/\s+/g, "")}`]];
   return (
-    <InfoLayout path="/contact" intro={["Une question, une suggestion ou un problème sur une page ? Nous répondons généralement sous deux jours ouvrés.", "سؤال، اقتراح أو مشكلة في صفحة؟ نردّ عادةً خلال يومي عمل.", "A question, suggestion or problem with a page? We usually reply within two working days."]}>
+    <InfoLayout path="/contact" plain intro={["Une question, une suggestion ou un problème sur une page ? Nous répondons généralement sous deux jours ouvrés.", "سؤال، اقتراح أو مشكلة في صفحة؟ نردّ عادةً خلال يومي عمل.", "A question, suggestion or problem with a page? We usually reply within two working days."]}>
       {locale => <>
-        <section className={card}>
-          <h2 className="text-[18px] font-bold">{tr(["Contact direct", "للتواصل المباشر", "Direct contact"], locale)}</h2>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-            {ways.filter(w => w[1]).map(([l, v, href]) => <div key={l[0]}><dt className="text-[13px] text-[#64748b]">{tr(l, locale)}</dt><dd><a href={href} className="font-semibold"><bdi dir="ltr">{v}</bdi></a></dd></div>)}
-            <div><dt className="text-[13px] text-[#64748b]">{tr(["Adresse", "العنوان", "Address"], locale)}</dt><dd className="font-semibold">{tr(["Ras Jebel, gouvernorat de Bizerte", "رأس الجبل، ولاية بنزرت", "Ras Jebel, Bizerte Governorate"], locale)}</dd></div>
-          </dl>
-          <p className="mt-3 text-[13.5px] text-[#5b636b]">{tr(["En cas d’urgence, appelez le 190 ou le 198.", "للطوارئ اتصل بـ 190 أو 198.", "In an emergency, call 190 or 198."], locale)}</p>
-        </section>
-        {done ? <div className={`${card} bg-emerald-50`} role="status"><p className="font-bold text-emerald-900">{tr(["Message envoyé", "تم إرسال الرسالة", "Message sent"], locale)} · <span className="font-mono">{done}</span></p></div> : (
-          <form onSubmit={submit} className={`${card} grid gap-3`}>
-            <h2 className="text-[18px] font-bold">{tr(["Envoyer un message", "أرسل رسالة", "Send a message"], locale)}</h2>
-            <Label text={tr(["Nom et prénom", "الاسم واللقب", "Full name"], locale)}><input name="name" required minLength={2} className={inputCls} /></Label>
-            <div className="grid gap-3 sm:grid-cols-2"><Label text={tr(["Téléphone", "الهاتف", "Phone"], locale)}><input name="phone" type="tel" required minLength={6} className={inputCls} /></Label><Label text={tr(["E-mail", "البريد الإلكتروني", "Email"], locale)}><input name="email" type="email" className={inputCls} /></Label></div>
-            <Label text={tr(["Sujet", "الموضوع", "Subject"], locale)}><select name="subject" className={inputCls}>{SUBJECTS.map(s => <option key={s[0]} value={s[0]}>{tr(s, locale)}</option>)}</select></Label>
-            <Label text={tr(["Message", "الرسالة", "Message"], locale)}><textarea name="message" required minLength={10} placeholder={tr(["Écrivez votre message…", "اكتب رسالتك هنا…", "Write your message…"], locale)} className={`${inputCls} min-h-32 py-2`} /></Label>
-            <label className="flex items-start gap-2 text-[14px]"><input type="checkbox" required className="mt-1" />{tr(["J’accepte que mes données servent uniquement à répondre à mon message", "أوافق على استعمال بياناتي للردّ على رسالتي فقط", "I agree that my data is used only to answer my message"], locale)}</label>
-            <button disabled={create.isPending} className={btnPrimary}>{tr(["Envoyer", "إرسال", "Send"], locale)}</button>
-          </form>
-        )}
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_330px]">
+          {done ? <div className={`${card} bg-emerald-50`} role="status"><p className="font-bold text-emerald-900">{tr(["Message envoyé", "تم إرسال الرسالة", "Message sent"], locale)} · <span className="font-mono">{done}</span></p></div> : (
+            <form onSubmit={submit} className={`${card} grid gap-4`}>
+              <h2 className="text-[18px] font-bold">{tr(["Envoyer un message", "أرسل رسالة", "Send a message"], locale)}</h2>
+              <Label text={tr(["Nom", "الاسم", "Name"], locale)}><input name="name" required minLength={2} placeholder={tr(["Nom et prénom", "الاسم واللقب", "Full name"], locale)} className={inputCls} /></Label>
+              <div className="grid gap-3 sm:grid-cols-2"><Label text={tr(["Téléphone", "الهاتف", "Phone"], locale)}><input name="phone" type="tel" required minLength={6} className={inputCls} /></Label><Label text={tr(["E-mail (facultatif)", "البريد الإلكتروني (اختياري)", "Email (optional)"], locale)}><input name="email" type="email" className={inputCls} /></Label></div>
+              <fieldset><legend className="mb-2 text-[14px] font-semibold">{tr(["Sujet", "الموضوع", "Subject"], locale)}</legend><div className="flex flex-wrap gap-2">{SUBJECTS.map((s, i) => <label key={s[0]} className="cursor-pointer rounded-full border border-[var(--nd-line)] px-4 py-1.5 text-[13.5px] font-semibold has-[:checked]:border-[#12a862] has-[:checked]:bg-[#2ef59a] has-[:focus-visible]:outline has-[:focus-visible]:outline-2"><input type="radio" name="subject" value={s[0]} defaultChecked={i === 0} className="sr-only" />{tr(s, locale)}</label>)}</div></fieldset>
+              <Label text={tr(["Message", "الرسالة", "Message"], locale)}><textarea name="message" required minLength={10} placeholder={tr(["Écrivez votre message…", "اكتب رسالتك هنا…", "Write your message…"], locale)} className={`${inputCls} min-h-32 py-2`} /></Label>
+              <label className="flex items-start gap-2 text-[14px]"><input type="checkbox" required className="mt-1" />{tr(["J’accepte que mes données servent uniquement à répondre à mon message", "أوافق على استعمال بياناتي للردّ على رسالتي فقط", "I agree that my data is used only to answer my message"], locale)}</label>
+              <button disabled={create.isPending} className="nd-btn nd-btn--neon justify-self-start">{tr(["Envoyer", "إرسال", "Send"], locale)}</button>
+            </form>
+          )}
+          <aside className="rounded-2xl bg-[#f5f6f7] p-5">
+            <h2 className="mb-4 text-[17px] font-bold">{tr(["Contact direct", "للتواصل المباشر", "Direct contact"], locale)}</h2>
+            <dl className="grid gap-4">{[...ways.filter(w => w[2]), [MapPin, ["Adresse", "العنوان", "Address"] as T3, tr(["Ras Jebel, gouvernorat de Bizerte", "رأس الجبل، ولاية بنزرت", "Ras Jebel, Bizerte Governorate"], locale), undefined] as (typeof ways)[number]].map(([Icon, l, v, href]) => <div key={l[0]} className="flex items-center gap-3"><span className="rounded-lg bg-[#e8f0ff] p-2 text-[#0e5e6f]"><Icon size={18} aria-hidden /></span><div><dt className="text-[12px] text-[#64748b]">{tr(l, locale)}</dt><dd className="text-[14px] font-bold">{href ? <a href={href}><bdi dir="ltr">{v}</bdi></a> : v}</dd></div></div>)}</dl>
+            <p className="mt-4 rounded-lg bg-[#fff4d6] p-3 text-[13px] text-[#8a5a00]">{tr(["En cas d’urgence, appelez le 190 ou le 198.", "للطوارئ اتصل بـ 190 أو 198.", "In an emergency, call 190 or 198."], locale)}</p>
+          </aside>
+        </div>
+        <p className="rounded-xl bg-[#e8f0ff] p-4 text-[14px] text-[#1e4fbf]"><Link href="/pro">{tr(["Professionnel ? Modifiez votre page dans l’espace pro : les changements sont publiés après relecture.", "أنت مهني وتريد تعديل صفحتك؟ ادخل إلى فضاء المهنيين: التعديلات تُنشر بعد مراجعة الإدارة.", "Are you a professional? Edit your page in the pro space: changes are published after review."], locale)}</Link></p>
       </>}
     </InfoLayout>
   );
 }
 
-const FAQ: [T3, T3, T3?][] = [
-  [["La plateforme est-elle gratuite ?", "هل استعمال المنصّة مجاني؟", "Is the platform free?"], ["Oui, pour les habitants et les visiteurs. L’inscription des professionnels est aussi gratuite dans cette version.", "نعم، للسكّان والزوّار. التسجيل للمهنيين مجاني أيضًا في هذه النسخة.", "Yes, for residents and visitors. Professional registration is also free in this version."]],
-  [["Comment payer une réservation ou une commande ?", "كيف أدفع عند الحجز أو الطلب؟", "How do I pay for a booking or order?"], ["Dans cette version, le paiement se fait en espèces : sur place pour une réservation, ou au livreur à la réception. Pas de paiement en ligne.", "في هذه النسخة يتمّ الدفع نقدًا: في المكان عند الحجز، أو للموزّع عند استلام الطلب. لا دفع إلكتروني.", "In this version payment is in cash: on site for bookings, or to the courier on delivery. No online payment."]],
+const TOPICS: T3[] = [["Tout", "الكل", "All"], ["Plateforme", "المنصّة", "Platform"], ["Réservations et rendez-vous", "الحجز والمواعيد", "Bookings"], ["Livraison", "التوصيل", "Delivery"], ["Professionnels", "المهنيون", "Professionals"]];
+const FAQ: [number[], T3, T3][] = [
+  [[1], ["La plateforme est-elle gratuite ?", "هل استعمال المنصّة مجاني؟", "Is the platform free?"], ["Oui, pour les habitants et les visiteurs. L’inscription des professionnels est aussi gratuite dans cette version.", "نعم، للسكّان والزوّار. التسجيل للمهنيين مجاني أيضًا في هذه النسخة.", "Yes, for residents and visitors. Professional registration is also free in this version."]],
+  [[2, 3], ["Comment payer une réservation ou une commande ?", "كيف أدفع عند الحجز أو الطلب؟", "How do I pay?"], ["Dans cette version, le paiement se fait en espèces : sur place pour une réservation, ou au livreur à la réception. Pas de paiement en ligne.", "في هذه النسخة يتمّ الدفع نقدًا: في المكان عند الحجز، أو للموزّع عند استلام الطلب. لا دفع إلكتروني.", "In this version payment is in cash: on site for bookings, or to the courier on delivery. No online payment."]],
+  [[2], ["Puis-je annuler une réservation ou un rendez-vous ?", "هل يمكنني إلغاء حجز أو موعد؟", "Can I cancel a booking or appointment?"], ["Contactez le professionnel ou passez par votre compte, le plus tôt possible.", "اتصل بالمهني أو ادخل إلى حسابك، في أقرب وقت ممكن.", "Contact the professional or use your account, as early as possible."]],
+  [[1], ["La plateforme donne-t-elle des consultations médicales ?", "هل المنصّة تقدّم استشارات طبية؟", "Does the platform give medical advice?"], ["Non. Les informations de santé sont indicatives. En cas d’urgence, appelez le 190.", "لا. المعلومات الصحية إرشادية فقط. في الحالات الاستعجالية اتصل بـ 190.", "No. Health information is for guidance only. In an emergency, call 190."]],
+  [[4], ["Comment ajouter mon activité ?", "كيف أضيف نشاطي التجاري؟", "How do I add my business?"], ["Utilisez « Ajouter mon activité ». Chaque page est relue avant publication.", "استعمل «أضف نشاطك التجاري». كل صفحة تُراجَع قبل نشرها.", "Use “Add my business”. Every page is reviewed before publication."]],
+  [[1], ["J’ai trouvé une information incorrecte, que faire ?", "وجدت معلومة غير صحيحة، ماذا أفعل؟", "I found wrong information. What do I do?"], ["Écrivez-nous depuis la page Contact avec le sujet « Information incorrecte ».", "راسلنا من صفحة «اتصل بنا» واختر «معلومة غير صحيحة».", "Write to us from the Contact page with the subject “Incorrect information”."]],
 ];
 
 export function FaqPage() {
+  const [topic, setTopic] = useState(0);
   return (
     <InfoLayout path="/faq" intro={["Réponses rapides sur la plateforme, la réservation, la livraison et l’espace professionnel", "إجابات سريعة عن المنصّة والحجز والتوصيل وفضاء المهنيين", "Quick answers about the platform, booking, delivery and the professional space"]}>
-      {locale => <>
-        <div>{FAQ.map(([q, a]) => <details key={q[0]} open className="border-b border-[#e1e4e8] py-4"><summary className="cursor-pointer font-bold">{tr(q, locale)}</summary><p className="mt-2 leading-[1.7] text-[#3a4249]">{tr(a, locale)}</p></details>)}</div>
-        <p>{tr(["Pas de réponse ?", "لم تجد إجابتك؟", "No answer?"], locale)} <Link href="/contact" className="font-bold text-[#0e5e6f]">{tr(["Écrivez-nous depuis la page Contact", "راسلنا من صفحة «اتصل بنا»", "Write to us from the Contact page"], locale)}</Link></p>
-      </>}
+      {locale => <div className="flex flex-col gap-3">
+        <div className="mb-1 flex flex-wrap gap-2">{TOPICS.map((t, i) => <button key={t[0]} type="button" aria-pressed={topic === i} onClick={() => setTopic(i)} className="rounded-full border border-[var(--nd-line)] px-4 py-1.5 text-[13.5px] font-semibold aria-pressed:border-[#12a862] aria-pressed:bg-[#2ef59a]">{tr(t, locale)}</button>)}</div>
+        {FAQ.filter(f => !topic || f[0].includes(topic)).map(([, q, a], i) => <details key={q[0]} open={!topic && i < 2} className="group rounded-xl border border-[var(--nd-line)] px-5 py-4 open:bg-[#f5f6f7]"><summary className="flex cursor-pointer list-none justify-between gap-4 font-bold">{tr(q, locale)}<span aria-hidden className="text-[#0e5e6f] group-open:hidden">+</span><span aria-hidden className="hidden text-[#0e5e6f] group-open:inline">−</span></summary><p className="mt-2 text-[14.5px] leading-[1.7] text-[#3a4249]">{tr(a, locale)}</p></details>)}
+        <p className="rounded-xl bg-[#e8f0ff] p-4 text-[14px] text-[#1e4fbf]"><Link href="/contact">{tr(["Pas de réponse ? Écrivez-nous depuis la page Contact.", "لم تجد إجابتك؟ راسلنا من صفحة «اتصل بنا».", "No answer? Write to us from the Contact page."], locale)}</Link></p>
+      </div>}
     </InfoLayout>
   );
 }

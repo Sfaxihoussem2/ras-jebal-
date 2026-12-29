@@ -389,7 +389,7 @@ export function DeliveryOrders() {
               <div role="tablist" aria-label={tr(["Filtrer les livraisons", "تصفية الطلبات", "Filter deliveries"], locale)} className="mb-5 flex flex-wrap gap-2 border-b border-[var(--nd-line)] pb-3">
                 {([["all", ["Toutes", "الكل", "All"], list.length], ["active", ["En cours", "جارية", "Ongoing"], activeCount], ["history", ["Historique", "السابقة", "History"], list.length - activeCount]] as const).map(([key, label, count]) => (
                   <button key={key} role="tab" type="button" aria-selected={tab === key} onClick={() => setTab(key)} className={`nd-chip gap-2 border transition ${tab === key ? "!border-[var(--rj-neon,#2ef59a)] !bg-[var(--rj-neon,#2ef59a)] !text-[var(--rj-ink,#07131f)] shadow-sm" : "border-[var(--nd-line)] !bg-white hover:border-[var(--nd-brand)]"}`}>
-                    {tr(label, locale)} <span className="rounded-full bg-black/10 px-2 py-0.5 text-[12px] font-bold">{count}</span>
+                    {tr(label as unknown as T3, locale)} <span className="rounded-full bg-black/10 px-2 py-0.5 text-[12px] font-bold">{count}</span>
                   </button>
                 ))}
               </div>
