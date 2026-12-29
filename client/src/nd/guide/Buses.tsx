@@ -1,12 +1,15 @@
-import { useMemo, useState } from "react";
-import { useLocation, useSearch } from "wouter";
-import { ArrowLeftRight, Bus, Car, ExternalLink, Info, Navigation, Phone, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useSearch } from "wouter";
+import { ArrowLeftRight, Bell, Bus, Car, ExternalLink, Info, Navigation, Phone, Search } from "lucide-react";
 import { BUS_LINES, BUS_SOURCE, RAS_JEBEL, minutesOf, nextDeparture, type BusLine } from "@shared/busLines";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { BUS_OFFSETS, loadBusAlerts, saveBusAlerts, type BusAlert, type BusDirection, type BusOffset } from "@/lib/busAlerts";
 import type { Locale } from "@/lib/i18n";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { Breadcrumb } from "../listing";
 import { NdShell } from "../Layout";
+import { busAlertMessage, showBusNotification } from "./BusAlerts";
 import { CityNotice, isSummerTimetable, maps, tunisMinutes, useNow } from "./Guide";
 import { Louages } from "./CityServices";
 
@@ -76,6 +79,96 @@ export function NdBuses() {
   );
 }
 
+function BusAlertCard({ line, direction, locale }: { line: BusLine & { n: number }; direction: BusDirection; locale: Locale }) {
+  const { user, isAuthenticated, loading } = useAuth();
+  const userId = user?.id;
+  const [alerts, setAlerts] = useState<BusAlert[]>(() => loadBusAlerts(userId));
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() =>
+    "Notification" in window ? Notification.permission : "unsupported"
+  );
+  useEffect(() => { setAlerts(loadBusAlerts(userId)); }, [userId]);
+
+  const t = (x: T3) => tr(x, locale);
+  const current = alerts.find(a => a.lineId === line.id && a.direction === direction);
+  const enabled = Boolean(current?.offsets.length);
+  const offsets: BusOffset[] = current?.offsets ?? [...BUS_OFFSETS];
+
+  const update = (next: BusAlert[]) => {
+    if (!userId) return;
+    setAlerts(next);
+    saveBusAlerts(userId, next);
+  };
+  const askPermission = async () => {
+    if (!("Notification" in window)) { setPermission("unsupported"); return "unsupported" as const; }
+    const answer = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    setPermission(answer);
+    return answer;
+  };
+  const toggle = async () => {
+    if (!userId) return;
+    const others = alerts.filter(a => !(a.lineId === line.id && a.direction === direction));
+    if (enabled) {
+      update(others);
+      return;
+    }
+    await askPermission();
+    update([...others, { lineId: line.id, direction, offsets: [...BUS_OFFSETS] }]);
+  };
+  const toggleOffset = (offset: BusOffset) => {
+    if (!userId || !enabled) return;
+    const has = offsets.includes(offset);
+    if (has && offsets.length === 1) return;
+    const nextOffsets = BUS_OFFSETS.filter(o => (o === offset ? !has : offsets.includes(o)));
+    const others = alerts.filter(a => !(a.lineId === line.id && a.direction === direction));
+    update([...others, { lineId: line.id, direction, offsets: nextOffsets }]);
+  };
+  const test = async () => {
+    await askPermission();
+    const dest = t(direction === "back" ? RAS_JEBEL : line.to);
+    const sample = (direction === "back" ? line.back : line.there)[0]?.time ?? "12:00";
+    const sampleOffset = offsets[0] ?? 15;
+    const { title, body } = busAlertMessage(dest, sample, sampleOffset, locale);
+    void showBusNotification(title, body, `/buses?ligne=${encodeURIComponent(line.id)}`, "rj-bus-test", sampleOffset, sample);
+  };
+  const chip = (on: boolean) => `h-8 rounded-full border px-3 text-[13px] font-semibold ${on ? "border-[var(--nd-brand)] bg-[var(--nd-brand)] text-white" : "border-[var(--nd-line)] bg-white"}`;
+
+  return (
+    <section className="nd-card flex flex-col gap-3 p-4 sm:p-5" aria-labelledby="bus-alert-title">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="bus-alert-title" className="flex items-center gap-2 text-[16px] font-bold">
+          <Bell size={17} className="text-[var(--nd-brand)]" aria-hidden />
+          {t(["Alertes départ", "تنبيهات الانطلاق", "Departure alerts"])}
+        </h2>
+        {isAuthenticated && (
+          <input type="checkbox" role="switch" className="nd-switch" checked={enabled} onChange={() => void toggle()} aria-label={t(["Activer les alertes pour cette ligne", "تفعيل التنبيهات لهذا الخط", "Turn on alerts for this line"])} />
+        )}
+      </div>
+      {loading ? null : !isAuthenticated ? (
+        <div className="flex flex-col gap-2.5 text-[13.5px] text-[var(--nd-muted)]">
+          <p>{t(["Connectez-vous pour recevoir des alertes 15 min, 10 min et à l'heure du départ.", "سجّل الدخول لتلقي تنبيهات قبل 15 دق و10 دق وعند الانطلاق.", "Sign in to get alerts 15 min, 10 min, and at departure time."])}</p>
+          <Link href="/connexion" className="nd-btn nd-btn--m nd-btn--soft self-start">{t(["Se connecter", "تسجيل الدخول", "Sign in"])}</Link>
+        </div>
+      ) : (
+        <>
+          <p className="text-[13px] text-[var(--nd-muted)]">{t(["Notification avant l'arrivée du bus (site ouvert).", "إشعار قبل وصول الحافلة (أثناء فتح الموقع).", "Notification before the bus arrives (while the site is open)."])}</p>
+          {permission === "denied" && <p role="status" className="rounded-lg bg-[#fff1e6] p-2.5 text-[12.5px]">{t(["Notifications système bloquées : une alerte s'affichera quand même dans la page.", "إشعارات المتصفح محظورة: سيظهر تنبيه داخل الصفحة.", "Browser notifications are blocked: an in-page alert will still show."])}</p>}
+          <div className="flex flex-wrap gap-1.5">
+            {BUS_OFFSETS.map(o => (
+              <button key={o} type="button" aria-pressed={enabled && offsets.includes(o)} disabled={!enabled} onClick={() => toggleOffset(o)} className={`${chip(enabled && offsets.includes(o))} disabled:opacity-50`}>
+                {o ? t([`${o} min`, `قبل ${o} دق`, `${o} min`]) : t(["À l'heure", "في الوقت", "On time"])}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => void test()} className="nd-btn nd-btn--m nd-btn--outline self-start">
+            <Bell size={15} aria-hidden />
+            {t(["Tester", "اختبار", "Test"])}
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
 type Agency = { nameAr: string; nameFr: string; nameEn: string; phone: string; lat: number; lng: number };
 function Timetable({ line, back, onSwap, locale, minutes, sunday, agency }: { line: BusLine & { n: number }; back: boolean; onSwap: (back: boolean) => void; locale: Locale; minutes: number; sunday: boolean; agency?: Agency }) {
   const t = (x: T3) => tr(x, locale); const from = back ? line.to : RAS_JEBEL; const to = back ? RAS_JEBEL : line.to; const list = back ? line.back : line.there; const next = nextDeparture(line, list, minutes, sunday); const off = sunday && !line.sunday;
@@ -93,6 +186,7 @@ function Timetable({ line, back, onSwap, locale, minutes, sunday, agency }: { li
         {next === -1 && <p role="status" className="mt-3 text-[14px]">{off ? t(["Cette ligne ne circule pas le dimanche.", "هذا الخط لا يعمل يوم الأحد.", "This line does not run on Sundays."]) : t(["Plus de départ aujourd'hui.", "لا رحلات أخرى اليوم.", "No more departures today."])}</p>}
       </section>
       <aside className="flex flex-col gap-4 lg:col-start-2 xl:col-start-auto">
+        <BusAlertCard line={line} direction={back ? "back" : "there"} locale={locale} />
         <section className="nd-card p-4 sm:p-5"><h2 className="flex items-center gap-2 border-b border-[var(--nd-line)] pb-3 text-[16px] font-bold"><Info size={19} className="text-[var(--nd-brand)]" aria-hidden />{t(["Informations", "معلومات", "Information"])}</h2><dl className="divide-y divide-[var(--nd-line-soft)] text-[14px]">{info.map(([l, v]) => <div key={l[0]} className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--nd-muted)]">{t(l)}</dt><dd className="text-end font-bold">{v}</dd></div>)}</dl></section>
         {agency && <section className="nd-card flex flex-col gap-3 p-4 sm:p-5"><h2 className="text-[15px] font-bold">{locale === "ar" ? agency.nameAr : locale === "en" ? agency.nameEn : agency.nameFr}</h2><a href={`tel:${agency.phone.replace(/\s+/g, "")}`} className="nd-btn nd-btn--m"><Phone size={15} aria-hidden /><bdi dir="ltr">{agency.phone}</bdi></a><a href={maps(agency.lat, agency.lng)} target="_blank" rel="noreferrer" className="nd-btn nd-btn--m nd-btn--outline"><Navigation size={15} aria-hidden />{t(["Y aller", "الاتجاه", "Directions"])}</a></section>}
       </aside>

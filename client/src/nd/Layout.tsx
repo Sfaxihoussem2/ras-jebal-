@@ -1,9 +1,10 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { useLocale } from "@/components/marketplace";
 import type { Locale } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
+import { getNextPrayer } from "@/lib/prayerTimes";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
@@ -17,17 +18,30 @@ export const Icon = ({ name, className = "" }: { name: string; className?: strin
 
 const NAV: { href: string; label: T3 }[] = SECTIONS;
 
+const PRAYER_LABELS: Record<string, T3> = {
+  Fajr: ["Fajr", "الفجر", "Fajr"],
+  Dhuhr: ["Dhuhr", "الظهر", "Dhuhr"],
+  Asr: ["Asr", "العصر", "Asr"],
+  Maghrib: ["Maghrib", "المغرب", "Maghrib"],
+  Isha: ["Isha", "العشاء", "Isha"],
+};
+
 function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const weather = trpc.catalog.weather.useQuery(undefined, { staleTime: 30 * 60_000 });
   const prayer = trpc.catalog.prayerTimes.useQuery(undefined, { staleTime: 60 * 60_000 });
-  const dhuhr = prayer.data?.timings?.Dhuhr;
+  const nextPrayer = prayer.data?.timings ? getNextPrayer(now, prayer.data.timings) : null;
   const info = "flex items-center gap-1.5 whitespace-nowrap hover:underline";
   return (
     <div className="hidden h-9 bg-[#0f2942] text-[13px] text-white md:block">
       <div className="nd-container flex h-full items-center justify-between">
         <div className="flex items-center gap-7">
           {weather.data && <Link href="/meteo" className={info}><Icon name="sun" />{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
-          {dhuhr && <Link href="/prieres" className={info}><Icon name="moon" />{tr(["Dhohr", "الظهر", "Dhuhr"], locale)} <bdi>{dhuhr}</bdi></Link>}
+          {nextPrayer && <Link href="/prieres" className={info}><Icon name="moon" />{tr(PRAYER_LABELS[nextPrayer.key], locale)} <bdi>{nextPrayer.time}</bdi></Link>}
           <Link href="/buses" className={info}><Icon name="bus" />{tr(["Horaires des bus", "أوقات الحافلات", "Bus times"], locale)}</Link>
           <Link href="/pharmacies" className={info}><Icon name="pharmacy" />{tr(["Pharmacie de garde", "صيدلية الحراسة", "On-duty pharmacy"], locale)}</Link>
         </div>

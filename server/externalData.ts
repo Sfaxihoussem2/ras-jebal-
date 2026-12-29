@@ -1824,7 +1824,8 @@ export async function getRasJebelPrayerTimes(): Promise<PrayerTimesData> {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const parts = getAfricaTunisDateParts(tomorrow);
-      const nextMidnight = new Date(`${parts.year}-${parts.month}-${parts.day}T00:01:00+01:00`);
+      const pad = (n: string | number) => String(n).padStart(2, "0");
+      const nextMidnight = new Date(`${parts.year}-${pad(parts.month)}-${pad(parts.day)}T00:01:00+01:00`);
       prayerCache = { data, expiresAt: nextMidnight.getTime() };
     }
     return data;

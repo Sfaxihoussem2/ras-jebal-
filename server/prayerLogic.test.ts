@@ -25,6 +25,13 @@ describe("getNextPrayer", () => {
     expect(result.isNextDay).toBe(true);
   });
 
+  it("returns next-day Fajr at 20:06 after Isha", () => {
+    const result = getNextPrayer(new Date("2026-12-29T20:06:00+01:00"), timings);
+    expect(result.key).toBe("Fajr");
+    expect(result.time).toBe("05:38");
+    expect(result.isNextDay).toBe(true);
+  });
+
   it("enters the next prayer exactly at a prayer time", () => {
     expect(getNextPrayer(new Date("2026-12-12T12:12:00+01:00"), timings).key).toBe("Asr");
   });

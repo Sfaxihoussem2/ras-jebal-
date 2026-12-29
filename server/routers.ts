@@ -9,6 +9,8 @@ import { getRasJebelWeather } from "./weather";
 import { adminRouter } from "./adminRouter";
 import { imageRef } from "./imageRef";
 import { publicSettings } from "./siteSettings";
+import { businessServiceConfigSchema } from "../shared/businessServices";
+import { canManageBusinessServices, getBookedTablesForSlot, getBusinessServiceConfig, saveBusinessServiceConfig } from "./businessServices";
 import { adminProcedure, moderatorProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import {
   getBusinessBySlug,
@@ -465,6 +467,28 @@ export const appRouter = router({
       taxiTariff: await mod.getPracticalData<{ base: number; perKm: number } | null>("taxi_tariff", null),
     })),
     set: moderatorProcedure.input(z.object({ key: z.enum(PRACTICAL_KEYS), payload: z.union([z.object({ text: z.string().trim().max(5000) }), z.object({ base: z.number().min(0).max(1000), perKm: z.number().min(0).max(1000) })]) })).mutation(({ ctx, input }) => { if (input.key === "taxi_tariff" && ctx.user.role !== "admin") throw new Error("Réservé aux administrateurs"); return mod.setPracticalData(input.key, "text" in input.payload ? { ...input.payload, updatedAt: new Date().toISOString() } : input.payload, ctx.user.id); }),
+  }),
+  businessServices: router({
+    get: publicProcedure
+      .input(z.object({ businessId: z.number().int().positive() }))
+      .query(({ input }) => getBusinessServiceConfig(input.businessId)),
+    bookedTables: publicProcedure
+      .input(z.object({
+        businessId: z.number().int().positive(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        time: z.string().regex(/^\d{2}:\d{2}$/),
+      }))
+      .query(({ input }) => getBookedTablesForSlot(input.businessId, input.date, input.time)),
+    save: protectedProcedure
+      .input(z.object({
+        businessId: z.number().int().positive(),
+        config: businessServiceConfigSchema,
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const allowed = await canManageBusinessServices(ctx.user, input.businessId);
+        if (!allowed) throw new Error("Accès refusé : vous devez être gérant ou administrateur de ce commerce.");
+        return saveBusinessServiceConfig(input.businessId, input.config, ctx.user.id);
+      }),
   }),
 });
 

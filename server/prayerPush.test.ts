@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { prayerDue } from "../client/src/lib/prayerPrefs";
+import { prayerDue, reminderDue } from "../client/src/lib/prayerPrefs";
 import { describe, expect, it } from "vitest";
 import {
   claimPrayerNotificationKey,
@@ -44,6 +44,10 @@ describe("prayer PWA assets", () => {
       expect(isPrayerSendDue("18:40", 10, new Date("2026-12-12T18:31:00+01:00"), "Africa/Tunis")).toBe(false);
     });
 
+    it("wraps negative offset across midnight", () => {
+      expect(isPrayerSendDue("00:05", 15, new Date("2026-12-12T23:50:00+01:00"), "Africa/Tunis")).toBe(true);
+    });
+
     it("announces the delay instead of the prayer when the reminder is early", () => {
       expect(prayerMessage("Asr", 10, "fr").body).toContain("10 minutes");
       expect(prayerMessage("Asr", 0, "fr").body).toContain("C'est l'heure");
@@ -57,6 +61,13 @@ describe("prayer PWA assets", () => {
       expect(prayerDue(timings, 17 * 60 + 10, ["Maghrib"])).toBe("Maghrib");
       expect(prayerDue(timings, 17 * 60 + 11, ["Maghrib"])).toBeNull();
       expect(prayerDue(timings, 17 * 60 + 8, ["Isha"])).toBeNull();
+    });
+
+    it("triggers local reminders with offset and wraps across midnight", () => {
+      const timings = { Fajr: "00:05", Sunrise: "07:30", Dhuhr: "12:19", Asr: "14:51", Maghrib: "17:08", Isha: "18:36" };
+      expect(reminderDue(timings, 17 * 60 - 2, ["Maghrib"], 10)).toBe("Maghrib");
+      expect(reminderDue(timings, 17 * 60 - 3, ["Maghrib"], 10)).toBeNull();
+      expect(reminderDue(timings, 23 * 60 + 50, ["Fajr"], 15)).toBe("Fajr");
     });
 
     it("claims a notification key only once", () => {

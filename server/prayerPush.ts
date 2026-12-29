@@ -8,12 +8,12 @@ export function prayerNotificationKey(dateKey: string, prayer: string, offsetMin
 
 export function isPrayerSendDue(prayerTime: string, offsetMinutes: number, now: Date, timeZone: string) {
   const [prayerHour, prayerMinute] = prayerTime.split(":").map(Number);
-  const targetMinutes = prayerHour * 60 + prayerMinute - offsetMinutes;
+  const targetMinutes = ((prayerHour * 60 + prayerMinute - offsetMinutes) % 1440 + 1440) % 1440;
   const local = new Intl.DateTimeFormat("en-GB", {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(now);
   const hour = Number(local.find((part) => part.type === "hour")?.value ?? "0");
   const minute = Number(local.find((part) => part.type === "minute")?.value ?? "0");
@@ -62,7 +62,10 @@ export function startPrayerPushScheduler() {
   const run = async () => {
     const now = new Date();
     const prayerData = await getRasJebelPrayerTimes();
-    if (!prayerData.liveFetched || !prayerData.timings) return;
+    if (!prayerData.liveFetched || !prayerData.timings) {
+      console.warn("[Prayer Push] Skipped: live prayer times unavailable.", prayerData.fallbackReason || "");
+      return;
+    }
 
     const dateKey = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Africa/Tunis",
