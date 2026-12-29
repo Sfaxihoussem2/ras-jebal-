@@ -34,7 +34,7 @@ function InfoLayout({ path, intro, plain, children }: { path: string; intro: T3;
             </div>
           </header>
           <div className="nd-container flex flex-col gap-12 pb-[72px] pt-10 lg:flex-row lg:items-start">
-            {!plain && <aside className="order-last shrink-0 rounded-2xl border border-[#e1e4e8] p-6 lg:w-[300px]">
+            {!plain && <aside className="order-last lg:order-first shrink-0 rounded-2xl border border-[#e1e4e8] p-6 lg:w-[300px]">
               <p className="mb-1 text-[16px] font-bold">{tr(INFO, locale)}</p>
               {PAGES.map(([href, label]) => <Link key={href} href={href} className={`block rounded-[10px] px-3 py-2 text-[14.5px] ${href === path ? "bg-[#e8f0ff] font-bold text-[#1e6bff]" : "text-[#1c2228]"}`}>{tr(label, locale)}</Link>)}
             </aside>}
