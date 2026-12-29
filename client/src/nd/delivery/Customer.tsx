@@ -65,81 +65,56 @@ function SideCart({ locale }: { locale: Locale }) {
   );
 }
 
+/* Accueil livraison — Figma « 11d · M5 V3 Desktop ». */
 export function DeliveryHome() {
-  const [q, setQ] = useState(""); const [kind, setKind] = useState<StoreKind | null>(null); const [openOnly, setOpenOnly] = useState(false);
-  const c = useDeliveryCart();
+  const [q, setQ] = useState(""); const [section, setSection] = useState<string | null>(null);
+  const c = useDeliveryCart(); const { user } = useAuth();
   const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const needle = q.trim().toLowerCase();
-  const shown = (stores.data?.items ?? [])
-    .filter(s => (!kind || s.kind === kind) && (!openOnly || s.open) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle)))
+  const all = stores.data?.items ?? [];
+  const sections = Array.from(new Set(all.flatMap(s => s.sections))).slice(0, 7);
+  const shown = all
+    .filter(s => (!section || s.sections.includes(section)) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle)))
     .sort((a, b) => Number(b.open) - Number(a.open));
+  const chip = (on: boolean) => `flex h-12 shrink-0 items-center gap-2.5 rounded-full ps-1.5 pe-5 text-[14px] font-bold shadow-sm ${on ? "bg-[#0e5e6f] text-white" : "bg-white text-[#1c2228]"}`;
+  const first = user?.name?.split(" ")[0];
   return (
     <Shell>
       {({ locale }) => (
         <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 flex-1 sm:max-w-sm"><AddressButton locale={locale} /></div>
+            <AddressButton locale={locale} />
             <div className="flex items-center gap-2.5">
-              <Link href="/livraison/commandes" className="nd-link rounded-full bg-white px-4 py-2 text-[14px] border border-[var(--nd-line)] hover:border-[var(--nd-brand)]">{tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale)}</Link>
-              <Link href="/livraison/panier" aria-label={tr([`Panier (${c.count})`, `السلة (${c.count})`, `Basket (${c.count})`], locale)} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-[var(--rj-ink,#07131f)] text-white transition hover:bg-[var(--rj-ink-700,#0f2942)]">
-                <ShoppingBasket size={20} aria-hidden />
-                {c.count > 0 && <span className="absolute -end-1 -top-1 grid min-w-[20px] h-5 place-items-center rounded-full bg-[var(--rj-orange,#ff7a3d)] px-1 text-[11px] font-extrabold text-white">{c.count}</span>}
-              </Link>
+              <Link href="/livraison/commandes" className="nd-link rounded-full border border-[var(--nd-line)] bg-white px-4 py-2 text-[14px]">{tr(["Mes livraisons", "طلباتي", "My deliveries"], locale)}</Link>
+              <Link href="/livraison/panier" aria-label={tr([`Panier (${c.count})`, `السلة (${c.count})`, `Basket (${c.count})`], locale)} className="relative grid size-11 place-items-center rounded-full bg-[#0e5e6f] text-white"><ShoppingBasket size={20} aria-hidden />{c.count > 0 && <span className="absolute -end-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-[#2ef59a] px-1 text-[11px] font-extrabold text-[#07131f]">{c.count}</span>}</Link>
             </div>
           </div>
+          <h1 className="text-[28px] font-extrabold leading-tight text-[#1c2228] sm:text-[34px]">{first ? tr([`Bonjour ${first}, que voulez-vous manger ?`, `أهلا ${first}، شنوّة تحبّ تاكل اليوم؟`, `Hi ${first}, what would you like to eat?`], locale) : tr(["Que voulez-vous manger aujourd’hui ?", "أهلا، شنوّة تحبّ تاكل اليوم؟", "What would you like to eat today?"], locale)}</h1>
+          <p className="mt-2 text-[15px] text-[#5b636b]">{tr(["Les restaurants de Ras Jebel vous livrent. Paiement en espèces.", "مطاعم رأس الجبل توصلك. الدفع نقدًا عند الاستلام.", "Ras Jebel restaurants deliver to you. Cash on delivery."], locale)}</p>
+          <label className="mt-5 flex min-h-14 max-w-xl items-center gap-2.5 rounded-xl border border-[var(--nd-line)] bg-white px-4">
+            <Search size={19} aria-hidden className="shrink-0 text-[var(--nd-muted)]" />
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tr(["Chercher un plat ou un restaurant", "ابحث عن طبق أو مطعم", "Search a dish or restaurant"], locale)} placeholder={tr(["Chercher un plat ou un restaurant", "ابحث عن طبق أو مطعم", "Search a dish or restaurant"], locale)} className="w-full bg-transparent text-[15px] outline-none" />
+          </label>
 
-          <section className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--rj-ink,#07131f)] p-5 text-white sm:p-8">
-            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 size-72 rounded-full bg-[var(--rj-neon,#2ef59a)]/20 blur-3xl" />
-            <div className="relative flex flex-col gap-5">
-              <div>
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--rj-neon,#2ef59a)] px-3 py-1 text-[12.5px] font-extrabold text-[var(--rj-ink,#07131f)]"><Sparkles size={14} aria-hidden />{tr(["Multi-établissements · Espèces", "عدة محلات · الدفع نقدًا", "Multi-store · Cash on arrival"], locale)}</span>
-                <h1 className="max-w-2xl text-[28px] font-extrabold leading-tight sm:text-[40px]">{tr(["Une pizza ici, un gâteau là : un seul livreur", "بيتزا من هنا وقاطو من غادي: موصّل واحد", "Pizza here, cake there: one courier"], locale)}</h1>
-                <p className="mt-2 max-w-xl text-[15.5px] text-white/75">{tr(["Commandez dans plusieurs établissements de Ras Jebel en une fois. Vous payez en espèces à la réception.", "اطلب من عدة محلات في رأس الجبل دفعة واحدة. الدفع نقدًا عند الاستلام.", "Order from several Ras Jebel places at once. Pay cash on arrival."], locale)}</p>
-              </div>
-              <label className="flex min-h-12 w-full max-w-2xl items-center gap-2.5 rounded-2xl bg-white px-4 text-[var(--rj-ink,#07131f)] shadow-sm">
-                <Search size={19} aria-hidden className="shrink-0 text-[var(--nd-muted)]" />
-                <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tr(["Chercher un plat ou un établissement", "ابحث عن طبق أو محل", "Search a dish or place"], locale)} placeholder={tr(["Pizza, makloub, tiramisu…", "بيتزا، مقلوب، تيراميسو…", "Pizza, makloub, tiramisu…"], locale)} className="h-12 min-w-0 flex-1 bg-transparent outline-none" />
-              </label>
+          {sections.length > 0 && <>
+            <h2 className="mb-4 mt-9 text-[20px] font-extrabold">{tr(["Toutes les catégories", "كل الأصناف", "All categories"], locale)}</h2>
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              <button type="button" aria-pressed={!section} onClick={() => setSection(null)} className={chip(!section)}><span className="grid size-9 place-items-center rounded-full bg-white text-[#0e5e6f]"><Sparkles size={17} aria-hidden /></span>{tr(["Tout", "الكل", "All"], locale)}</button>
+              {sections.map(name => <button key={name} type="button" aria-pressed={section === name} onClick={() => setSection(name)} className={chip(section === name)}><DishPhoto src={all.find(s => s.sections.includes(name))?.cover ?? null} className="size-9 rounded-full" /><bdi>{name}</bdi></button>)}
             </div>
-          </section>
+          </>}
 
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div role="group" aria-label={tr(["Type d'établissement", "نوع المحل", "Type of place"], locale)} className="flex flex-wrap gap-2">
-              {([[null, ["Tout", "الكل", "All"], Store], ["restaurant", ["Restaurants", "مطاعم", "Restaurants"], Store], ["patisserie", ["Pâtisseries", "مرطبات", "Pastry shops"], Cake]] as [StoreKind | null, T3, typeof Store][]).map(([k, l, Icon]) => (
-                <button key={l[0]} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="nd-chip nd-chip--neon gap-2 !bg-white border border-[var(--nd-line)] aria-pressed:!border-[var(--rj-neon,#2ef59a)]"><Icon size={16} aria-hidden />{tr(l, locale)}</button>
-              ))}
-              <button type="button" aria-pressed={openOnly} onClick={() => setOpenOnly(v => !v)} className="nd-chip gap-2 !bg-white border border-[var(--nd-line)] aria-pressed:!bg-[var(--rj-ink,#07131f)] aria-pressed:!border-[var(--rj-ink,#07131f)] aria-pressed:!text-white">{tr(["Ouverts maintenant", "مفتوح الآن", "Open now"], locale)}</button>
-            </div>
-            {!stores.isLoading && <span className="text-[13.5px] font-semibold text-[var(--nd-muted)]">{shown.length} {tr(["résultat(s)", "نتيجة", "place(s)"], locale)}</span>}
-          </div>
-
-          {stores.isLoading ? <Skeleton h="h-64" /> : !shown.length ? <Empty text={stores.isError || !stores.data?.available ? tr(["Livraison indisponible pour le moment.", "التوصيل غير متاح حاليًا.", "Delivery is unavailable right now."], locale) : tr(["Aucun établissement ne correspond.", "لا يوجد محل مطابق.", "No matching place."], locale)} /> : (
-            <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{shown.map(s => (
-              <li key={s.id}>
-                <Link href={`/livraison/${s.slug}`} className="nd-card group flex h-full flex-col overflow-hidden transition hover:border-[var(--nd-brand)] hover:shadow-md">
-                  <div className="relative h-44 w-full overflow-hidden">
-                    <DishPhoto src={s.cover} className={`h-full w-full transition duration-300 group-hover:scale-105 ${s.open ? "" : "grayscale"}`} />
-                    <span className="absolute start-3 top-3"><Badge tone={s.open ? "neon" : "off"}>{s.open ? tr(["Ouvert", "مفتوح", "Open"], locale) : tr(["Fermé", "مغلق", "Closed"], locale)}</Badge></span>
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-[19px] font-extrabold leading-snug"><bdi>{s.name}</bdi></h2>
-                    </div>
-                    <p className="line-clamp-1 text-[14px] text-[var(--nd-muted)]">{tr(KINDS[s.kind], locale)}{s.tagline && <> · <bdi>{s.tagline}</bdi></>}</p>
-                    {s.sections.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {s.sections.slice(0, 3).map(sec => <span key={sec} className="rounded-full bg-[var(--rj-mist,#f4f7fa)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--nd-ink-2)]"><bdi>{sec}</bdi></span>)}
-                      </div>
-                    )}
-                    <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--nd-line-soft)] pt-3 text-[13.5px] font-bold">
-                      <span className="flex items-center gap-1.5 text-[var(--nd-ink)]"><Clock size={15} aria-hidden className="text-[var(--rj-orange,#ff7a3d)]" /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span>
-                      <span className="flex items-center gap-1.5 text-[var(--nd-brand)]"><Bike size={15} aria-hidden />{tr(["dès", "ابتداءً من", "from"], locale)} <bdi>{dt(DELIVERY_RULES.baseFee, locale)}</bdi></span>
-                    </p>
-                  </div>
-                </Link>
-              </li>
+          <h2 className="mb-4 mt-8 text-[20px] font-extrabold">{tr(["Restaurants", "المطاعم", "Restaurants"], locale)}</h2>
+          {stores.isLoading ? <Skeleton h="h-64" /> : !shown.length ? <Empty text={stores.isError || !stores.data?.available ? tr(["Livraison indisponible pour le moment.", "التوصيل غير متاح حاليًا.", "Delivery is unavailable right now."], locale) : tr(["Aucun résultat.", "لا توجد نتائج.", "No results."], locale)} /> : (
+            <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">{shown.map(s => (
+              <li key={s.id}><Link href={`/livraison/${s.slug}`} className="group block">
+                <div className="relative h-[170px] overflow-hidden rounded-2xl"><DishPhoto src={s.cover} className={`h-full w-full ${s.open ? "" : "grayscale"}`} />{!s.open && <span className="absolute end-3 top-3 rounded-full bg-[#1c2228] px-3 py-1 text-[12px] font-bold text-white">{tr(["Fermé", "مغلق", "Closed"], locale)}</span>}</div>
+                <h3 className="mt-2.5 text-[17px] font-extrabold"><bdi>{s.name}</bdi></h3>
+                <p className="line-clamp-1 text-[13.5px] text-[#64748b]"><bdi>{s.sections.slice(0, 3).join(" · ") || tr(KINDS[s.kind], locale)}</bdi></p>
+                <p className="mt-1.5 flex gap-4 text-[13px] text-[#5b636b]"><span className="flex items-center gap-1.5"><Clock size={15} aria-hidden className="text-[#0e5e6f]" /><bdi>{s.prepMin}–{s.prepMax} min</bdi></span><span className="flex items-center gap-1.5"><Bike size={15} aria-hidden className="text-[#0e5e6f]" /><bdi>{dt(DELIVERY_RULES.baseFee, locale)}</bdi></span></p>
+              </Link></li>
             ))}</ul>
           )}
-          <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/livraison/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses et vos horaires.", "اختر طلباتك وأوقاتك.", "Pick your deliveries and hours."], locale)} /><JoinCard href="/livraison/etablissement" icon={Store} title={tr(["Inscrire mon établissement", "سجّل محلّك", "Register my business"], locale)} text={tr(["Recevez des commandes en ligne et gérez votre carte.", "استقبل الطلبات عبر الإنترنت وأدر قائمتك.", "Take online orders and manage your menu."], locale)} /></section>
+          <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/livraison/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses.", "اختر طلبات التوصيل.", "Choose your deliveries."], locale)} /><JoinCard href="/livraison/etablissement" icon={Store} title={tr(["Proposer mes plats", "اعرض أطباقك", "Sell my food"], locale)} text={tr(["Restaurants et pâtisseries.", "للمطاعم ومحلات المرطبات.", "Restaurants and pastry shops."], locale)} /></section>
           <CartBar locale={locale} />
           <AskAddress locale={locale} />
         </>
