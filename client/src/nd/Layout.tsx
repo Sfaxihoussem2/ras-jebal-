@@ -43,15 +43,10 @@ function TopBar({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) 
 }
 
 function Logo({ locale }: { locale: Locale }) {
-  // Logo « نقطة وصل » du Figma (nœud « Logo avec nom ») : identique dans les trois langues.
+  // Logo « نقطة وصل » du Figma (« Logo avec nom », 124 × 49), texte vectorisé.
   return (
-    <Link href="/" dir="ltr" className="flex shrink-0 items-start gap-2" aria-label={tr(["Accueil — Noqtet Wasl", "الرئيسية — نقطة وصل", "Home — Noqtet Wasl"], locale)}>
-      <span dir="rtl" aria-hidden className="relative block h-[49px] w-[66px] whitespace-nowrap font-bold text-[#0f2942]" style={{ fontFamily: "Alexandria, Cairo, sans-serif" }}>
-        <span className="absolute right-0 top-0 text-[20px] leading-[1.15]">نقطة</span>
-        <span className="absolute left-0 top-[14px] text-[20px] leading-[1.05]">وصـــل</span>
-        <span className="absolute left-0 top-[36px] text-[7px] leading-[1.4] text-[#1f6bff]" style={{ fontFamily: "'Noto Sans Arabic', sans-serif" }}>رأس الجبل أقرب ليك</span>
-      </span>
-      <img src="/logo-symbole.svg" alt="" width={49} height={49} />
+    <Link href="/" className="shrink-0" aria-label={tr(["Accueil — Noqtet Wasl", "الرئيسية — نقطة وصل", "Home — Noqtet Wasl"], locale)}>
+      <img src="/logo-noqtet-wasl.svg" alt="" width={124} height={49} className="h-[49px] w-[124px]" />
     </Link>
   );
 }

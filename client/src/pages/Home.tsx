@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "wouter";
-import { BedDouble, BookOpen, Building2, CalendarDays, HeartPulse, LucideIcon, MoreHorizontal, PartyPopper, ShoppingBag, Sparkles, Tag, Truck, Utensils, Wrench } from "lucide-react";
+import { BedDouble, BookOpen, Building2, CalendarDays, HeartPulse, LucideIcon, MoreHorizontal, PartyPopper, ShoppingBag, Sparkles, Sun, Tag, Truck, Utensils, Wrench } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { T3, tr } from "@/lib/verticals";
 import { NdShell } from "@/nd/Layout";
@@ -61,15 +61,17 @@ export default function Home() {
         const counters: [keyof NonNullable<typeof stats.data>, T3][] = [["businesses", ["Commerces", "المحلات", "Businesses"]], ["products", ["Produits", "المنتجات", "Products"]], ["services", ["Services", "الخدمات", "Services"]], ["catalogues", ["Catalogues", "الكتالوجات", "Catalogues"]]];
         return (
           <>
-            {/* Hero immersif : 611 px à 1440 */}
-            <section className="relative flex min-h-[460px] items-center justify-center px-4 text-center lg:min-h-[611px]">
-              <img src="/figma/hero.png" alt="" className="absolute inset-0 size-full object-cover" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#07131f]/30 via-[#07131f]/55 to-[#07131f]/80" />
+            {/* Hero immersif : 611 px à 1440, photo et voile repris du Figma */}
+            <section className="relative flex min-h-[460px] items-center justify-center bg-[#10202c] px-4 text-center lg:min-h-[611px]">
+              <img src="/figma/hero-v2.jpg" alt="" className="absolute inset-0 size-full object-cover" />
               <div className="relative w-full max-w-[760px]">
-                {weather.data && <Link href="/meteo" className="mb-4 inline-flex rounded-2xl border border-white/30 bg-white/15 px-4 py-2 text-[14px] font-bold text-white backdrop-blur">{weather.data.temperature}° · {tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</Link>}
-                <h1 className="text-[38px] font-extrabold leading-tight text-white sm:text-[56px]">{tr(["Votre ville,", "مدينتك", "Your town,"], locale)} <span className="text-[#3d8bff]">{tr(["plus proche", "أقرب إليك", "closer to you"], locale)}</span></h1>
-                <p className="mt-2 text-[18px] text-white/90">{tr(["Découvrez les commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Discover shops, offers and services in Ras Jebel"], locale)}</p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2.5">{([["/commerces?q=restaurant", ["Restaurants", "مطاعم", "Restaurants"]], ["/evenementiel/salles", ["Salles des fêtes", "قاعات أفراح", "Wedding venues"]], ["/immobilier", ["Immobilier", "عقار", "Real estate"]], ["/prestataires", ["Artisans", "حرفيين", "Craftsmen"]]] as [string, T3][]).map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[13.5px] font-semibold text-white backdrop-blur">{tr(label, locale)}</Link>)}</div>
+                {weather.data && <Link href="/meteo" className="mb-5 inline-flex items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white backdrop-blur"><span className="leading-tight"><bdi dir="ltr" className="block text-[13px] font-bold">{weather.data.temperature}°C</bdi><span className="text-[11px] text-white/80">{tr(["Ras Jebel", "رأس الجبل", "Ras Jebel"], locale)}</span></span><Sun size={22} className="text-[#ffc83d]" aria-hidden /></Link>}
+                <h1 className="text-[36px] font-extrabold leading-tight text-white sm:text-[44px]">{tr(["Votre ville,", "مدينتك", "Your town,"], locale)} <span className="bg-gradient-to-l from-[#27c4c4] to-[#1f6bff] bg-clip-text text-transparent">{tr(["plus proche", "أقرب إليك", "closer to you"], locale)}</span></h1>
+                <p className="mt-4 text-[18px] text-white/85">{tr(["Découvrez les commerces, offres et services de Ras Jebel", "اكتشف المحلات والعروض والخدمات في رأس الجبل", "Discover shops, offers and services in Ras Jebel"], locale)}</p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[13px] text-white">
+                  <span className="text-white/75">{tr(["Suggestions :", "مقترحات:", "Suggestions:"], locale)}</span>
+                  {([["/commerces?q=restaurant", ["Restaurants", "مطاعم", "Restaurants"]], ["/evenementiel/salles", ["Salles des fêtes", "قاعات أفراح", "Wedding venues"]], ["/sante", ["Médecins", "أطباء", "Doctors"]], ["/prestataires", ["Artisans", "حرفيون", "Craftsmen"]]] as [string, T3][]).map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-white/30 bg-white/10 px-3.5 py-1 font-semibold backdrop-blur">{tr(label, locale)}</Link>)}
+                </div>
               </div>
             </section>
 
