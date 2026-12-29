@@ -1,3 +1,5 @@
+import { useAuth } from "@/_core/hooks/useAuth";
+import { ServiceCards } from "@/nd/services/ServiceCards";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useRoute, useSearch } from "wouter";
 import { useBusinessName } from "@/lib/businessName";
@@ -129,6 +131,7 @@ export function NdBusinessDetail() {
 type Detail = NonNullable<inferRouterOutputs<AppRouter>["catalog"]["businessBySlug"]>;
 function BusinessBody({ data, locale, onContact }: { data: Detail; locale: Locale; onContact: (k: "call" | "whatsapp") => void }) {
   const { business: b, products, services, catalogues } = data;
+  const isAdmin = useAuth().user?.role === "admin";
   const name = useBusinessName(locale)(b.name);
   const media = getRestaurantMedia(b.name);
   const photos = [media?.cover, ...(media?.photos ?? [])].filter(Boolean) as string[];
@@ -154,6 +157,7 @@ function BusinessBody({ data, locale, onContact }: { data: Detail; locale: Local
         </div>
         <PhotoGallery key={b.id} photos={photos} title={name} locale={locale} />
       </div>
+      <div className="nd-container"><ServiceCards slug={b.slug} locale={locale} />{isAdmin && <Link href={`/pro/services?business=${b.id}`} className="nd-link mb-4 inline-block">{tr(["Gérer les services", "إدارة الخدمات", "Manage services"], locale)}</Link>}</div>
       <div className="nd-container grid items-start gap-6 pb-12 lg:grid-cols-[1fr_408px]">
         <div className="flex min-w-0 flex-col gap-8">
           <nav aria-label={tr(["Sections", "الأقسام", "Sections"], locale)} className="sticky top-0 z-10 -mx-4 flex gap-6 overflow-x-auto border-b border-[var(--nd-line)] bg-[var(--nd-bg)] px-4 lg:mx-0 lg:px-0">{sections.map(([id, label, n]) => <a key={id} href={`#${id}`} className="flex shrink-0 items-center gap-2 border-b-[3px] border-transparent py-3 text-[15px] font-semibold text-[var(--nd-ink-2)] hover:border-[var(--nd-brand)] hover:text-[var(--nd-brand)]">{label}{n !== undefined && <span className="rounded-full bg-[var(--nd-line)] px-2 text-[12px]">{n}</span>}</a>)}</nav>

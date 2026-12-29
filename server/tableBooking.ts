@@ -1,0 +1,101 @@
+import { randomBytes } from "node:crypto";
+import { and, asc, eq, gte, isNull } from "drizzle-orm";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { businessPhotos, businessServiceConfig, businessTables, businesses, deliveryStores, tableBookings } from "../drizzle/schema";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { getDb } from "./db";
+import { access } from "./proTeam";
+
+/** Une table reste prise pendant cette durée après l'heure réservée. */
+const DURATION_MIN = 90;
+const fail = (code: "NOT_FOUND" | "CONFLICT" | "BAD_REQUEST", message: string) => new TRPCError({ code, message });
+const database = async () => { const db = await getDb(); if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Base de données indisponible" }); return db; };
+const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const overlaps = (a: string, b: string) => Math.abs(minutes(a) - minutes(b)) < DURATION_MIN;
+/** Heure de Tunis (UTC+1, sans heure d'été). */
+const now = () => new Date(Date.now() + 3_600_000).toISOString().slice(0, 16);
+const DEFAULT = { reservation: 0, delivery: 0, dineIn: 0, takeaway: 0, slots: "12:00,13:00,19:00,19:30,20:00,20:30,21:00" };
+
+const id = z.number().int().positive();
+const slug = z.string().trim().min(1).max(280);
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+async function bySlug(value: string) {
+  const db = await database();
+  const b = (await db.select({ id: businesses.id, slug: businesses.slug, name: businesses.name, category: businesses.category, description: businesses.description, address: businesses.address, phone: businesses.phone, hours: businesses.hours }).from(businesses)
+    .where(and(eq(businesses.slug, value), isNull(businesses.hiddenAt), isNull(businesses.pausedAt))).limit(1))[0];
+  if (!b) throw fail("NOT_FOUND", "Établissement introuvable");
+  const config = (await db.select().from(businessServiceConfig).where(eq(businessServiceConfig.businessId, b.id)).limit(1))[0] ?? { businessId: b.id, ...DEFAULT };
+  return { db, b, config };
+}
+
+export const tableRouter = router({
+  page: publicProcedure.input(z.object({ slug })).query(async ({ input }) => {
+    const { db, b, config } = await bySlug(input.slug);
+    const [tables, store, photos] = await Promise.all([
+      db.select().from(businessTables).where(and(eq(businessTables.businessId, b.id), eq(businessTables.active, 1))).orderBy(asc(businessTables.zone), asc(businessTables.id)),
+      db.select({ slug: deliveryStores.slug }).from(deliveryStores).where(and(eq(deliveryStores.businessId, b.id), eq(deliveryStores.status, "approved"))).limit(1),
+      db.select().from(businessPhotos).where(eq(businessPhotos.businessId, b.id)).limit(3),
+    ]);
+    return { business: b, config, tables, storeSlug: store[0]?.slug ?? null, photos };
+  }),
+
+  /** Tables déjà prises à cette date et cette heure. */
+  taken: publicProcedure.input(z.object({ slug, date, time })).query(async ({ input }) => {
+    const { db, b } = await bySlug(input.slug);
+    const rows = await db.select({ tableId: tableBookings.tableId, time: tableBookings.time }).from(tableBookings)
+      .where(and(eq(tableBookings.businessId, b.id), eq(tableBookings.date, input.date), eq(tableBookings.status, "confirmed")));
+    return rows.filter(r => overlaps(r.time, input.time)).map(r => r.tableId);
+  }),
+
+  book: publicProcedure.input(z.object({ slug, tableId: id, date, time, people: z.number().int().min(1).max(30), name: z.string().trim().min(2).max(80),
+    phone: z.string().trim().max(30).refine(v => v.replace(/\D/g, "").length >= 8, "Numéro de téléphone invalide") })).mutation(async ({ ctx, input }) => {
+    const { db, b, config } = await bySlug(input.slug);
+    if (!config.reservation) throw fail("BAD_REQUEST", "La réservation n'est pas activée.");
+    const last = new Date(Date.now() + 61 * 86_400_000).toISOString().slice(0, 10);
+    if (`${input.date}T${input.time}` <= now() || input.date > last || !config.slots.split(",").includes(input.time)) throw fail("BAD_REQUEST", "Créneau indisponible.");
+    const reference = `T-${randomBytes(4).toString("hex").toUpperCase()}`;
+    await db.transaction(async tx => {
+      // Le verrou sur la table empêche deux réservations simultanées.
+      const table = (await tx.select().from(businessTables).where(and(eq(businessTables.id, input.tableId), eq(businessTables.businessId, b.id), eq(businessTables.active, 1))).for("update"))[0];
+      if (!table) throw fail("NOT_FOUND", "Table introuvable");
+      if (input.people > table.seats) throw fail("BAD_REQUEST", "Cette table est trop petite.");
+      const same = await tx.select({ time: tableBookings.time }).from(tableBookings).where(and(eq(tableBookings.tableId, table.id), eq(tableBookings.date, input.date), eq(tableBookings.status, "confirmed"))).for("update");
+      if (same.some(r => overlaps(r.time, input.time))) throw fail("CONFLICT", "Cette table vient d'être réservée.");
+      await tx.insert(tableBookings).values({ reference, businessId: b.id, tableId: table.id, userId: ctx.user?.id ?? null, date: input.date, time: input.time, people: input.people, name: input.name, phone: input.phone });
+    });
+    return { reference };
+  }),
+
+  manage: protectedProcedure.input(z.object({ businessId: id })).query(async ({ ctx, input }) => {
+    const { db } = await access(ctx.user, input.businessId, "member");
+    const [config, tables, bookings] = await Promise.all([
+      db.select().from(businessServiceConfig).where(eq(businessServiceConfig.businessId, input.businessId)).limit(1),
+      db.select().from(businessTables).where(and(eq(businessTables.businessId, input.businessId), eq(businessTables.active, 1))),
+      db.select().from(tableBookings).where(and(eq(tableBookings.businessId, input.businessId), gte(tableBookings.date, now().slice(0, 10)))).orderBy(asc(tableBookings.date), asc(tableBookings.time)).limit(100),
+    ]);
+    return { config: config[0] ?? { businessId: input.businessId, ...DEFAULT }, tables, bookings };
+  }),
+
+  save: protectedProcedure.input(z.object({ businessId: id, reservation: z.boolean(), delivery: z.boolean(), dineIn: z.boolean(), takeaway: z.boolean(), slots: z.array(time).min(1).max(40),
+    tables: z.array(z.object({ id: id.optional(), label: z.string().trim().min(1).max(40), zone: z.string().trim().min(1).max(60), seats: z.number().int().min(1).max(30) })).max(60) })).mutation(async ({ ctx, input }) => {
+    const { db } = await access(ctx.user, input.businessId, "member");
+    const values = { reservation: +input.reservation, delivery: +input.delivery, dineIn: +input.dineIn, takeaway: +input.takeaway, slots: Array.from(new Set(input.slots)).sort().join(",") };
+    await db.transaction(async tx => {
+      await tx.insert(businessServiceConfig).values({ businessId: input.businessId, ...values }).onDuplicateKeyUpdate({ set: values });
+      // Une table retirée est désactivée : ses réservations restent consultables.
+      await tx.update(businessTables).set({ active: 0 }).where(eq(businessTables.businessId, input.businessId));
+      for (const { id: tableId, ...t } of input.tables) {
+        if (tableId) await tx.update(businessTables).set({ ...t, active: 1 }).where(and(eq(businessTables.id, tableId), eq(businessTables.businessId, input.businessId)));
+        else await tx.insert(businessTables).values({ ...t, businessId: input.businessId });
+      }
+    });
+  }),
+
+  cancel: protectedProcedure.input(z.object({ businessId: id, bookingId: id })).mutation(async ({ ctx, input }) => {
+    const { db } = await access(ctx.user, input.businessId, "member");
+    await db.update(tableBookings).set({ status: "cancelled" }).where(and(eq(tableBookings.id, input.bookingId), eq(tableBookings.businessId, input.businessId)));
+  }),
+});

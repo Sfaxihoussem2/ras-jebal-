@@ -1,3 +1,4 @@
+import { tableRouter } from "./tableBooking";
 import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
@@ -410,6 +411,7 @@ export const appRouter = router({
     requests: protectedProcedure.query(({ ctx }) => mod.requestsForOwner(ctx.user.id)),
     setRequestStatus: protectedProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["pending", "contacted", "confirmed", "closed"]) })).mutation(({ ctx, input }) => mod.setOwnedRequestStatus(ctx.user.id, ctx.user.role, input.id, input.status)),
   }),
+  tables: tableRouter,
   booking: router({
     config: publicProcedure.input(z.object({ entryId: z.number().int().positive() })).query(({ input }) => booking.getBookingConfig(input.entryId)),
     days: publicProcedure.input(z.object({ entryId: z.number().int().positive(), serviceId: z.number().int().positive(), month: z.string().regex(/^\d{4}-\d{2}$/) })).query(({ input }) => booking.getAvailableDays(input.entryId, input.serviceId, input.month)),

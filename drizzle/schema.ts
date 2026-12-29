@@ -891,3 +891,35 @@ export const deliveryLines = mysqlTable("delivery_lines", {
   removed: text("removed").notNull(), // JSON string[]
   note: varchar("note", { length: 300 }),
 }, table => ({ byPart: index("delivery_lines_part").on(table.partId) }));
+
+/* Services proposés par chaque établissement et réservation de tables (module M1). */
+export const businessServiceConfig = mysqlTable("business_service_config", {
+  businessId: int("businessId").primaryKey(),
+  reservation: int("reservation").default(0).notNull(),
+  delivery: int("delivery").default(0).notNull(),
+  dineIn: int("dineIn").default(0).notNull(),
+  takeaway: int("takeaway").default(0).notNull(),
+  slots: varchar("slots", { length: 500 }).default("12:00,13:00,19:00,19:30,20:00,20:30,21:00").notNull(),
+});
+export const businessTables = mysqlTable("business_tables", {
+  id: int("id").autoincrement().primaryKey(),
+  businessId: int("businessId").notNull(),
+  label: varchar("label", { length: 40 }).notNull(),
+  zone: varchar("zone", { length: 60 }).notNull(),
+  seats: int("seats").notNull(),
+  active: int("active").default(1).notNull(),
+}, t => ({ byBusiness: index("business_tables_business").on(t.businessId) }));
+export const tableBookings = mysqlTable("table_bookings", {
+  id: int("id").autoincrement().primaryKey(),
+  reference: varchar("reference", { length: 16 }).notNull().unique(),
+  businessId: int("businessId").notNull(),
+  tableId: int("tableId").notNull(),
+  userId: int("userId"),
+  date: varchar("date", { length: 10 }).notNull(),
+  time: varchar("time", { length: 5 }).notNull(),
+  people: int("people").notNull(),
+  name: varchar("name", { length: 80 }).notNull(),
+  phone: varchar("phone", { length: 30 }).notNull(),
+  status: mysqlEnum("status", ["confirmed", "cancelled"]).default("confirmed").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, t => ({ slot: index("table_bookings_slot").on(t.businessId, t.date) }));

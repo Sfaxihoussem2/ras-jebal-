@@ -15,11 +15,12 @@ export type ProCtx = { locale: Locale; current: ProBusiness; all: ProBusiness[];
 export type ProSpaceCtx = Omit<ProCtx, "current"> & { current?: ProBusiness };
 
 const KEY = "rj-pro-business";
-const NEEDS_BUSINESS = ["/pro/fiche", "/pro/menu", "/pro/offres", "/pro/statistiques", "/pro/demandes", "/pro/equipe"];
+const NEEDS_BUSINESS = ["/pro/fiche", "/pro/menu", "/pro/offres", "/pro/statistiques", "/pro/demandes", "/pro/equipe", "/pro/services"];
 const NAV: [string, LucideIcon, T3][] = [
   ["/pro", LayoutGrid, ["Tableau de bord", "لوحة التحكم", "Dashboard"]],
   ["/pro/fiche", Store, ["Ma page", "صفحتي", "My page"]],
   ["/pro/menu", ShoppingBag, ["Produits et carte", "المنتجات والقائمة", "Products & menu"]],
+  ["/pro/services", Store, ["Services et tables", "الخدمات والطاولات", "Services & tables"]],
   ["/livraison/etablissement", Bike, ["Livraison", "التوصيل", "Delivery"]],
   ["/pro/offres", Tag, ["Offres", "العروض", "Offers"]],
   ["/pro/statistiques", BarChart3, ["Statistiques", "الإحصائيات", "Statistics"]],

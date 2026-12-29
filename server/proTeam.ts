@@ -16,7 +16,7 @@ async function database() {
   return db;
 }
 /** « owner » : propriétaire ; « editor » : modifie la page, les produits et les offres, sans toucher à l'équipe. */
-async function access(user: User, businessId: number, need: "member" | "owner") {
+export async function access(user: User, businessId: number, need: "member" | "owner") {
   const db = await database();
   const link = (await db.select({ role: businessOwners.role }).from(businessOwners).where(and(eq(businessOwners.userId, user.id), eq(businessOwners.businessId, businessId))).limit(1))[0];
   const role = user.role === "admin" ? "owner" : link?.role;
