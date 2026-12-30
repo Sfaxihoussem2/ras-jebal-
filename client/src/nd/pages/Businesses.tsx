@@ -34,8 +34,7 @@ export function NdBusinesses() {
     navigate(`/commerces${next.toString() ? `?${next}` : ""}`);
   };
   const categories = trpc.catalog.categories.useQuery();
-  const includeFood = /restaurant|café|cafe|pâtisserie|patisserie|boulangerie|glacier|salon de thé|salon de the|fast.?food/i.test(`${q} ${category}`);
-  const result = trpc.catalog.businesses.useQuery({ q: q || undefined, category: category || undefined, includeFood: includeFood || undefined, verified: verified || undefined, sort, page, pageSize: PAGE });
+  const result = trpc.catalog.businesses.useQuery({ q: q || undefined, category: category || undefined, verified: verified || undefined, sort, page, pageSize: PAGE });
   useEffect(() => { window.scrollTo({ top: 0 }); }, [page]);
   return (
     <NdShell>
