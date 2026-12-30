@@ -21,7 +21,7 @@ export default function ProServices() {
   const [on, setOn] = useState({ reservation: false, delivery: false, dineIn: false, takeaway: false });
   const [tables, setTables] = useState<Table[]>([]); const [slots, setSlots] = useState(""); const [pickup, setPickup] = useState("");
   useEffect(() => { if (!data.data) return; const c = data.data.config; setOn({ reservation: !!c.reservation, delivery: !!c.delivery, dineIn: !!c.dineIn, takeaway: !!c.takeaway }); setSlots(c.slots); setPickup(c.pickupSlots); setTables(data.data.tables.map(t => ({ id: t.id, label: t.label, zone: t.zone, seats: t.seats }))); }, [data.data]);
-  const save = trpc.tables.save.useMutation({ onSuccess: () => { toast.success("✓"); void data.refetch(); }, onError: e => toast.error(e.message) });
+  const save = trpc.tables.save.useMutation({ onSuccess: () => { toast.success("✓"); void data.refetch(); void utils.tables.page.invalidate(); void utils.tables.restaurants.invalidate(); }, onError: e => toast.error(e.message) });
   const cancel = trpc.tables.cancel.useMutation({ onSuccess: () => data.refetch() });
   const change = (i: number, patch: Partial<Table>) => setTables(tables.map((t, n) => (n === i ? { ...t, ...patch } : t)));
 
