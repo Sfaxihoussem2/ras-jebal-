@@ -8,11 +8,11 @@ export function ServiceCards({ slug, locale }: { slug: string; locale: Parameter
   const { data } = trpc.tables.page.useQuery({ slug }, { enabled: Boolean(slug), retry: false });
   if (!data) return null;
   const { config, storeSlug } = data;
-  const menu = storeSlug ? `/livraison/${storeSlug}` : "#produits";
+  const dineInInfo = "#infos";
   const cards: [boolean, LucideIcon, T3, T3, T3, string | null][] = [
     [Boolean(config.reservation && data.tables.length), CalendarDays, ["Réservation", "الحجز", "Reservation"], ["Réservez votre table à l’avance.", "احجز طاولتك مسبقًا.", "Book your table ahead."], ["Réserver", "احجز", "Book"], `/commerces/${slug}/reserver`],
-    [Boolean(config.delivery && storeSlug), Truck, ["Livraison", "التوصيل", "Delivery"], ["Commandez et recevez chez vous.", "اطلب ووصلك لدارك.", "Order to your door."], ["Commander", "اطلب", "Order"], storeSlug ? `/livraison/${storeSlug}` : null],
-    [Boolean(config.dineIn), Utensils, ["Sur place", "الاستهلاك في المكان", "Dine-in"], ["Consultez la carte et les prix.", "شوف القائمة والأسعار.", "See the menu and prices."], ["Voir la carte", "شوف القائمة", "View menu"], menu],
+    [Boolean(config.delivery && storeSlug), Truck, ["Livraison", "التوصيل", "Delivery"], ["Commandez et recevez chez vous.", "اطلب ووصلك لدارك.", "Order to your door."], ["Commander", "اطلب", "Order"], storeSlug ? `/restaurants-et-cafes/${storeSlug}` : null],
+    [Boolean(config.dineIn), Utensils, ["Sur place", "الاستهلاك في المكان", "Dine-in"], ["Venez manger sur place, sans réservation.", "تنجم تاكل في المحل دون حجز مسبق.", "Eat at the restaurant without a reservation."], ["Voir les informations", "عرض المعلومات", "View information"], dineInInfo],
     [Boolean(config.takeaway), ShoppingBag, ["À emporter", "للأخذ", "Takeaway"], ["Commandez et passez retirer.", "اطلب وتعدّى خوذ طلبك.", "Order and collect."], ["Commander", "اطلب", "Order"], `/commerces/${slug}/emporter`],
   ];
   const shown = cards.filter(c => c[0] && c[5]);
