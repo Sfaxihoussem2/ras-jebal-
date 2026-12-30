@@ -99,6 +99,15 @@ function Router() {
         <Route path="/pro/services" component={ProServices} />
         <Route path="/marketplace" component={NdProducts} />
         <Route path="/panier" component={NdCart} />
+        {/* Canonical restaurant and café module routes. Delivery remains an option inside each restaurant. */}
+        <Route path="/restaurants-et-cafes" component={DeliveryHome} />
+        <Route path="/restaurants-et-cafes/inscription" component={DeliveryJoin} />
+        <Route path="/restaurants-et-cafes/panier" component={DeliveryCart} />
+        <Route path="/restaurants-et-cafes/commandes" component={DeliveryOrders} />
+        <Route path="/restaurants-et-cafes/suivi/:reference" component={DeliveryTrack} />
+        <Route path="/restaurants-et-cafes/livreur" component={CourierSpace} />
+        <Route path="/restaurants-et-cafes/etablissement" component={PartnerSpace} />
+        <Route path="/restaurants-et-cafes/:slug" component={DeliveryStore} />
         <Route path="/restaurants-cafes" component={DeliveryHome} />
         <Route path="/restaurants-cafes/inscription" component={DeliveryJoin} />
         <Route path="/restaurants-cafes/panier" component={DeliveryCart} />
@@ -116,6 +125,7 @@ function Router() {
         <Route path="/livraison/livreur" component={CourierSpace} />
         <Route path="/livraison/etablissement" component={PartnerSpace} />
         <Route path="/livraison/:slug" component={DeliveryStore} />
+        <Route path="/admin/restaurants-et-cafes" component={AdminDelivery} />
         <Route path="/admin/livraison" component={AdminDelivery} />
         <Route path="/commandes/:reference" component={NdOrders} />
         <Route path="/commandes" component={NdOrders} />
