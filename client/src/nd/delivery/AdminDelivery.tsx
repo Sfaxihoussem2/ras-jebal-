@@ -42,7 +42,16 @@ export function AdminDelivery() {
 
           {view === "services" && <section className="mt-5">
             <p className="mb-4 text-[14px] text-[var(--nd-muted)]">{tr(["Activez ou désactivez séparément les services de chaque fiche existante. Les réglages sont enregistrés par établissement.", "فعّل أو عطّل كل خدمة بشكل مستقل لكل محل موجود. يتم حفظ الإعدادات حسب المحل.", "Enable or disable each service independently for every existing business. Settings are saved per business."], locale)}</p>
-            {serviceBusinesses.isLoading ? <Skeleton /> : serviceBusinesses.isError ? <Empty text={serviceBusinesses.error.message} /> : (() => { const linked = (serviceBusinesses.data ?? []).filter(b => b.id !== null); return linked.length ? <ul className="nd-card divide-y divide-[var(--nd-line-soft)]">{linked.map(b => <AdminBusinessServiceRow key={b.id} business={{ id: b.id!, name: b.name, category: b.category, storeSlug: b.storeSlug, reservation: b.reservation, delivery: b.delivery, dineIn: b.dineIn, takeaway: b.takeaway }} locale={locale} />)}</ul> : <Empty text={tr(["Aucun restaurant ou café dans l'annuaire.", "لا توجد مطاعم أو مقاهٍ في الدليل.", "No restaurants or cafés in the directory."], locale)} />; })()}
+            {serviceBusinesses.isLoading ? <Skeleton /> : serviceBusinesses.isError ? <Empty text={serviceBusinesses.error.message} /> : (() => {
+              const items = serviceBusinesses.data ?? [];
+              const linked = items.filter(b => b.id !== null);
+              const unlinked = items.filter(b => b.id === null && b.storeId !== null);
+              const businesses = linked.map(b => ({ id: b.id!, name: b.name }));
+              return <>
+                {linked.length ? <ul className="nd-card divide-y divide-[var(--nd-line-soft)]">{linked.map(b => <AdminBusinessServiceRow key={b.id} business={{ id: b.id!, name: b.name, category: b.category, storeSlug: b.storeSlug, reservation: b.reservation, delivery: b.delivery, dineIn: b.dineIn, takeaway: b.takeaway }} locale={locale} />)}</ul> : <Empty text={tr(["Aucune fiche de restaurant ou café dans l'annuaire.", "لا توجد صفحة مطعم أو مقهى في الدليل.", "No restaurant or café profile in the directory."], locale)} />}
+                {unlinked.length > 0 && <div className="mt-6"><h2 className="mb-3 text-[17px] font-bold">{tr(["Établissements de livraison à relier à une fiche existante", "محلات التوصيل التي يلزم ربطها بصفحة موجودة", "Delivery stores to link to an existing business profile"], locale)}</h2><ul className="nd-card divide-y divide-[var(--nd-line-soft)]">{unlinked.map(s => <AdminUnlinkedStoreRow key={s.storeId} store={{ storeId: s.storeId!, name: s.name }} businesses={businesses} locale={locale} />)}</ul></div>}
+              </>;
+            })()}
           </section>}
         </>; }}
     </AdminShell>
@@ -77,5 +86,24 @@ function AdminBusinessServiceRow({ business, locale }: { business: AdminBusiness
     {!business.storeSlug && <p className="text-[12.5px] text-[var(--nd-muted)]">{tr(["Livraison indisponible : aucune carte de livraison n'est liée à cette fiche.", "التوصيل غير متاح: لا توجد قائمة توصيل مرتبطة بهذه الصفحة.", "Delivery cannot be enabled because no delivery menu is linked to this business."], locale)}</p>}
     <button type="button" disabled={save.isPending} onClick={() => save.mutate({ businessId: business.id, ...enabled })} className="nd-btn nd-btn--m w-fit">{save.isPending ? "…" : tr(["Enregistrer les services", "حفظ الخدمات", "Save services"], locale)}</button>
     <Link href={`/pro/services?business=${business.id}`} className="nd-link text-[13px]">{tr(["Gérer les tables et les créneaux →", "إدارة الطاولات والأوقات ←", "Manage tables and time slots →"], locale)}</Link>
+  </li>;
+}
+
+ 
+type ExistingBusinessOption = { id: number; name: string };
+function AdminUnlinkedStoreRow({ store, businesses, locale }: { store: { storeId: number; name: string }; businesses: ExistingBusinessOption[]; locale: Locale }) {
+  const utils = trpc.useUtils();
+  const [businessId, setBusinessId] = useState("");
+  const link = trpc.tables.linkDeliveryStore.useMutation({
+    onSuccess: () => { toast.success(tr(["Fiche liée à l'établissement.", "تم ربط صفحة المحل.", "Business profile linked."], locale)); setBusinessId(""); void utils.tables.restaurants.invalidate(); void utils.delivery.admin.board.invalidate(); },
+    onError: e => toast.error(e.message),
+  });
+  return <li className="flex flex-wrap items-center gap-3 p-4">
+    <bdi className="min-w-40 flex-1 font-semibold">{store.name}</bdi>
+    <select className="nd-input !h-10 min-w-56" value={businessId} onChange={e => setBusinessId(e.target.value)} disabled={!businesses.length || link.isPending}>
+      <option value="">{tr(["Choisir une fiche existante", "اختر صفحة موجودة", "Select an existing profile"], locale)}</option>
+      {businesses.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+    </select>
+    <button type="button" className="nd-btn nd-btn--m" disabled={!businessId || link.isPending} onClick={() => link.mutate({ storeId: store.storeId, businessId: Number(businessId) })}>{link.isPending ? "…" : tr(["Lier", "ربط", "Link"], locale)}</button>
   </li>;
 }
