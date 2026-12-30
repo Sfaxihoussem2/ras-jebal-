@@ -12,11 +12,11 @@ type L = [href: string, label: T3]; type Column = { title: T3; links: L[]; all: 
 type Tile = "shop" | "offers" | "party" | "guide";
 export type Section = { href: string; label: T3; icon: LucideIcon; columns: Column[]; tile?: Tile };
 const find = (q: string) => `/commerces?q=${encodeURIComponent(q)}`; const cat = (slug: string) => `/commerces/categorie/${slug}`;
-const FOOD = cat("restauration-et-cafes-a-ras-jebel-gouvernorat-de-bizerte-tunisie-8"); const HOME = cat("maison-construction-et-bricolage-a-ras-jebel-5");
+const FOOD = "/restaurants-et-cafes"; const HOME = cat("maison-construction-et-bricolage-a-ras-jebel-5");
 
 const rank = (href: string) => href === "/immobilier" ? 3 : href === "/guide" ? 2 : href === "/nature-tourisme" ? 1 : 0;
 export const SECTIONS: Section[] = [
-  { href: "/restaurants", label: ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"], icon: Utensils, columns: [
+  { href: "/restaurants-et-cafes", label: ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"], icon: Utensils, columns: [
     { title: ["À table & pauses", "الأكل والمشروبات", "Dining & cafés"], all: "/restaurants-et-cafes", links: [[find("restaurant"), ["Restaurants", "المطاعم", "Restaurants"]], [find("café"), ["Cafés", "المقاهي", "Cafés"]], [find("fast-food"), ["Fast Food & Snacks", "الوجبات السريعة", "Fast Food & Snacks"]], [find("salon de thé"), ["Salons de thé", "قاعات الشاي", "Tea rooms"]]] },
     { title: ["Douceurs & fournil", "الحلويات والمخابز", "Bakery & sweets"], all: FOOD, links: [[find("pâtisserie"), ["Pâtisseries", "المرطبات", "Pastry shops"]], [find("boulangerie"), ["Boulangeries", "المخابز", "Bakeries"]], [find("glacier"), ["Glaciers", "المثلجات", "Ice cream shops"]]] },
   ] },
