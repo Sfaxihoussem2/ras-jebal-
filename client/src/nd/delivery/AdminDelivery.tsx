@@ -66,7 +66,7 @@ function AdminBusinessServiceRow({ business, locale }: { business: AdminBusiness
   const [enabled, setEnabled] = useState({ reservation: business.reservation, delivery: business.delivery, dineIn: business.dineIn, takeaway: business.takeaway });
   useEffect(() => setEnabled({ reservation: business.reservation, delivery: business.delivery, dineIn: business.dineIn, takeaway: business.takeaway }), [business]);
   const save = trpc.tables.setServices.useMutation({
-    onSuccess: () => { toast.success(tr(["Services enregistrés.", "تم حفظ الخدمات.", "Services saved."], locale)); void utils.tables.restaurants.invalidate(); },
+    onSuccess: () => { toast.success(tr(["Services enregistrés.", "تم حفظ الخدمات.", "Services saved."], locale)); void utils.tables.restaurants.invalidate(); void utils.tables.page.invalidate(); },
     onError: e => toast.error(e.message),
   });
   const labels: [keyof typeof enabled, T3][] = [
@@ -95,7 +95,7 @@ function AdminUnlinkedStoreRow({ store, businesses, locale }: { store: { storeId
   const utils = trpc.useUtils();
   const [businessId, setBusinessId] = useState("");
   const link = trpc.tables.linkDeliveryStore.useMutation({
-    onSuccess: () => { toast.success(tr(["Fiche liée à l'établissement.", "تم ربط صفحة المحل.", "Business profile linked."], locale)); setBusinessId(""); void utils.tables.restaurants.invalidate(); void utils.delivery.admin.board.invalidate(); },
+    onSuccess: () => { toast.success(tr(["Fiche liée à l'établissement.", "تم ربط صفحة المحل.", "Business profile linked."], locale)); setBusinessId(""); void utils.tables.restaurants.invalidate(); void utils.tables.page.invalidate(); void utils.delivery.admin.board.invalidate(); void utils.delivery.stores.invalidate(); },
     onError: e => toast.error(e.message),
   });
   return <li className="flex flex-wrap items-center gap-3 p-4">
