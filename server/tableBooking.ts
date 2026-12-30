@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, eq, gte, isNull, like, or } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, like, ne, or } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { businessPhotos, businessServiceConfig, businessTables, businesses, deliveryStores, tableBookings } from "../drizzle/schema";
@@ -45,10 +45,10 @@ export const tableRouter = router({
     const items = rows.map(b => {
       const c = configs.find(x => x.businessId === b.id); const store = stores.find(s => s.businessId === b.id);
       return { key: `b${b.id}`, id: b.id, slug: b.slug, category: b.category, href: `/commerces/${b.slug}`, name: b.name, address: b.address, cover: photos.find(p => p.businessId === b.id)?.url ?? store?.cover ?? b.logo,
-        storeSlug: store?.slug ?? null, reservation: !!c?.reservation, delivery: !!(c?.delivery && store), dineIn: !!c?.dineIn, takeaway: !!c?.takeaway };
+        storeId: store?.id ?? null, storeSlug: store?.slug ?? null, reservation: !!c?.reservation, delivery: !!(c?.delivery && store), dineIn: !!c?.dineIn, takeaway: !!c?.takeaway };
     });
     // Un établissement de livraison sans fiche dans l'annuaire reste visible.
-    const alone = stores.filter(s => !s.businessId).map(s => ({ key: `s${s.slug}`, id: null, slug: s.slug, category: "Livraison", href: `/restaurants-et-cafes/${s.slug}`, name: s.name, address: s.address, cover: s.cover, storeSlug: s.slug, reservation: false, delivery: true, dineIn: false, takeaway: false }));
+    const alone = stores.filter(s => !s.businessId).map(s => ({ key: `s${s.slug}`, id: null, slug: s.slug, category: "Livraison", href: `/restaurants-et-cafes/${s.slug}`, name: s.name, address: s.address, cover: s.cover, storeId: s.id, storeSlug: s.slug, reservation: false, delivery: true, dineIn: false, takeaway: false }));
     const score = (r: { reservation: boolean; delivery: boolean; takeaway: boolean }) => Number(r.reservation) + Number(r.delivery) + Number(r.takeaway);
     return [...items, ...alone].sort((a, b) => score(b) - score(a));
   }),
@@ -57,6 +57,18 @@ export const tableRouter = router({
     const db = await database();
     const values = { reservation: +input.reservation, delivery: +input.delivery, dineIn: +input.dineIn, takeaway: +input.takeaway };
     await db.insert(businessServiceConfig).values({ businessId: input.businessId, ...DEFAULT, ...values }).onDuplicateKeyUpdate({ set: values });
+    return { ok: true };
+  }),
+
+  linkDeliveryStore: adminProcedure.input(z.object({ storeId: id, businessId: id })).mutation(async ({ input }) => {
+    const db = await database();
+    const store = (await db.select({ id: deliveryStores.id }).from(deliveryStores).where(eq(deliveryStores.id, input.storeId)).limit(1))[0];
+    if (!store) throw fail("NOT_FOUND", "Établissement de livraison introuvable");
+    const business = (await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+    if (!business) throw fail("NOT_FOUND", "Fiche commerce introuvable");
+    const duplicate = (await db.select({ id: deliveryStores.id }).from(deliveryStores).where(and(eq(deliveryStores.businessId, input.businessId), ne(deliveryStores.id, input.storeId))).limit(1))[0];
+    if (duplicate) throw fail("CONFLICT", "Une carte de livraison est déjà liée à cette fiche.");
+    await db.update(deliveryStores).set({ businessId: input.businessId }).where(eq(deliveryStores.id, input.storeId));
     return { ok: true };
   }),
 
