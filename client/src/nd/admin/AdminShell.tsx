@@ -24,7 +24,7 @@ export function AdminShell({ children, title, intro, action }: { children: (loca
     ["/admin/signalements", Flag, ["Signalements", "البلاغات", "Reports"], undefined, t?.reports],
     ["/admin/demandes", MessageSquare, ["Demandes", "الطلبات", "Requests"], undefined, t?.requests],
     ["/admin/commandes", ShoppingBag, ["Commandes", "طلبات الشراء", "Orders"], "admin", t?.orders],
-    ["/admin/livraison", Bike, ["Livraison", "التوصيل", "Delivery"], "admin"],
+    ["/admin/livraison", Bike, ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"], "admin"],
     ["/admin/commercants", ClipboardCheck, ["Inscriptions et commerçants", "طلبات التسجيل", "Sign-ups & merchants"], "admin", t?.registrations],
     ["/admin/utilisateurs", Users, ["Utilisateurs", "المستخدمون", "Users"], "admin"],
     ["/admin/professionnels", Store, ["Professionnels", "المهنيون", "Businesses"], "admin"],
