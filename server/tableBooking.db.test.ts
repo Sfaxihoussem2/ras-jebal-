@@ -26,6 +26,11 @@ run("services et réservation de tables", () => {
     const page = await guest.page({ slug });
     expect(page.tables).toHaveLength(5);
     expect(page.config).toMatchObject({ reservation: 1, delivery: 0, dineIn: 1, takeaway: 0 });
+    await admin.setServices({ businessId, reservation: false, delivery: true, dineIn: false, takeaway: true });
+    const updated = await guest.page({ slug });
+    expect(updated.config).toMatchObject({ reservation: 0, delivery: 1, dineIn: 0, takeaway: 1 });
+    expect(updated.tables).toHaveLength(5);
+    await expect(other.setServices({ businessId, reservation: true, delivery: false, dineIn: false, takeaway: false })).rejects.toThrow();
   });
 
   it("empêche la double réservation et respecte la capacité", async () => {
