@@ -55,6 +55,8 @@ export const tableRouter = router({
 
   setServices: adminProcedure.input(z.object({ businessId: id, reservation: z.boolean(), delivery: z.boolean(), dineIn: z.boolean(), takeaway: z.boolean() })).mutation(async ({ input }) => {
     const db = await database();
+    const business = (await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1))[0];
+    if (!business) throw fail("NOT_FOUND", "Fiche commerce introuvable");
     const values = { reservation: +input.reservation, delivery: +input.delivery, dineIn: +input.dineIn, takeaway: +input.takeaway };
     await db.insert(businessServiceConfig).values({ businessId: input.businessId, ...DEFAULT, ...values }).onDuplicateKeyUpdate({ set: values });
     return { ok: true };
