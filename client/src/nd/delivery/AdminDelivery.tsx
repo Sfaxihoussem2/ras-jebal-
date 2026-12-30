@@ -76,5 +76,6 @@ function AdminBusinessServiceRow({ business, locale }: { business: AdminBusiness
     </div>
     {!business.storeSlug && <p className="text-[12.5px] text-[var(--nd-muted)]">{tr(["Livraison indisponible : aucune carte de livraison n'est liée à cette fiche.", "التوصيل غير متاح: لا توجد قائمة توصيل مرتبطة بهذه الصفحة.", "Delivery cannot be enabled because no delivery menu is linked to this business."], locale)}</p>}
     <button type="button" disabled={save.isPending} onClick={() => save.mutate({ businessId: business.id, ...enabled })} className="nd-btn nd-btn--m w-fit">{save.isPending ? "…" : tr(["Enregistrer les services", "حفظ الخدمات", "Save services"], locale)}</button>
+    <Link href={`/pro/services?business=${business.id}`} className="nd-link text-[13px]">{tr(["Gérer les tables et les créneaux →", "إدارة الطاولات والأوقات ←", "Manage tables and time slots →"], locale)}</Link>
   </li>;
 }
