@@ -12,7 +12,7 @@ const LABELS = { reservation: ["Réservation", "الحجز", "Reservation"], del
 const input = "h-10 min-w-0 rounded-lg border border-[var(--nd-line)] px-3 text-[14px]";
 
 export default function ProServices() {
-  const { user } = useAuth();
+  const { user } = useAuth(); const utils = trpc.useUtils();
   const mine = trpc.pro.mine.useQuery(undefined, { enabled: Boolean(user) });
   const [businessId, setBusinessId] = useState(() => Number(new URLSearchParams(window.location.search).get("business")) || 0);
   const list = (mine.data?.items ?? []).map(i => i.business);
