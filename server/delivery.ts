@@ -72,7 +72,8 @@ export async function placeOrder(user: User, input: OrderInput) {
   const linkedBusinessIds = stores.flatMap(s => s.businessId ? [s.businessId] : []);
   const serviceConfigs = linkedBusinessIds.length ? await db.select().from(businessServiceConfig).where(inArray(businessServiceConfig.businessId, linkedBusinessIds)) : [];
   for (const s of stores) {
-    if (s.businessId && !serviceConfigs.find(c => c.businessId === s.businessId)?.delivery) fail("BAD_REQUEST", `La livraison n'est pas activée pour « ${s.name} ».`);
+    const config = s.businessId ? serviceConfigs.find(c => c.businessId === s.businessId) : undefined;
+    if (s.businessId && config && !config.delivery) fail("BAD_REQUEST", `La livraison n'est pas activée pour « ${s.name} ».`);
   }
   if (stores.length > DELIVERY_RULES.maxStores) fail("BAD_REQUEST", `Une commande peut réunir ${DELIVERY_RULES.maxStores} établissements au maximum.`);
   for (const s of stores) if (!openNow(s)) fail("CONFLICT", `« ${s.name} » ne prend pas de commandes pour le moment.`);
