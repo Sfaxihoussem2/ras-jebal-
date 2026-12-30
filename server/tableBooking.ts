@@ -3,7 +3,7 @@ import { and, asc, eq, gte, isNull, like, or } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { businessPhotos, businessServiceConfig, businessTables, businesses, deliveryStores, tableBookings } from "../drizzle/schema";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { getDb } from "./db";
 import { access } from "./proTeam";
 
@@ -44,13 +44,20 @@ export const tableRouter = router({
     ]);
     const items = rows.map(b => {
       const c = configs.find(x => x.businessId === b.id); const store = stores.find(s => s.businessId === b.id);
-      return { key: `b${b.id}`, href: `/commerces/${b.slug}`, name: b.name, address: b.address, cover: photos.find(p => p.businessId === b.id)?.url ?? store?.cover ?? b.logo,
-        reservation: !!c?.reservation, delivery: !!(c?.delivery && store), takeaway: !!c?.takeaway };
+      return { key: `b${b.id}`, id: b.id, slug: b.slug, category: b.category, href: `/commerces/${b.slug}`, name: b.name, address: b.address, cover: photos.find(p => p.businessId === b.id)?.url ?? store?.cover ?? b.logo,
+        storeSlug: store?.slug ?? null, reservation: !!c?.reservation, delivery: !!(c?.delivery && store), dineIn: !!c?.dineIn, takeaway: !!c?.takeaway };
     });
     // Un établissement de livraison sans fiche dans l'annuaire reste visible.
-    const alone = stores.filter(s => !s.businessId).map(s => ({ key: `s${s.slug}`, href: `/livraison/${s.slug}`, name: s.name, address: s.address, cover: s.cover, reservation: false, delivery: true, takeaway: false }));
+    const alone = stores.filter(s => !s.businessId).map(s => ({ key: `s${s.slug}`, id: null, slug: s.slug, category: "Livraison", href: `/restaurants-et-cafes/${s.slug}`, name: s.name, address: s.address, cover: s.cover, storeSlug: s.slug, reservation: false, delivery: true, dineIn: false, takeaway: false }));
     const score = (r: { reservation: boolean; delivery: boolean; takeaway: boolean }) => Number(r.reservation) + Number(r.delivery) + Number(r.takeaway);
     return [...items, ...alone].sort((a, b) => score(b) - score(a));
+  }),
+
+  setServices: adminProcedure.input(z.object({ businessId: id, reservation: z.boolean(), delivery: z.boolean(), dineIn: z.boolean(), takeaway: z.boolean() })).mutation(async ({ input }) => {
+    const db = await database();
+    const values = { reservation: +input.reservation, delivery: +input.delivery, dineIn: +input.dineIn, takeaway: +input.takeaway };
+    await db.insert(businessServiceConfig).values({ businessId: input.businessId, ...DEFAULT, ...values }).onDuplicateKeyUpdate({ set: values });
+    return { ok: true };
   }),
 
   page: publicProcedure.input(z.object({ slug })).query(async ({ input }) => {
