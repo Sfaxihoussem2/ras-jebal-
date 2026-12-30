@@ -28,7 +28,8 @@ export function NdCategory() {
   const [, params] = useRoute<{ slug: string }>("/commerces/categorie/:slug");
   const [, navigate] = useLocation();
   const data = trpc.catalog.landing.useQuery({ slug: params?.slug ?? "" }, { enabled: Boolean(params?.slug) });
-  const places = trpc.catalog.businesses.useQuery({ category: data.data?.category.name, page: 1, pageSize: 4 }, { enabled: Boolean(data.data) });
+  const includeFood = /restaurant|café|cafe|pâtisserie|patisserie|boulangerie|glacier|salon de thé|salon de the|restauration/i.test(data.data?.category.name ?? "");
+  const places = trpc.catalog.businesses.useQuery({ category: data.data?.category.name, includeFood: includeFood || undefined, page: 1, pageSize: 4 }, { enabled: Boolean(data.data) });
   return (
     <NdShell>
       {({ locale }) => {
