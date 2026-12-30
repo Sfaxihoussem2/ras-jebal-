@@ -17,7 +17,7 @@ const FOOD = cat("restauration-et-cafes-a-ras-jebel-gouvernorat-de-bizerte-tunis
 const rank = (href: string) => href === "/immobilier" ? 3 : href === "/guide" ? 2 : href === "/nature-tourisme" ? 1 : 0;
 export const SECTIONS: Section[] = [
   { href: "/restaurants", label: ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"], icon: Utensils, columns: [
-    { title: ["À table & pauses", "الأكل والمشروبات", "Dining & cafés"], all: FOOD, links: [[find("restaurant"), ["Restaurants", "المطاعم", "Restaurants"]], [find("café"), ["Cafés", "المقاهي", "Cafés"]], [find("fast-food"), ["Fast Food & Snacks", "الوجبات السريعة", "Fast Food & Snacks"]], [find("salon de thé"), ["Salons de thé", "قاعات الشاي", "Tea rooms"]]] },
+    { title: ["À table & pauses", "الأكل والمشروبات", "Dining & cafés"], all: "/restaurants-et-cafes", links: [[find("restaurant"), ["Restaurants", "المطاعم", "Restaurants"]], [find("café"), ["Cafés", "المقاهي", "Cafés"]], [find("fast-food"), ["Fast Food & Snacks", "الوجبات السريعة", "Fast Food & Snacks"]], [find("salon de thé"), ["Salons de thé", "قاعات الشاي", "Tea rooms"]]] },
     { title: ["Douceurs & fournil", "الحلويات والمخابز", "Bakery & sweets"], all: FOOD, links: [[find("pâtisserie"), ["Pâtisseries", "المرطبات", "Pastry shops"]], [find("boulangerie"), ["Boulangeries", "المخابز", "Bakeries"]], [find("glacier"), ["Glaciers", "المثلجات", "Ice cream shops"]]] },
   ] },
   { href: "/commerces", label: ["Shopping", "التسوّق", "Shopping"], icon: ShoppingBag, tile: "shop", columns: [
