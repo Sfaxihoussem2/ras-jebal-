@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { and, asc, count, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
-import { businessOwners, deliveryAddresses, deliveryCouriers, deliveryItems, deliveryLines, deliveryOrders, deliveryParts, deliveryStores, users } from "../drizzle/schema";
+import { businesses, businessOwners, businessServiceConfig, deliveryAddresses, deliveryCouriers, deliveryItems, deliveryLines, deliveryOrders, deliveryParts, deliveryStores, users } from "../drizzle/schema";
 import { DELIVERY_CENTER, DELIVERY_RULES, deliveryFee, distanceKm, inZone, isOpenAt, resolveChoices, round3, type DeliveryStatus, type OptionChoice, type OptionGroup, type PartStatus, type PlaceKind, type StoreKind, type Vehicle, type WeekHours } from "../shared/delivery";
 import { formatMinutes, tunisNow, weekdayOf } from "./booking";
 import { affected, getDb } from "./db";
@@ -28,7 +28,9 @@ export async function listStores() {
   if (!db) return { available: false as const, items: [] };
   const stores = await db.select().from(deliveryStores).where(eq(deliveryStores.status, "approved")).orderBy(asc(deliveryStores.id));
   const sections = stores.length ? await db.selectDistinct({ storeId: deliveryItems.storeId, section: deliveryItems.section }).from(deliveryItems).where(eq(deliveryItems.available, 1)) : [];
-  return { available: true as const, items: stores.map(s => ({ ...publicStore(s), sections: sections.filter(x => x.storeId === s.id).map(x => x.section) })) };
+  const businessIds = stores.flatMap(s => s.businessId ? [s.businessId] : []);
+  const profiles = businessIds.length ? await db.select({ id: businesses.id, slug: businesses.slug }).from(businesses).where(inArray(businesses.id, businessIds)) : [];
+  return { available: true as const, items: stores.map(s => ({ ...publicStore(s), businessSlug: profiles.find(b => b.id === s.businessId)?.slug ?? null, sections: sections.filter(x => x.storeId === s.id).map(x => x.section) })) };
 }
 
 export async function getStore(slug: string) {
@@ -67,6 +69,11 @@ export async function placeOrder(user: User, input: OrderInput) {
   if (!inZone(input)) fail("BAD_REQUEST", "Cette adresse est hors de la zone de livraison.");
   const items = await db.select().from(deliveryItems).where(inArray(deliveryItems.id, input.lines.map(l => l.itemId)));
   const stores = items.length ? await db.select().from(deliveryStores).where(inArray(deliveryStores.id, items.map(i => i.storeId))) : [];
+  const linkedBusinessIds = stores.flatMap(s => s.businessId ? [s.businessId] : []);
+  const serviceConfigs = linkedBusinessIds.length ? await db.select().from(businessServiceConfig).where(inArray(businessServiceConfig.businessId, linkedBusinessIds)) : [];
+  for (const s of stores) {
+    if (s.businessId && !serviceConfigs.find(c => c.businessId === s.businessId)?.delivery) fail("BAD_REQUEST", `La livraison n'est pas activée pour « ${s.name} ».`);
+  }
   if (stores.length > DELIVERY_RULES.maxStores) fail("BAD_REQUEST", `Une commande peut réunir ${DELIVERY_RULES.maxStores} établissements au maximum.`);
   for (const s of stores) if (!openNow(s)) fail("CONFLICT", `« ${s.name} » ne prend pas de commandes pour le moment.`);
   const lines = input.lines.map(l => {
