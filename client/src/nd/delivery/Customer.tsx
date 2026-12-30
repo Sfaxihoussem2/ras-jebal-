@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Link, useLocation, useRoute, useSearch } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { Banknote, Bike, Cake, Clock, Phone, Plus, Search, ShoppingBasket, Sparkles, Star, Store, User } from "lucide-react";
 import { toast } from "sonner";
 import { DELIVERY_RULES, deliveryFee, groupsFor, inZone, resolveChoices, round3, type StoreKind } from "@shared/delivery";
@@ -67,15 +67,15 @@ function SideCart({ locale }: { locale: Locale }) {
 
 /* Accueil livraison — Figma « 11d · M5 V3 Desktop ». */
 export function DeliveryHome() {
-  const [q, setQ] = useState(""); const [section, setSection] = useState<string | null>(null); const search = useSearch(); const category = new URLSearchParams(search).get("categorie") ?? "";
+  const [q, setQ] = useState(""); const [section, setSection] = useState<string | null>(null);
   const c = useDeliveryCart(); const { user } = useAuth();
   const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const businesses = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 50, includeFood: true }); const needle = q.trim().toLowerCase();
   const all = stores.data?.items ?? [];
   const sections = Array.from(new Set(all.flatMap(s => s.sections))).slice(0, 7);
   const shown = all
-    .filter(s => category !== "patisserie" && (!section || s.sections.includes(section)) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle)))
+    .filter(s => (!section || s.sections.includes(section)) && (!needle || [s.name, s.tagline, ...s.sections].join(" ").toLowerCase().includes(needle)))
     .sort((a, b) => Number(b.open) - Number(a.open));
-  const foodPlaces = (businesses.data?.items ?? []).filter(b => /restaurant|café|cafe|coffee|pâtisserie|patisserie|salon de thé|tea room|boulangerie|bakery|glacier|ice cream/i.test(`${b.category} ${b.name}`) && !all.some(s => s.name.trim().toLowerCase() === b.name.trim().toLowerCase()) && (!needle || `${b.name} ${b.category}`.toLowerCase().includes(needle)) && (!category || (category === "restaurant" ? /restaurant/i.test(`${b.category} ${b.name}`) : category === "patisserie" ? /pâtisserie|patisserie/i.test(`${b.category} ${b.name}`) : category === "cafe" ? /café|cafe|coffee/i.test(`${b.category} ${b.name}`) : category === "fast-food" ? /fast.?food|snack/i.test(`${b.category} ${b.name}`) : category === "salon-de-the" ? /salon de thé|tea room/i.test(`${b.category} ${b.name}`) : category === "boulangerie" ? /boulangerie|bakery/i.test(`${b.category} ${b.name}`) : category === "glacier" ? /glacier|ice cream/i.test(`${b.category} ${b.name}`) : true)));
+  const foodPlaces = (businesses.data?.items ?? []).filter(b => /restaurant|café|cafe|coffee|pâtisserie|patisserie|salon de thé|tea room/i.test(`${b.category} ${b.name}`) && !all.some(s => s.name.trim().toLowerCase() === b.name.trim().toLowerCase()) && (!needle || `${b.name} ${b.category}`.toLowerCase().includes(needle)));
   const chip = (on: boolean) => `flex h-12 shrink-0 items-center gap-2.5 rounded-full ps-1.5 pe-5 text-[14px] font-bold shadow-sm ${on ? "bg-[#0e5e6f] text-white" : "bg-white text-[#1c2228]"}`;
   const first = user?.name?.split(" ")[0];
   return (
@@ -104,7 +104,7 @@ export function DeliveryHome() {
             </div>
           </>}
 
-          <h2 className="mb-4 mt-8 text-[20px] font-extrabold">{category === "patisserie" ? tr(["Pâtisseries", "المرطبات", "Pastry shops"], locale) : category === "cafe" ? tr(["Cafés", "المقاهي", "Cafés"], locale) : category === "fast-food" ? "Fast Food & Snacks" : category === "salon-de-the" ? tr(["Salons de thé", "قاعات الشاي", "Tea rooms"], locale) : category === "boulangerie" ? tr(["Boulangeries", "المخابز", "Bakeries"], locale) : category === "glacier" ? tr(["Glaciers", "المثلجات", "Ice cream shops"], locale) : tr(["Restaurants", "المطاعم", "Restaurants"], locale)}</h2>
+          <h2 className="mb-4 mt-8 text-[20px] font-extrabold">{tr(["Restaurants", "المطاعم", "Restaurants"], locale)}</h2>
           {stores.isLoading ? <Skeleton h="h-64" /> : !shown.length ? <Empty text={stores.isError || !stores.data?.available ? tr(["Livraison indisponible pour le moment.", "التوصيل غير متاح حاليًا.", "Delivery is unavailable right now."], locale) : tr(["Aucun résultat.", "لا توجد نتائج.", "No results."], locale)} /> : (
             <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">{shown.map(s => (
               <li key={s.id}><Link href={s.businessSlug ? `/commerces/${s.businessSlug}` : `/restaurants-et-cafes/${s.slug}`} className="group block">
@@ -115,7 +115,7 @@ export function DeliveryHome() {
               </Link></li>
             ))}</ul>
           )}
-          {foodPlaces.length ? <section className="mt-10 border-t border-[var(--nd-line)] pt-7"><h2 className="mb-4 text-[20px] font-extrabold">{category === "patisserie" ? tr(["Pâtisseries", "المرطبات", "Pastry shops"], locale) : tr(["Établissements sur place", "محلات للجلوس", "Dine-in places"], locale)}</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{foodPlaces.map(b => <li key={b.id}><Link href={`/commerces/${b.slug}`} className="nd-card block h-full p-4 hover:border-[var(--nd-brand)]"><h3 className="font-extrabold"><bdi>{b.name}</bdi></h3><p className="mt-1 text-[13px] text-[var(--nd-muted)]"><bdi>{b.category}</bdi></p>{b.address && <p className="mt-2 line-clamp-2 text-[13px] text-[var(--nd-muted)]"><bdi>{b.address}</bdi></p>}<span className="mt-3 inline-block text-[13px] font-bold text-[var(--nd-brand)]">{tr(["Voir la fiche", "عرض الصفحة", "View profile"], locale)} →</span></Link></li>)}</ul></section> : null}
+          {foodPlaces.length ? <section className="mt-10 border-t border-[var(--nd-line)] pt-7"><h2 className="mb-4 text-[20px] font-extrabold">{tr(["Cafés et établissements sur place", "المقاهي والمحلات للجلوس", "Cafés & dine-in places"], locale)}</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{foodPlaces.map(b => <li key={b.id}><Link href={`/commerces/${b.slug}`} className="nd-card block h-full p-4 hover:border-[var(--nd-brand)]"><h3 className="font-extrabold"><bdi>{b.name}</bdi></h3><p className="mt-1 text-[13px] text-[var(--nd-muted)]"><bdi>{b.category}</bdi></p>{b.address && <p className="mt-2 line-clamp-2 text-[13px] text-[var(--nd-muted)]"><bdi>{b.address}</bdi></p>}<span className="mt-3 inline-block text-[13px] font-bold text-[var(--nd-brand)]">{tr(["Voir la fiche", "عرض الصفحة", "View profile"], locale)} →</span></Link></li>)}</ul></section> : null}
           <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/restaurants-et-cafes/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses.", "اختر طلبات التوصيل.", "Choose your deliveries."], locale)} /><JoinCard href="/restaurants-et-cafes/etablissement" icon={Store} title={tr(["Proposer mes plats", "اعرض أطباقك", "Sell my food"], locale)} text={tr(["Restaurants et pâtisseries.", "للمطاعم ومحلات المرطبات.", "Restaurants and pastry shops."], locale)} /></section>
           <CartBar locale={locale} />
           <AskAddress locale={locale} />
