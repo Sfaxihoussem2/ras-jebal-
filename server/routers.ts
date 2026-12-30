@@ -151,6 +151,7 @@ export const appRouter = router({
           q: searchText,
           category: searchText,
           verified: z.boolean().optional(),
+          includeFood: z.boolean().optional(),
           sort: z.enum(["name", "category"]).optional(),
         })
       )

@@ -15,12 +15,12 @@ import { Badge, DAYS, Dish, DishPhoto, KINDS, Modal, ORDER_STATUS, Order, PART_S
 
 /* Espace client : choisir, composer, commander, suivre. */
 
-const HOME = { href: "/livraison", label: ["Livraison", "التوصيل", "Delivery"] as T3 };
+const HOME = { href: "/restaurants-cafes", label: ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"] as T3 };
 
 /** Rappel du panier, collé en bas de l'écran pendant qu'on parcourt les cartes. */
 function CartBar({ locale }: { locale: Locale }) {
   const c = useDeliveryCart(); if (!c.count) return null;
-  return <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[var(--nd-line)] bg-white/95 p-3 backdrop-blur lg:hidden"><Link href="/livraison/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl"><span className="flex items-center gap-2"><ShoppingBasket size={19} aria-hidden />{tr([`Voir le panier (${c.count})`, `عرض السلة (${c.count})`, `View basket (${c.count})`], locale)}</span><bdi>{dt(c.subtotal, locale)}</bdi></Link></div>;
+  return <div className="sticky bottom-0 z-20 -mx-4 mt-6 border-t border-[var(--nd-line)] bg-white/95 p-3 backdrop-blur lg:hidden"><Link href="/restaurants-cafes/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl"><span className="flex items-center gap-2"><ShoppingBasket size={19} aria-hidden />{tr([`Voir le panier (${c.count})`, `عرض السلة (${c.count})`, `View basket (${c.count})`], locale)}</span><bdi>{dt(c.subtotal, locale)}</bdi></Link></div>;
 }
 
 /** Panier latéral fixe sur ordinateur, aligné sur M5.DV2 dans Figma. */
@@ -55,7 +55,7 @@ function SideCart({ locale }: { locale: Locale }) {
             <span>{tr(["Sous-total", "المجموع الفرعي", "Subtotal"], locale)}</span>
             <bdi className="text-[var(--nd-brand)]">{dt(c.subtotal, locale)}</bdi>
           </div>
-          <Link href="/livraison/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl">
+          <Link href="/restaurants-cafes/panier" className="nd-btn nd-btn--neon w-full !justify-between rounded-xl">
             <span>{tr(["Finaliser la commande", "إتمام الطلب", "Checkout"], locale)}</span>
             <bdi>{dt(c.subtotal, locale)}</bdi>
           </Link>
@@ -69,7 +69,7 @@ function SideCart({ locale }: { locale: Locale }) {
 export function DeliveryHome() {
   const [q, setQ] = useState(""); const [section, setSection] = useState<string | null>(null);
   const c = useDeliveryCart(); const { user } = useAuth();
-  const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const needle = q.trim().toLowerCase();
+  const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const businesses = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 50, includeFood: true }); const needle = q.trim().toLowerCase();
   const all = stores.data?.items ?? [];
   const sections = Array.from(new Set(all.flatMap(s => s.sections))).slice(0, 7);
   const shown = all
@@ -84,12 +84,12 @@ export function DeliveryHome() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <AddressButton locale={locale} />
             <div className="flex items-center gap-2.5">
-              <Link href="/livraison/commandes" className="nd-link rounded-full border border-[var(--nd-line)] bg-white px-4 py-2 text-[14px]">{tr(["Mes livraisons", "طلباتي", "My deliveries"], locale)}</Link>
-              <Link href="/livraison/panier" aria-label={tr([`Panier (${c.count})`, `السلة (${c.count})`, `Basket (${c.count})`], locale)} className="relative grid size-11 place-items-center rounded-full bg-[#0e5e6f] text-white"><ShoppingBasket size={20} aria-hidden />{c.count > 0 && <span className="absolute -end-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-[#2ef59a] px-1 text-[11px] font-extrabold text-[#07131f]">{c.count}</span>}</Link>
+              <Link href="/restaurants-cafes/commandes" className="nd-link rounded-full border border-[var(--nd-line)] bg-white px-4 py-2 text-[14px]">{tr(["Mes livraisons", "طلباتي", "My deliveries"], locale)}</Link>
+              <Link href="/restaurants-cafes/panier" aria-label={tr([`Panier (${c.count})`, `السلة (${c.count})`, `Basket (${c.count})`], locale)} className="relative grid size-11 place-items-center rounded-full bg-[#0e5e6f] text-white"><ShoppingBasket size={20} aria-hidden />{c.count > 0 && <span className="absolute -end-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-[#2ef59a] px-1 text-[11px] font-extrabold text-[#07131f]">{c.count}</span>}</Link>
             </div>
           </div>
-          <h1 className="text-[28px] font-extrabold leading-tight text-[#1c2228] sm:text-[34px]">{first ? tr([`Bonjour ${first}, que voulez-vous manger ?`, `أهلا ${first}، شنوّة تحبّ تاكل اليوم؟`, `Hi ${first}, what would you like to eat?`], locale) : tr(["Que voulez-vous manger aujourd’hui ?", "أهلا، شنوّة تحبّ تاكل اليوم؟", "What would you like to eat today?"], locale)}</h1>
-          <p className="mt-2 text-[15px] text-[#5b636b]">{tr(["Les restaurants de Ras Jebel vous livrent. Paiement en espèces.", "مطاعم رأس الجبل توصلك. الدفع نقدًا عند الاستلام.", "Ras Jebel restaurants deliver to you. Cash on delivery."], locale)}</p>
+          <h1 className="text-[28px] font-extrabold leading-tight text-[#1c2228] sm:text-[34px]">{tr(["Restaurants & Cafés de Ras Jebel", "مطاعم ومقاهي رأس الجبل", "Ras Jebel Restaurants & Cafés"], locale)}</h1>
+          <p className="mt-2 text-[15px] text-[#5b636b]">{tr(["Découvrez les restaurants et cafés : commandez en livraison ou consultez leurs fiches pour les services sur place et la réservation.", "اكتشف المطاعم والمقاهي: اطلب التوصيل أو اطّلع على صفحاتها لخدمات الحضور والحجز.", "Discover restaurants and cafés: order delivery or visit their profiles for dine-in services and reservations."], locale)}</p>
           <label className="mt-5 flex min-h-14 max-w-xl items-center gap-2.5 rounded-xl border border-[var(--nd-line)] bg-white px-4">
             <Search size={19} aria-hidden className="shrink-0 text-[var(--nd-muted)]" />
             <input type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tr(["Chercher un plat ou un restaurant", "ابحث عن طبق أو مطعم", "Search a dish or restaurant"], locale)} placeholder={tr(["Chercher un plat ou un restaurant", "ابحث عن طبق أو مطعم", "Search a dish or restaurant"], locale)} className="w-full bg-transparent text-[15px] outline-none" />
@@ -106,7 +106,7 @@ export function DeliveryHome() {
           <h2 className="mb-4 mt-8 text-[20px] font-extrabold">{tr(["Restaurants", "المطاعم", "Restaurants"], locale)}</h2>
           {stores.isLoading ? <Skeleton h="h-64" /> : !shown.length ? <Empty text={stores.isError || !stores.data?.available ? tr(["Livraison indisponible pour le moment.", "التوصيل غير متاح حاليًا.", "Delivery is unavailable right now."], locale) : tr(["Aucun résultat.", "لا توجد نتائج.", "No results."], locale)} /> : (
             <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">{shown.map(s => (
-              <li key={s.id}><Link href={`/livraison/${s.slug}`} className="group block">
+              <li key={s.id}><Link href={`/restaurants-cafes/${s.slug}`} className="group block">
                 <div className="relative h-[170px] overflow-hidden rounded-2xl"><DishPhoto src={s.cover} className={`h-full w-full ${s.open ? "" : "grayscale"}`} />{!s.open && <span className="absolute end-3 top-3 rounded-full bg-[#1c2228] px-3 py-1 text-[12px] font-bold text-white">{tr(["Fermé", "مغلق", "Closed"], locale)}</span>}</div>
                 <h3 className="mt-2.5 text-[17px] font-extrabold"><bdi>{s.name}</bdi></h3>
                 <p className="line-clamp-1 text-[13.5px] text-[#64748b]"><bdi>{s.sections.slice(0, 3).join(" · ") || tr(KINDS[s.kind], locale)}</bdi></p>
@@ -114,7 +114,8 @@ export function DeliveryHome() {
               </Link></li>
             ))}</ul>
           )}
-          <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/livraison/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses.", "اختر طلبات التوصيل.", "Choose your deliveries."], locale)} /><JoinCard href="/livraison/etablissement" icon={Store} title={tr(["Proposer mes plats", "اعرض أطباقك", "Sell my food"], locale)} text={tr(["Restaurants et pâtisseries.", "للمطاعم ومحلات المرطبات.", "Restaurants and pastry shops."], locale)} /></section>
+          {(() => { const foodPlaces = (businesses.data?.items ?? []).filter(b => /restaurant|café|cafe|coffee|pâtisserie|patisserie|salon de thé|tea room/i.test(`${b.category} ${b.name}`) && !all.some(s => s.name.trim().toLowerCase() === b.name.trim().toLowerCase()) && (!needle || `${b.name} ${b.category}`.toLowerCase().includes(needle))); return foodPlaces.length ? <section className="mt-10 border-t border-[var(--nd-line)] pt-7"><h2 className="mb-4 text-[20px] font-extrabold">{tr(["Cafés et établissements sur place", "المقاهي والمحلات للجلوس", "Cafés & dine-in places"], locale)}</h2><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{foodPlaces.map(b => <li key={b.id}><Link href={`/commerces/${b.slug}`} className="nd-card block h-full p-4 hover:border-[var(--nd-brand)]"><h3 className="font-extrabold"><bdi>{b.name}</bdi></h3><p className="mt-1 text-[13px] text-[var(--nd-muted)]"><bdi>{b.category}</bdi></p>{b.address && <p className="mt-2 line-clamp-2 text-[13px] text-[var(--nd-muted)]"><bdi>{b.address}</bdi></p>}<span className="mt-3 inline-block text-[13px] font-bold text-[var(--nd-brand)]">{tr(["Voir la fiche", "عرض الصفحة", "View profile"], locale)} →</span></Link></li>)}</ul></section> : null; })()}
+          <section className="mt-10 grid gap-4 border-t border-[var(--nd-line)] pt-7 sm:grid-cols-2"><JoinCard href="/restaurants-cafes/livreur" icon={Bike} title={tr(["Devenir livreur", "كن موصّلًا", "Become a courier"], locale)} text={tr(["Choisissez vos courses.", "اختر طلبات التوصيل.", "Choose your deliveries."], locale)} /><JoinCard href="/restaurants-cafes/etablissement" icon={Store} title={tr(["Proposer mes plats", "اعرض أطباقك", "Sell my food"], locale)} text={tr(["Restaurants et pâtisseries.", "للمطاعم ومحلات المرطبات.", "Restaurants and pastry shops."], locale)} /></section>
           <CartBar locale={locale} />
           <AskAddress locale={locale} />
         </>
@@ -127,12 +128,12 @@ const JoinCard = ({ href, icon: Icon, title, text }: { href: string; icon: typeo
 /** Inscription : trois profils, un seul compte. */
 export function DeliveryJoin() {
   const auth = useAuth(); const to = (path: string) => (auth.isAuthenticated ? path : `/inscription?next=${encodeURIComponent(path)}`);
-  return <Shell>{({ locale }) => <><Hero title={tr(["Rejoindre la livraison", "انضم إلى التوصيل", "Join delivery"], locale)} intro={tr(["Un seul compte suffit pour commander, livrer ou vendre.", "حساب واحد يكفي للطلب أو التوصيل أو البيع.", "One account to order, deliver or sell."], locale)} back={{ href: HOME.href, label: tr(HOME.label, locale) }} /><div className="grid gap-4 lg:grid-cols-3"><JoinCard href={to("/livraison?adresse=1")} icon={User} title={tr(["Je commande", "أريد الطلب", "I order"], locale)} text={tr(["Créez votre compte, puis placez votre adresse sur la carte.", "أنشئ حسابك ثم حدّد عنوانك على الخريطة.", "Create your account, then pin your address."], locale)} /><JoinCard href={to("/livraison/livreur")} icon={Bike} title={tr(["Je livre", "أريد التوصيل", "I deliver"], locale)} text={tr(["Votre dossier est validé par l'administration.", "تتم الموافقة على ملفك من الإدارة.", "Your application is approved by the admin team."], locale)} /><JoinCard href={to("/livraison/etablissement")} icon={Store} title={tr(["Je vends", "أريد البيع", "I sell"], locale)} text={tr(["Restaurant ou pâtisserie : proposez votre carte.", "مطعم أو مرطبات: اعرض قائمتك.", "Restaurant or pastry shop: offer your menu."], locale)} /></div></>}</Shell>;
+  return <Shell>{({ locale }) => <><Hero title={tr(["Rejoindre la livraison", "انضم إلى التوصيل", "Join delivery"], locale)} intro={tr(["Un seul compte suffit pour commander, livrer ou vendre.", "حساب واحد يكفي للطلب أو التوصيل أو البيع.", "One account to order, deliver or sell."], locale)} back={{ href: HOME.href, label: tr(HOME.label, locale) }} /><div className="grid gap-4 lg:grid-cols-3"><JoinCard href={to("/restaurants-cafes?adresse=1")} icon={User} title={tr(["Je commande", "أريد الطلب", "I order"], locale)} text={tr(["Créez votre compte, puis placez votre adresse sur la carte.", "أنشئ حسابك ثم حدّد عنوانك على الخريطة.", "Create your account, then pin your address."], locale)} /><JoinCard href={to("/restaurants-cafes/livreur")} icon={Bike} title={tr(["Je livre", "أريد التوصيل", "I deliver"], locale)} text={tr(["Votre dossier est validé par l'administration.", "تتم الموافقة على ملفك من الإدارة.", "Your application is approved by the admin team."], locale)} /><JoinCard href={to("/restaurants-cafes/etablissement")} icon={Store} title={tr(["Je vends", "أريد البيع", "I sell"], locale)} text={tr(["Restaurant ou pâtisserie : proposez votre carte.", "مطعم أو مرطبات: اعرض قائمتك.", "Restaurant or pastry shop: offer your menu."], locale)} /></div></>}</Shell>;
 }
 
 /* ------------------------------------ Carte ------------------------------------ */
 export function DeliveryStore() {
-  const [, params] = useRoute("/livraison/:slug"); const slug = params?.slug ?? "";
+  const [, params] = useRoute("/restaurants-cafes/:slug"); const slug = params?.slug ?? "";
   const query = trpc.delivery.store.useQuery({ slug }, { enabled: Boolean(slug) }); const [dish, setDish] = useState<Dish | null>(null); const [info, setInfo] = useState(false); const [activeSec, setActiveSec] = useState<string>("top");
   const s = query.data;
   return (
@@ -146,7 +147,7 @@ export function DeliveryStore() {
         const currentSec = groups.some(([id]) => id === activeSec) ? activeSec : groups[0]?.[0] ?? "";
         return (
           <>
-            <Link href="/livraison" className="nd-link mb-3 inline-flex items-center gap-1.5 text-[14px]"><span aria-hidden className="rtl:rotate-180">←</span>{tr(["Tous les établissements", "كل المحلات", "All places"], locale)}</Link>
+            <Link href="/restaurants-cafes" className="nd-link mb-3 inline-flex items-center gap-1.5 text-[14px]"><span aria-hidden className="rtl:rotate-180">←</span>{tr(["Tous les établissements", "كل المحلات", "All places"], locale)}</Link>
             <header className="nd-card mb-5 grid overflow-hidden md:grid-cols-[1fr_360px]">
               <div className="flex flex-col gap-2.5 p-5 sm:p-7">
                 <div className="flex flex-wrap items-center gap-3">
@@ -238,7 +239,7 @@ function DishDialog({ store, dish, locale, onClose }: { store: StoreFull; dish: 
 /* ------------------------------------ Panier ------------------------------------ */
 export function DeliveryCart() {
   const c = useDeliveryCart(); const place = placeState.use(); const auth = useAuth(); const utils = trpc.useUtils(); const [, navigate] = useLocation(); const [pick, setPick] = useState(false);
-  const order = trpc.delivery.place.useMutation({ onSuccess: r => { cart.clear(); void utils.delivery.orders.invalidate(); navigate(`/livraison/suivi/${r.reference}`); }, onError: e => { toast.error(e.message); void utils.delivery.store.invalidate(); } });
+  const order = trpc.delivery.place.useMutation({ onSuccess: r => { cart.clear(); void utils.delivery.orders.invalidate(); navigate(`/restaurants-cafes/suivi/${r.reference}`); }, onError: e => { toast.error(e.message); void utils.delivery.store.invalidate(); } });
   const ok = place && inZone(place); const fee = ok ? deliveryFee(place, c.stores.map(s => s.point)) : null; const total = round3(c.subtotal + (fee ?? 0));
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); if (!place || order.isPending) return; const f = new FormData(e.currentTarget); order.mutate({ customerName: String(f.get("name")).trim(), phone: String(f.get("phone")).trim(), address: place.address, addressDetails: place.details || undefined, lat: place.lat, lng: place.lng, expectedTotal: total, lines: c.lines.map(l => ({ itemId: l.itemId, quantity: l.quantity, extras: l.extras, removed: l.removed, note: l.note || undefined })) }); };
   return (
@@ -246,7 +247,7 @@ export function DeliveryCart() {
       {({ locale }) => (
         <>
           <Hero title={tr(["Votre commande", "طلبك", "Your order"], locale)} back={{ href: HOME.href, label: tr(["Ajouter d'autres plats", "أضف أطباقًا أخرى", "Add more dishes"], locale) }} />
-          {!c.lines.length ? <div className={`${card} flex flex-col items-center gap-3 !p-10 text-center`}><ShoppingBasket size={32} aria-hidden className="text-[var(--nd-brand)]" /><p className="font-bold">{tr(["Votre panier est vide.", "سلتك فارغة.", "Your basket is empty."], locale)}</p><Link href="/livraison" className="nd-btn">{tr(["Choisir un établissement", "اختر محلًا", "Choose a place"], locale)}</Link></div> : (
+          {!c.lines.length ? <div className={`${card} flex flex-col items-center gap-3 !p-10 text-center`}><ShoppingBasket size={32} aria-hidden className="text-[var(--nd-brand)]" /><p className="font-bold">{tr(["Votre panier est vide.", "سلتك فارغة.", "Your basket is empty."], locale)}</p><Link href="/restaurants-cafes" className="nd-btn">{tr(["Choisir un établissement", "اختر محلًا", "Choose a place"], locale)}</Link></div> : (
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_390px]">
               <section className="nd-cart-dark p-5 sm:p-6">
                 <div className="mb-5 flex items-center justify-between gap-2 border-b border-white/10 pb-3">
@@ -258,7 +259,7 @@ export function DeliveryCart() {
                     key: s.id,
                     icon: s.kind,
                     state: "now" as const,
-                    title: <Link href={`/livraison/${s.slug}`} className="text-white hover:text-[var(--rj-neon,#2ef59a)] hover:underline"><bdi>{s.name}</bdi></Link>,
+                    title: <Link href={`/restaurants-cafes/${s.slug}`} className="text-white hover:text-[var(--rj-neon,#2ef59a)] hover:underline"><bdi>{s.name}</bdi></Link>,
                     children: (
                       <ul className="mt-2 divide-y divide-white/10">
                         {c.lines.filter(l => l.storeId === s.id).map(l => (
@@ -301,7 +302,7 @@ export function DeliveryCart() {
                   <div className="flex justify-between border-t border-[var(--nd-line)] pt-3 text-[20px] font-extrabold"><dt>{tr(["Total", "المجموع", "Total"], locale)}</dt><dd className="text-[var(--nd-brand)]"><bdi>{dt(total, locale)}</bdi></dd></div>
                 </dl>
                 <p className="flex items-center gap-2.5 rounded-xl bg-[var(--rj-lime,#dcfce9)] p-3.5 text-[14px] font-semibold text-[var(--rj-forest,#123d2f)]"><Banknote size={19} aria-hidden className="shrink-0" />{tr(["Vous payez en espèces quand le livreur arrive.", "تدفع نقدًا عند وصول الموصّل.", "You pay cash when the courier arrives."], locale)}</p>
-                {auth.loading ? <Skeleton h="h-24" /> : !auth.isAuthenticated ? <div className="flex flex-col gap-2"><p className="text-[14.5px]">{tr(["Un compte est nécessaire pour suivre votre commande. Votre panier est gardé.", "تحتاج إلى حساب لتتبع طلبك. سلتك محفوظة.", "You need an account to track your order. Your basket is kept."], locale)}</p><Link href="/inscription?next=/livraison/panier" className="nd-btn nd-btn--neon rounded-xl">{tr(["Créer un compte", "إنشاء حساب", "Create an account"], locale)}</Link><Link href="/connexion?next=/livraison/panier" className="nd-btn nd-btn--outline rounded-xl">{tr(["J'ai déjà un compte", "لدي حساب", "I have an account"], locale)}</Link></div> : (
+                {auth.loading ? <Skeleton h="h-24" /> : !auth.isAuthenticated ? <div className="flex flex-col gap-2"><p className="text-[14.5px]">{tr(["Un compte est nécessaire pour suivre votre commande. Votre panier est gardé.", "تحتاج إلى حساب لتتبع طلبك. سلتك محفوظة.", "You need an account to track your order. Your basket is kept."], locale)}</p><Link href="/inscription?next=/restaurants-cafes/panier" className="nd-btn nd-btn--neon rounded-xl">{tr(["Créer un compte", "إنشاء حساب", "Create an account"], locale)}</Link><Link href="/connexion?next=/restaurants-cafes/panier" className="nd-btn nd-btn--outline rounded-xl">{tr(["J'ai déjà un compte", "لدي حساب", "I have an account"], locale)}</Link></div> : (
                   <form onSubmit={submit} className="flex flex-col gap-3"><Label text={tr(["Nom", "الاسم", "Name"], locale)}><input name="name" required minLength={2} maxLength={160} autoComplete="name" defaultValue={auth.user?.name ?? ""} className={inputCls} /></Label><Label text={tr(["Téléphone", "الهاتف", "Phone"], locale)}><input name="phone" type="tel" required pattern="\+?[0-9 \(\)\-]{8,20}" autoComplete="tel" dir="ltr" className={inputCls} /></Label>
                     {ok ? <button disabled={order.isPending} className="nd-btn nd-btn--neon rounded-xl">{order.isPending ? "…" : tr(["Confirmer la commande", "تأكيد الطلب", "Confirm order"], locale)}</button> : <button type="button" onClick={() => setPick(true)} className="nd-btn nd-btn--ink rounded-xl">{tr(["Indiquer l'adresse", "حدّد العنوان", "Set the address"], locale)}</button>}</form>)}
               </aside>
@@ -315,7 +316,7 @@ export function DeliveryCart() {
 
 /* ------------------------------------ Suivi ------------------------------------ */
 export function DeliveryTrack() {
-  const [, params] = useRoute("/livraison/suivi/:reference"); const reference = params?.reference ?? ""; const auth = useAuth(); const utils = trpc.useUtils();
+  const [, params] = useRoute("/restaurants-cafes/suivi/:reference"); const reference = params?.reference ?? ""; const auth = useAuth(); const utils = trpc.useUtils();
   const query = trpc.delivery.track.useQuery({ reference }, { enabled: auth.isAuthenticated, retry: false, refetchInterval: q => (["delivered", "cancelled"].includes(q.state.data?.status ?? "") ? false : 8_000) });
   const done = () => void utils.delivery.track.invalidate(); const onError = (e: { message: string }) => { toast.error(e.message); };
   const cancel = trpc.delivery.cancel.useMutation({ onSuccess: done, onError }); const rate = trpc.delivery.rate.useMutation({ onSuccess: done, onError });
@@ -324,13 +325,13 @@ export function DeliveryTrack() {
       {({ locale }) => {
         if (!auth.loading && !auth.isAuthenticated) return <LoginPrompt locale={locale} />;
         if (auth.loading || query.isLoading) return <Skeleton />;
-        const o = query.data; if (!o) return <><Hero title={tr(["Suivi", "التتبع", "Tracking"], locale)} back={{ href: "/livraison/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} /><Empty text={tr(["Commande introuvable.", "الطلب غير موجود.", "Order not found."], locale)} /></>;
+        const o = query.data; if (!o) return <><Hero title={tr(["Suivi", "التتبع", "Tracking"], locale)} back={{ href: "/restaurants-cafes/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} /><Empty text={tr(["Commande introuvable.", "الطلب غير موجود.", "Order not found."], locale)} /></>;
         const live = o.status !== "delivered" && o.status !== "cancelled"; const over = o.status === "cancelled"; const untouched = o.parts.every(p => p.status === "new" || p.status === "rejected") && (o.status === "placed" || o.status === "assigned");
         const pins = [{ id: 1, lat: o.lat, lng: o.lng, label: tr(["Chez vous", "عندك", "Your place"], locale) }, ...(o.courier?.point ? [{ id: 2, ...o.courier.point, label: o.courier.name }] : [])];
         const stepIndex = o.status === "placed" ? 1 : o.status === "assigned" ? 2 : o.status === "delivering" ? 3 : o.status === "delivered" ? 4 : 0;
         return (
           <>
-            <Hero title={tr(ORDER_STATUS[o.status], locale)} intro={over && o.cancelReason ? o.cancelReason : undefined} back={{ href: "/livraison/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} />
+            <Hero title={tr(ORDER_STATUS[o.status], locale)} intro={over && o.cancelReason ? o.cancelReason : undefined} back={{ href: "/restaurants-cafes/commandes", label: tr(["Mes livraisons", "طلبات التوصيل", "My deliveries"], locale) }} />
             <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
               <section className={`${card} rounded-[20px] p-5 sm:p-6`} aria-live="polite">
                 <p className="mb-4 text-[14px] text-[var(--nd-muted)]"><span dir="ltr">{o.reference}</span> · {formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)}</p>
@@ -397,7 +398,7 @@ export function DeliveryOrders() {
                 <ul className="flex flex-col gap-3">
                   {shown.map(o => (
                     <li key={o.id}>
-                      <Link href={`/livraison/suivi/${o.reference}`} className={`${card} flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-[var(--nd-brand)] hover:shadow-sm`}>
+                      <Link href={`/restaurants-cafes/suivi/${o.reference}`} className={`${card} flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-[var(--nd-brand)] hover:shadow-sm`}>
                         <span className="min-w-0">
                           <bdi className="block text-[16.5px] font-extrabold">{o.parts.map(p => p.storeName).join(" + ")}</bdi>
                           <span className="text-[13.5px] text-[var(--nd-muted)]">{formatDate(o.createdAt, locale)}, {clock(o.createdAt, locale)} · <span dir="ltr">{o.reference}</span></span>
@@ -427,5 +428,5 @@ export function DeliveryOrders() {
 function AskAddress({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (new URLSearchParams(location.search).get("adresse") === "1" && !placeState.get()) setOpen(true); }, []);
-  return open ? <AddressDialog locale={locale} onClose={() => { setOpen(false); history.replaceState(null, "", "/livraison"); }} /> : null;
+  return open ? <AddressDialog locale={locale} onClose={() => { setOpen(false); history.replaceState(null, "", "/restaurants-cafes"); }} /> : null;
 }

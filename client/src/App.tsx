@@ -98,6 +98,15 @@ function Router() {
         <Route path="/pro/services" component={ProServices} />
         <Route path="/marketplace" component={NdProducts} />
         <Route path="/panier" component={NdCart} />
+        <Route path="/restaurants-cafes" component={DeliveryHome} />
+        <Route path="/restaurants-cafes/inscription" component={DeliveryJoin} />
+        <Route path="/restaurants-cafes/panier" component={DeliveryCart} />
+        <Route path="/restaurants-cafes/commandes" component={DeliveryOrders} />
+        <Route path="/restaurants-cafes/suivi/:reference" component={DeliveryTrack} />
+        <Route path="/restaurants-cafes/livreur" component={CourierSpace} />
+        <Route path="/restaurants-cafes/etablissement" component={PartnerSpace} />
+        <Route path="/restaurants-cafes/:slug" component={DeliveryStore} />
+        {/* Legacy routes kept working for existing bookmarks and links. */}
         <Route path="/livraison" component={DeliveryHome} />
         <Route path="/livraison/inscription" component={DeliveryJoin} />
         <Route path="/livraison/panier" component={DeliveryCart} />
