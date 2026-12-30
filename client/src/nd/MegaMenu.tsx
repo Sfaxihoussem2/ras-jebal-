@@ -18,7 +18,7 @@ const rank = (href: string) => href === "/immobilier" ? 3 : href === "/guide" ? 
 export const SECTIONS: Section[] = [
   { href: "/restaurants-et-cafes", label: ["Restaurants & Cafés", "المطاعم والمقاهي", "Restaurants & Cafés"], icon: Utensils, columns: [
     { title: ["À table & pauses", "الأكل والمشروبات", "Dining & cafés"], all: "/restaurants-et-cafes", links: [[FOOD, ["Restaurants", "المطاعم", "Restaurants"]], [FOOD, ["Cafés", "المقاهي", "Cafés"]], [FOOD, ["Fast Food & Snacks", "الوجبات السريعة", "Fast Food & Snacks"]], [FOOD, ["Salons de thé", "قاعات الشاي", "Tea rooms"]]] },
-    { title: ["Douceurs & fournil", "الحلويات والمخابز", "Bakery & sweets"], all: FOOD, links: [[FOOD, ["Pâtisseries", "المرطبات", "Pastry shops"]], [FOOD, ["Boulangeries", "المخابز", "Bakeries"]], [FOOD, ["Glaciers", "المثلجات", "Ice cream shops"]]] },
+    { title: ["Douceurs & fournil", "الحلويات والمخابز", "Bakery & sweets"], all: FOOD, links: [["/restaurants-et-cafes/chateau-vert", ["Pâtisseries", "المرطبات", "Pastry shops"]], [FOOD, ["Boulangeries", "المخابز", "Bakeries"]], [FOOD, ["Glaciers", "المثلجات", "Ice cream shops"]]] },
   ] },
   { href: "/commerces", label: ["Shopping", "التسوّق", "Shopping"], icon: ShoppingBag, tile: "shop", columns: [
     { title: ["Mode et beauté", "الموضة والجمال", "Fashion and beauty"], all: cat("vetements-et-accessoires-a-ras-jebel-2"), links: [[find("vêtement"), ["Vêtements", "الملابس", "Clothing"]], [find("bijoux"), ["Bijoux", "المجوهرات", "Jewellery"]], [find("accessoires"), ["Accessoires", "الإكسسوارات", "Accessories"]], [find("beauté"), ["Beauté", "الجمال", "Beauty"]]] },
