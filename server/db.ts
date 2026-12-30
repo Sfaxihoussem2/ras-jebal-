@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, like, not, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, businesses, cartItems, carts, catalogues, categories, listings, merchantRegistrations, newsSubmissions, newsletterSubscriptions, notifications, offers, orderItems, orders, prayerNotificationClaims, prayerSubscriptions, products, projectFavorites, projectReports, projects, reports, reservationActions, reservations, services, users } from "../drizzle/schema";
 import { createHash, randomUUID } from "node:crypto";
@@ -143,9 +143,14 @@ export async function getCategories() {
   return { available: true, items: await db.select().from(categories).where(isNull(categories.hiddenAt)).orderBy(asc(categories.position), desc(categories.count), asc(categories.name)) };
 }
 
-export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
+export async function getBusinesses(input: { q?: string; category?: string; verified?: boolean; includeFood?: boolean; sort?: "name" | "category"; page: number; pageSize: number }) {
   const db = await getDb(); if (!db) return { available: false, items: [], total: 0, page: input.page, pageSize: input.pageSize };
   const filters: (SQL | undefined)[] = [visibleBusiness()];
+  // Food businesses are listed on /restaurants-cafes, not in the general commerce directory.
+  if (!input.includeFood) {
+    const foodTerms = ["%restaurant%", "%café%", "%cafe%", "%pâtisserie%", "%patisserie%", "%salon de thé%", "%salon de the%"];
+    filters.push(not(or(...foodTerms.flatMap(term => [like(sql`lower(${businesses.category})`, term), like(sql`lower(${businesses.subcategory})`, term)]))));
+  }
   if (input.q) {
     const q = `%${input.q}%`;
     filters.push(or(inArray(businesses.id, await idsMatchingNames(q)), like(businesses.name, q), like(businesses.category, q), like(businesses.subcategory, q), like(businesses.address, q), like(businesses.description, q)));
