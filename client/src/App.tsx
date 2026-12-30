@@ -85,6 +85,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/commerces" component={NdBusinesses} />
         <Route path="/recherche" component={NdSearch} />
+        <Route path="/commerces/categorie/restauration-et-cafes-a-ras-jebel-gouvernorat-de-bizerte-tunisie-8" component={DeliveryHome} />
         <Route path="/commerces/categorie/:slug" component={NdCategory} />
         <Route path="/commerces/:slug/site" component={BusinessSiteRouter} />
         <Route path="/commerces/:slug" component={NdBusinessDetail} />
