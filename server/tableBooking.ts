@@ -39,7 +39,7 @@ export const tableRouter = router({
       db.select({ id: businesses.id, slug: businesses.slug, name: businesses.name, category: businesses.category, address: businesses.address, logo: businesses.logoUrl }).from(businesses)
         .where(and(isNull(businesses.hiddenAt), isNull(businesses.pausedAt), or(like(businesses.category, "%estaura%"), like(businesses.category, "%af_s%"), like(businesses.category, "%tisserie%")))).orderBy(asc(businesses.name)),
       db.select().from(businessServiceConfig),
-      db.select({ businessId: deliveryStores.businessId, slug: deliveryStores.slug, name: deliveryStores.name, cover: deliveryStores.cover, address: deliveryStores.address }).from(deliveryStores).where(eq(deliveryStores.status, "approved")),
+      db.select({ id: deliveryStores.id, businessId: deliveryStores.businessId, slug: deliveryStores.slug, name: deliveryStores.name, cover: deliveryStores.cover, address: deliveryStores.address }).from(deliveryStores).where(eq(deliveryStores.status, "approved")),
       db.select({ businessId: businessPhotos.businessId, url: businessPhotos.url }).from(businessPhotos).orderBy(asc(businessPhotos.position)),
     ]);
     const items = rows.map(b => {
