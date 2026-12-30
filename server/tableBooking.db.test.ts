@@ -20,7 +20,7 @@ run("services et réservation de tables", () => {
 
   it("enregistre les services et refuse un tiers", async () => {
     expect((await guest.page({ slug })).config.reservation).toBe(0);
-    const input = { businessId, reservation: true, delivery: false, dineIn: true, takeaway: false, slots: ["19:00", "20:00", "21:00"], tables: [1, 2, 3, 4, 5].map(n => ({ label: `T${n}`, zone: "Salle", seats: 4 })) };
+    const input = { businessId, reservation: true, delivery: false, dineIn: true, takeaway: false, slots: ["19:00", "20:00", "21:00"], pickupSlots: ["ASAP", "20:00"], tables: [1, 2, 3, 4, 5].map(n => ({ label: `T${n}`, zone: "Salle", seats: 4 })) };
     await expect(other.save(input)).rejects.toThrow();
     await admin.save(input);
     const page = await guest.page({ slug });

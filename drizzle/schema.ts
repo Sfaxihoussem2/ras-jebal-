@@ -900,6 +900,7 @@ export const businessServiceConfig = mysqlTable("business_service_config", {
   dineIn: int("dineIn").default(0).notNull(),
   takeaway: int("takeaway").default(0).notNull(),
   slots: varchar("slots", { length: 500 }).default("12:00,13:00,19:00,19:30,20:00,20:30,21:00").notNull(),
+  pickupSlots: varchar("pickupSlots", { length: 500 }).default("ASAP,12:30,13:00,13:30,19:30,20:00,20:30").notNull(),
 });
 export const businessTables = mysqlTable("business_tables", {
   id: int("id").autoincrement().primaryKey(),

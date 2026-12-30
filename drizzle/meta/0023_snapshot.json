@@ -1054,6 +1054,14 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'12:00,13:00,19:00,19:30,20:00,20:30,21:00'"
+        },
+        "pickupSlots": {
+          "name": "pickupSlots",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ASAP,12:30,13:00,13:30,19:30,20:00,20:30'"
         }
       },
       "indexes": {},
@@ -3432,7 +3440,7 @@
         },
         "network": {
           "name": "network",
-          "type": "enum('Facebook','Instagram','Web','Communauté')",
+          "type": "enum('Facebook','Instagram','Web','Communaut\u00e9')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

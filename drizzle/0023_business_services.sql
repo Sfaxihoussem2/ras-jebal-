@@ -5,6 +5,7 @@ CREATE TABLE `business_service_config` (
 	`dineIn` int NOT NULL DEFAULT 0,
 	`takeaway` int NOT NULL DEFAULT 0,
 	`slots` varchar(500) NOT NULL DEFAULT '12:00,13:00,19:00,19:30,20:00,20:30,21:00',
+	`pickupSlots` varchar(500) NOT NULL DEFAULT 'ASAP,12:30,13:00,13:30,19:30,20:00,20:30',
 	CONSTRAINT `business_service_config_businessId` PRIMARY KEY(`businessId`)
 );
 --> statement-breakpoint

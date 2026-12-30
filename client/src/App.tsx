@@ -43,7 +43,9 @@ import { CartProvider } from "./lib/cart";
 import { NdLogin, NdRegister } from "./nd/pages/Auth";
 import { NdForgotPassword } from "./nd/pages/ForgotPassword";
 import { NdAccount, NdFavorites } from "./nd/pages/Account";
+import Restaurants from "./nd/services/Restaurants";
 import TableBooking from "./nd/services/TableBooking";
+import Takeaway from "./nd/services/Takeaway";
 import ProServices from "./nd/services/ProServices";
 import { NdBusinessDetail, NdBusinesses } from "./nd/pages/Businesses";
 import { NdOfferDetail, NdOffers, NdProductDetail, NdProducts } from "./nd/pages/Catalog";
@@ -90,7 +92,9 @@ function Router() {
         <Route path="/commerces/categorie/:slug" component={NdCategory} />
         <Route path="/commerces/:slug/site" component={BusinessSiteRouter} />
         <Route path="/commerces/:slug/reserver" component={TableBooking} />
+        <Route path="/commerces/:slug/emporter" component={Takeaway} />
         <Route path="/commerces/:slug" component={NdBusinessDetail} />
+        <Route path="/restaurants" component={Restaurants} />
         <Route path="/pro/services" component={ProServices} />
         <Route path="/marketplace" component={NdProducts} />
         <Route path="/panier" component={NdCart} />
