@@ -69,7 +69,7 @@ function SideCart({ locale }: { locale: Locale }) {
 export function DeliveryHome() {
   const [q, setQ] = useState(""); const [section, setSection] = useState<string | null>(null);
   const c = useDeliveryCart(); const { user } = useAuth();
-  const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const businesses = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 50 }); const needle = q.trim().toLowerCase();
+  const stores = trpc.delivery.stores.useQuery(undefined, { refetchInterval: 60_000 }); const businesses = trpc.catalog.businesses.useQuery({ page: 1, pageSize: 50, includeFood: true }); const needle = q.trim().toLowerCase();
   const all = stores.data?.items ?? [];
   const sections = Array.from(new Set(all.flatMap(s => s.sections))).slice(0, 7);
   const shown = all
